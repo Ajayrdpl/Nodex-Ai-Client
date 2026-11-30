@@ -275,7 +275,7 @@ export const DashboardTradingTerminal = ({
 
     if (orderType === "ai") {
       toast.success(
-        `🤖 AI Trading Bot Deployed for ${selectedCoin.symbol} with $${amt} Margin!`
+        `🤖 AI Node Engine Deployed for ${selectedCoin.symbol} with $${amt} Margin!`
       );
     } else {
       toast.success(
@@ -306,7 +306,7 @@ export const DashboardTradingTerminal = ({
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#0ecb81] animate-ping" />
               <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-amber-300 font-mono">
-                INSTITUTIONAL TRADING ENGINE
+                AI NODE ANALYTICS & MARKET ENGINE
               </span>
             </div>
             <h2 className="text-base sm:text-lg md:text-xl font-black bg-gradient-to-r from-cyan-400 via-white to-amber-300 bg-clip-text text-transparent font-['Orbitron',sans-serif]">

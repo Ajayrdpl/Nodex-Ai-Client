@@ -362,17 +362,17 @@ const Dashboard1 = () => {
     setTimeout(() => setCopiedId(false), 2000);
   };
 
-  // 10 Official Cards strictly based on NODEXAI $25 Income Plan:
+  // Official Notebook Cards strictly based on NODEXAI Official Plan:
   const notebookCards = [
-    // 1. PACKAGE
+    // 1. SUBSCRIPTION
     {
-      title: "NODEXAI Package",
+      title: "Lifetime Node Subscription",
       value: `$ ${activeInvestment.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/exchange.png",
       path: AuthenticatedUserRouters.INVEST,
       theme: "cyan",
       badge: isActiveId ? "ACTIVE $25" : "INACTIVE",
-      subText: isActiveId ? "Official $25 Plan Active" : "Activate $25 Package",
+      subText: isActiveId ? "Official $25 Lifetime Active" : "Activate $25 Subscription",
     },
     // 2. CURRENT BALANCE
     {
@@ -384,17 +384,17 @@ const Dashboard1 = () => {
       badge: "WITHDRAWABLE",
       subText: fundWallet > 0 ? `Fund Wallet: $ ${fundWallet.toFixed(2)}` : "Available for Payout",
     },
-    // 3. DIRECT INCOME (5% = $1.25)
+    // 3. DIRECT INCOME (10% = $2.50)
     {
       title: "01. Direct Income",
       value: `$ ${totalDirectIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
       path: AuthenticatedUserRouters.REFERRAL_INCOME_HISTORY,
       theme: "amber",
-      badge: "5% ($1.25 / Direct)",
-      subText: `Today: +$ ${todayDirectIncome.toFixed(2)} • ${partnerActive} Active Directs`,
+      badge: "10% ($2.50 / Direct)",
+      subText: `Today: +$ ${todayDirectIncome.toFixed(2)} • 100% Unconditional`,
     },
-    // 4. LEVEL INCOME (20% = $5.00)
+    // 4. LEVEL INCOME (30% = $7.50 Total)
     {
       title: "02. 10-Level Income",
       value: `$ ${totalLevelIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
@@ -402,42 +402,32 @@ const Dashboard1 = () => {
       path: AuthenticatedUserRouters.LEVEL_INCOME_HISTORY,
       theme: "purple",
       badge: isAllLevelsUnlocked ? "ALL 10 UNLOCKED" : `${unlockedLevelsCount}/10 LEVELS`,
-      subText: isAllLevelsUnlocked ? "5 Directs Rule Met" : "5 Directs for All Levels",
+      subText: isAllLevelsUnlocked ? "5 Directs Compulsory Met" : "5 Directs for All 10 Levels",
     },
-    // 5. BINARY MATCHING (50% = $12.50, 1:1)
+    // 5. BINARY MATCHING (50% Pool • 100 Days Payout at 11:58 PM)
     {
-      title: "03. Binary Matching",
+      title: "03. Binary Matching (50% Pool)",
       value: `$ ${totalBinaryIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
       path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
       highlight: true,
       theme: "emerald",
-      badge: "50% (1:1 / $12.50)",
-      subText: `Left: $${leftVolume} | Right: $${rightVolume}`,
+      badge: "100 DAYS ALLOCATION",
+      subText: `1:1 Match • Distributed at 11:58 PM`,
     },
-    // 6. CLUB CTO POOL (10%)
+    // 6. COMMUNITY & BONANZA (10%)
     {
-      title: "04. Club CTO Income",
-      value: `$ ${totalClubIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      icon: "https://img.icons8.com/3d-fluency/94/trophy.png",
-      path: AuthenticatedUserRouters.ROYALTY_CLUB_INCOME,
-      theme: "amber",
-      badge: activeClubTier,
-      subText: "Puma (5%) • Pajero (3%) • Panther (2%)",
-    },
-    // 7. COMMUNITY & BONANZA (10%)
-    {
-      title: "05. Community Bonanza",
+      title: "04. Community & Bonanza",
       value: `$ ${totalCommunity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/conference-call.png",
       path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,
       theme: "cyan",
-      badge: "10% ALLOCATED",
-      subText: "Development & Leader Rewards",
+      badge: "10% REWARD",
+      subText: "Continuous Growth & Bonanza",
     },
-    // 8. BINARY CARRY FORWARD
+    // 7. BINARY VOLUMES (STRONG / WEAK LEG)
     {
-      title: "Binary Volumes (L / R)",
+      title: "Binary Volumes (Strong / Weak)",
       value: `$${carryLeft} / $${carryRight}`,
       icon: "https://img.icons8.com/pulsar-gradient/48/refund-2.png",
       path: AuthenticatedUserRouters.MATRIX_TREE,
@@ -445,9 +435,9 @@ const Dashboard1 = () => {
       badge: "CARRY FORWARD",
       subText: `Total Vol: $${(leftVolume + rightVolume).toFixed(2)}`,
     },
-    // 9. NODE WONDER CYCLE INCOME ($150)
+    // 8. NODE WONDER CYCLE INCOME ($150)
     {
-      title: "Node Wonder Income",
+      title: "05. Node Wonder Income",
       value: `$ ${totalNodeWonderCycle.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/process.png",
       path: AuthenticatedUserRouters.NODE_WONDER_INCOME_HISTORY,
@@ -455,9 +445,9 @@ const Dashboard1 = () => {
       badge: userObj?.nodeWonderInfo?.hasActivePackage ? "IN QUEUE" : "$150 / CYCLE",
       subText: `${userObj?.nodeWonderInfo?.totalCyclesCompleted || 0} Cycles Completed`,
     },
-    // 10. NODE WONDER REFERRAL INCOME (5%)
+    // 9. NODE WONDER REFERRAL INCOME (5%)
     {
-      title: "Node Wonder Referral",
+      title: "06. Node Wonder Referral",
       value: `$ ${totalNodeWonderRef.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
       path: AuthenticatedUserRouters.NODE_WONDER_REFERRAL_HISTORY,
@@ -465,7 +455,7 @@ const Dashboard1 = () => {
       badge: "5% UNCONDITIONAL",
       subText: "$5.00 per direct $100 package",
     },
-    // 11. TOTAL INCOME
+    // 10. TOTAL INCOME
     {
       title: "Total Income",
       value: `$ ${totalIncomeAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
@@ -476,7 +466,7 @@ const Dashboard1 = () => {
       badge: "100% DISTRIBUTED",
       subText: `Today: +$ ${todayIncomeAmount.toFixed(2)}`,
     },
-    // 10. DIRECT PARTNERS
+    // 11. DIRECT PARTNERS
     {
       title: "Direct Partners",
       value: `${partnersCount}`,
@@ -521,22 +511,22 @@ const Dashboard1 = () => {
       path: AuthenticatedAdminRouters.REFERRAL_INCOME_HISTORY,
     },
     {
-      title: "02. Level Income (20%)",
+      title: "02. Level Income (30%)",
       value: `$ ${Number(totalIncome?.totalLevel ?? totalIncome?.incomes?.levelRoi?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://cdn-icons-png.flaticon.com/512/10102/10102408.png",
       path: AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY,
     },
     {
-      title: "03. Binary Matching (50%)",
+      title: "03. Binary Matching (50% Pool)",
       value: `$ ${Number(totalIncome?.totalMatching ?? totalIncome?.incomes?.matching?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
       path: AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY,
     },
     {
-      title: "04. Club CTO Pool (10%)",
-      value: `$ ${Number(totalIncome?.totalRoyalty ?? totalIncome?.incomes?.royalty?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      icon: "https://img.icons8.com/3d-fluency/94/trophy.png",
-      path: AuthenticatedAdminRouters.ADMIN_ROYALTY_INCOME,
+      title: "04. Node Wonder Income",
+      value: `$ ${Number(totalIncome?.totalNodeWonder ?? totalIncome?.incomes?.nodeWonder?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/arrows-split-up-and-left.png",
+      path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME,
     },
     {
       title: "Total Withdrawals",
@@ -652,6 +642,36 @@ const Dashboard1 = () => {
             </div>
           </div>
 
+          {/* ── 3. NODE WONDER LOOP REAL-TIME STATUS & TIMER ALERT ── */}
+          {userObj?.nodeWonderInfo?.status === "AWAITING_REINVEST" && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-red-950/80 via-amber-950/80 to-purple-950/80 border-2 border-amber-500/80 shadow-[0_0_35px_rgba(245,158,11,0.3)] animate-pulse flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center shrink-0 text-amber-400">
+                  <Clock className="w-5 h-5 animate-spin" />
+                </div>
+                <div>
+                  <div className="text-[11px] font-mono font-bold uppercase text-amber-300">
+                    ⚠️ 24-Hour Mandatory Check-In / Reinvest Window Active
+                  </div>
+                  <div className="text-sm sm:text-base font-extrabold text-white mt-0.5 font-['Orbitron',monospace]">
+                    You Received <span className="text-emerald-400">$150 Income</span>! Reinvest $100 within 24 hours.
+                  </div>
+                  <div className="text-[11px] text-amber-200/80 font-mono">
+                    If not reinvested within 24 hours, your ID will be permanently checked out from Node Wonder.
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0 w-full md:w-auto">
+                <button
+                  onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
+                  className="w-full md:w-auto px-5 py-2.5 rounded-xl font-['Orbitron',monospace] font-black text-xs uppercase tracking-wider text-black bg-gradient-to-r from-amber-400 to-yellow-400 hover:brightness-110 shadow-lg cursor-pointer transition text-center"
+                >
+                  Reinvest $100 Now →
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* ── 5. ALL 10 FINANCIAL & TEAM INCOME CARDS ── */}
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
@@ -760,20 +780,20 @@ const Dashboard1 = () => {
                 </div>
               </button>
 
-              {/* 5. Club Status */}
+              {/* 5. Node Wonder */}
               <button
-                onClick={() => navigate(AuthenticatedUserRouters.ROYALTY_CLUB_INCOME)}
+                onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
                 className="group px-2 py-1.5 rounded-xl bg-[#181a20] border border-[#2b313a] hover:border-[#f0b90b] text-left transition-all duration-200 hover:scale-[1.02] active:scale-95 shadow-sm cursor-pointer flex items-center gap-1.5"
               >
                 <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-[#1e2329] border border-[#f0b90b]/40 flex items-center justify-center text-[#eaecef] font-black shadow-sm shrink-0">
-                  <Crown size={11} className="text-[#f0b90b]" />
+                  <Zap size={11} className="text-[#f0b90b]" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="font-black text-[10.5px] text-white group-hover:text-[#f0b90b] transition truncate font-['Orbitron',monospace]">
-                    Club Status
+                    Node Wonder
                   </div>
                   <div className="text-[8.5px] text-slate-100 font-medium truncate">
-                    10% CTO Pool
+                    $100 / $150
                   </div>
                 </div>
               </button>
@@ -791,7 +811,7 @@ const Dashboard1 = () => {
                     10-Level
                   </div>
                   <div className="text-[8.5px] text-slate-100 font-medium truncate">
-                    20% ($5.00)
+                    30% ($7.50)
                   </div>
                 </div>
               </button>
@@ -819,13 +839,13 @@ const Dashboard1 = () => {
                 </div>
                 <div>
                   <h3 className="text-sm sm:text-base font-black text-[#eaecef] tracking-tight">
-                    Thank You for Trading with{" "}
+                    Thank You for Partnering with{" "}
                     <span className="text-[#f0b90b] font-['Orbitron',monospace]">
                       NODEXAI
                     </span>
                   </h3>
                   <p className="text-[11px] text-[#848e9c]">
-                    INVEST • GROW • EARN
+                    ACTIVATE • GROW • EARN — LET'S TUNED WITH AI
                   </p>
                 </div>
               </div>

@@ -11,21 +11,21 @@ const Footer1 = () => {
 
   const footerSections = [
     {
-      title: "Ecosystem",
+      title: "NODEXAI Platform",
       links: [
         { name: "About Platform", href: "#about" },
-        { name: "5 Ecosystem Pillars", href: "#ecosystem" },
-        { name: "Investment Packages", href: "#packages" },
+        { name: "Official Plan Slides", href: "#packages" },
+        { name: "Node Subscription ($25)", href: "#packages" },
         { name: "Why Choose Us", href: "#why-choose-us" },
       ],
     },
     {
-      title: "Income Streams",
+      title: "Official Incomes",
       links: [
-        { name: "Daily ROI (4.5% - 7.5%)", href: "#packages" },
-        { name: "Direct Booster (12%)", href: "#direct-referral" },
-        { name: "10-Level Community Income", href: "#level-income" },
-        { name: "Fast-Track Booster", href: "#booster" },
+        { name: "Direct Referral (10%)", href: "#income" },
+        { name: "Level Income (30%)", href: "#income" },
+        { name: "Binary Matching (50% Pool)", href: "#income" },
+        { name: "Node Wonder ($100 / $150)", href: "#node-wonder" },
       ],
     },
     {
@@ -33,17 +33,17 @@ const Footer1 = () => {
       links: [
         { name: "Member Login", onClick: () => navigate(LandingRouters.USER_LOGIN) },
         { name: "Register Account", onClick: () => navigate(LandingRouters.USER_REGISTER) },
+        { name: "Community Booster (10%)", href: "#booster" },
         { name: "Operating Rules", href: "#terms" },
-        { name: "How to Join (8 Steps)", href: "#how-to-join" },
       ],
     },
     {
       title: "Security & Terms",
       links: [
         { name: "Operating Terms & Rules", href: "#terms" },
-        { name: "Withdrawal Policies (5%)", href: "#terms" },
-        { name: "Principal Withdrawal Policy", href: "#terms" },
-        { name: "BNB Smart Chain Protocol", href: "#terms" },
+        { name: "Withdrawal Policy (5% Fee)", href: "#terms" },
+        { name: "Min Withdrawal ($10.00)", href: "#terms" },
+        { name: "BNB Smart Chain (BEP-20)", href: "#terms" },
       ],
     },
   ];

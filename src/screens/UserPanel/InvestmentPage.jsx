@@ -26,8 +26,8 @@ export const NODEXAI_PACKAGES = [
     _id: "NODEX_PKG_25",
     id: "NODEX_PKG_25",
     category: "OFFICIAL",
-    categoryTitle: "NODEXAI BUSINESS PACKAGE",
-    title: "NODEXAI PACKAGE",
+    categoryTitle: "LIFETIME NODE SUBSCRIPTION",
+    title: "LIFETIME NODE SUBSCRIPTION $25",
     amount: 25,
     min: 25,
     max: 25,
@@ -36,15 +36,16 @@ export const NODEXAI_PACKAGES = [
     percentage: 100,
     dailyRoi: 0,
     iconType: "gem",
-    color: "#00D2FF",
-    badgeText: "$25 JOINING PACKAGE",
+    color: "#D6A83A",
+    badgeText: "COMPULSORY TO ACTIVATE ID",
     presetAmounts: [25],
     features: [
-      "5% Direct Income ($1.25 instant)",
-      "20% 10-Level Matrix Income ($5.00)",
-      "50% Binary 1:1 Matching Bonus ($12.50)",
-      "10% Club Income (Puma, Pajero, Panther CTO)",
-      "10% Community Development Support ($2.50)",
+      "10% Direct Referral Income ($2.50 Unconditional)",
+      "30% 10-Level Residual Income ($7.50 Total)",
+      "50% Binary Matching Bonus Pool (100 Days Payout)",
+      "1:1 Pair Matching Distributed at 11:58 PM Night",
+      "10% Community Booster Program & Bonanza Bonus",
+      "Compulsory Subscription to Activate Member ID",
     ],
     status: true,
   },
@@ -104,49 +105,49 @@ const InvestmentPage = () => {
             <span>USDT (BEP-20) ON BNB SMART CHAIN</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white font-['Orbitron',monospace] tracking-wider">
-            NODEXAI Official Packages
+            NODEXAI Node Subscriptions
           </h1>
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-            Choose from our three official investment modules: the <strong>$25 Joining Package</strong> for binary & matrix team commissions, the <strong>Trading Profit Package</strong> (3% weekly / 2X cap), and the <strong>Node Wonder</strong> universal 2-ID queue ($150 cycle payout).
+            Activate the official <strong>$25 Lifetime Node Subscription</strong> to unlock 30% Level Income, 50% Binary Matching Pool (100 Days Payout at 11:58 PM), 10% Community Booster, and the <strong>Node Wonder</strong> universal 2-ID queue ($150 cycle payout).
           </p>
         </div>
       </div>
 
       {/* Package 1: Main $25 Package Card Showcase */}
-      <div className="max-w-5xl mx-auto p-8 sm:p-10 rounded-3xl bg-gradient-to-b from-[#0a1936] via-[#041026] to-[#020817] border-2 border-cyan-500/40 shadow-[0_0_50px_rgba(0,210,255,0.25)] relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="max-w-5xl mx-auto p-8 sm:p-10 rounded-3xl bg-gradient-to-b from-[#0a1936] via-[#041026] to-[#020817] border-2 border-amber-400/50 shadow-[0_0_50px_rgba(245,158,11,0.25)] relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-5 text-center lg:text-left flex-1">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/30 text-xs font-mono font-bold tracking-widest uppercase">
-              100% DISTRIBUTED PLAN • PRIMARY JOINING
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-mono font-bold tracking-widest uppercase">
+              COMPULSORY TO ACTIVATE ID • LIFETIME ACCESS
             </div>
 
             <h2 className="text-3xl sm:text-4xl font-black font-['Orbitron',monospace] text-white">
-              NODEXAI PACKAGE — <span className="text-cyan-400">$25 USDT</span>
+              LIFETIME NODE SUBSCRIPTION — <span className="text-amber-400">$25 USDT</span>
             </h2>
 
             <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
-              One simple $25 package empowers you with five comprehensive income streams, instant wallet earnings, and binary matching commissions.
+              Get lifetime access to NODEXAI's high-end automated AI platform. Taking this $25 subscription is compulsory to activate your ID and qualifies you for all four income streams.
             </p>
 
-            {/* 5 Incomes List */}
+            {/* 4 Incomes List */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#030d22] border border-cyan-500/20 text-xs text-slate-200 font-mono">
                 <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
-                <span>5% Direct ($1.25)</span>
+                <span>10% Direct ($2.50 Unconditional)</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#030d22] border border-amber-500/20 text-xs text-slate-200 font-mono">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>20% 10-Level ($5.00)</span>
+                <span>30% 10-Level Residual ($7.50)</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#030d22] border border-emerald-500/20 text-xs text-slate-200 font-mono">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>50% Binary 1:1 ($12.50)</span>
+                <span>50% Binary (100 Days Payout)</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#030d22] border border-purple-500/20 text-xs text-slate-200 font-mono">
                 <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" />
-                <span>10% Club CTO Pool ($2.50)</span>
+                <span>10% Community Booster & Bonanza</span>
               </div>
             </div>
           </div>

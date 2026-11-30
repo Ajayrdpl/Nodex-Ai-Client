@@ -29,18 +29,18 @@ import {
 import { getIncomeTotal } from "../../api/auth.api";
 import { isToday } from "../../utils/helper";
 
-// Official NODEXAI 10-Level Rates (Total 24%)
+// Official NODEXAI 10-Level Rates (Total 30% Level Income)
 const LEVEL_RATES_MAP = {
-  1: { rate: "8.0%", color: "#00D2FF", badgeBg: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40" },
-  2: { rate: "4.0%", color: "#38bdf8", badgeBg: "bg-sky-500/20 text-sky-300 border-sky-500/40" },
-  3: { rate: "3.0%", color: "#60a5fa", badgeBg: "bg-blue-500/20 text-blue-300 border-blue-500/40" },
-  4: { rate: "2.0%", color: "#facc15", badgeBg: "bg-yellow-500/20 text-yellow-300 border-yellow-500/40" },
-  5: { rate: "1.5%", color: "#fb923c", badgeBg: "bg-orange-500/20 text-orange-300 border-orange-500/40" },
-  6: { rate: "1.5%", color: "#fb923c", badgeBg: "bg-orange-500/20 text-orange-300 border-orange-500/40" },
-  7: { rate: "1.0%", color: "#c084fc", badgeBg: "bg-purple-500/20 text-purple-300 border-purple-500/40" },
-  8: { rate: "1.0%", color: "#c084fc", badgeBg: "bg-purple-500/20 text-purple-300 border-purple-500/40" },
-  9: { rate: "1.0%", color: "#f472b6", badgeBg: "bg-pink-500/20 text-pink-300 border-pink-500/40" },
-  10: { rate: "1.0%", color: "#f472b6", badgeBg: "bg-pink-500/20 text-pink-300 border-pink-500/40" },
+  1: { rate: "10.0%", amount: "$2.50", color: "#00D2FF", badgeBg: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40" },
+  2: { rate: "5.0%", amount: "$1.25", color: "#38bdf8", badgeBg: "bg-sky-500/20 text-sky-300 border-sky-500/40" },
+  3: { rate: "3.0%", amount: "$0.75", color: "#60a5fa", badgeBg: "bg-blue-500/20 text-blue-300 border-blue-500/40" },
+  4: { rate: "2.0%", amount: "$0.50", color: "#facc15", badgeBg: "bg-yellow-500/20 text-yellow-300 border-yellow-500/40" },
+  5: { rate: "2.0%", amount: "$0.50", color: "#fb923c", badgeBg: "bg-orange-500/20 text-orange-300 border-orange-500/40" },
+  6: { rate: "2.0%", amount: "$0.50", color: "#fb923c", badgeBg: "bg-orange-500/20 text-orange-300 border-orange-500/40" },
+  7: { rate: "2.0%", amount: "$0.50", color: "#c084fc", badgeBg: "bg-purple-500/20 text-purple-300 border-purple-500/40" },
+  8: { rate: "2.0%", amount: "$0.50", color: "#c084fc", badgeBg: "bg-purple-500/20 text-purple-300 border-purple-500/40" },
+  9: { rate: "1.0%", amount: "$0.25", color: "#f472b6", badgeBg: "bg-pink-500/20 text-pink-300 border-pink-500/40" },
+  10: { rate: "1.0%", amount: "$0.25", color: "#f472b6", badgeBg: "bg-pink-500/20 text-pink-300 border-pink-500/40" },
 };
 
 const LevelIncomeHistoryPage = () => {
@@ -395,12 +395,12 @@ const LevelIncomeHistoryPage = () => {
 
           <div className="space-y-2.5 font-mono text-xs">
             <div className="flex justify-between items-center p-3 rounded-xl bg-[#020817] border border-cyan-500/20">
-              <span className="text-slate-300 font-bold">1 Active Direct</span>
-              <span className="text-cyan-400 font-black">➔ 1 Level Unlock</span>
+              <span className="text-slate-300 font-bold">Level 1 (10% = $2.50)</span>
+              <span className="text-cyan-400 font-black">100% Unconditional</span>
             </div>
             <div className="flex justify-between items-center p-3 rounded-xl bg-[#020817] border border-cyan-500/20">
-              <span className="text-slate-300 font-bold">10 Active Directs</span>
-              <span className="text-emerald-400 font-black">➔ All 10 Levels Unlock</span>
+              <span className="text-slate-300 font-bold">5 Active Directs</span>
+              <span className="text-emerald-400 font-black">➔ All 10 Levels Open ($7.50 Total)</span>
             </div>
           </div>
         </div>

@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Hero from "../../components/Screen/Landing/Hero";
 import AboutSafealtCoin from "../../components/Screen/Landing/About";
-import VisionEcosystem from "../../components/Screen/Landing/VisionEcosystem ";
 import PackageSection from "../../components/Screen/Landing/PackageSection";
 import IncomeTypes from "../../components/Screen/Landing/IncomeTypes";
 import NodeWonderSection from "../../components/Screen/Landing/NodeWonderSection";
@@ -37,7 +36,6 @@ const LandingPage = () => {
     <div className="w-full bg-[#020817] text-white">
       <Hero />
       <AboutSafealtCoin />
-      <VisionEcosystem />
       <PackageSection />
       <IncomeTypes />
       <NodeWonderSection />

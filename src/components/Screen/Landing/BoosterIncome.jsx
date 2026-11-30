@@ -1,79 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { FiAward, FiCheckCircle, FiShield, FiTrendingUp, FiZap, FiClock } from "react-icons/fi";
-
-const CLUBS = [
-  {
-    key: "puma",
-    name: "PUMA CLUB",
-    directs: "5 Directs",
-    timeframe: "7 Days",
-    reward: "$150",
-    ctoShare: "5% Daily CTO",
-    badge: "FAST TRACK",
-    color: "#00D2FF",
-    desc: "Sponsor 5 direct members within your first 7 days to unlock $150 cash + 5% daily company turnover share.",
-    highlights: [
-      "Target: 5 Active Directs",
-      "Time Window: 7 Days from activation",
-      "Instant Cash Reward: $150.00",
-      "Daily Income: 5% Daily Company Turnover Pool",
-    ],
-  },
-  {
-    key: "pajero",
-    name: "PAJERO CLUB",
-    directs: "10 Directs",
-    timeframe: "15 Days",
-    reward: "$300",
-    ctoShare: "3% Daily CTO",
-    badge: "LEADER TIER",
-    color: "#D6A83A",
-    desc: "Sponsor 10 direct members within 15 days to unlock $300 cash + 3% daily company turnover share.",
-    highlights: [
-      "Target: 10 Active Directs",
-      "Time Window: 15 Days from activation",
-      "Instant Cash Reward: $300.00",
-      "Daily Income: 3% Daily Company Turnover Pool",
-    ],
-  },
-  {
-    key: "panther",
-    name: "PANTHER CLUB",
-    directs: "15 Directs",
-    timeframe: "30 Days",
-    reward: "$500",
-    ctoShare: "2% Daily CTO",
-    badge: "ROYALTY TIER",
-    color: "#a855f7",
-    desc: "Sponsor 15 direct members within 30 days to unlock $500 cash + 2% daily company turnover share.",
-    highlights: [
-      "Target: 15 Active Directs",
-      "Time Window: 30 Days from activation",
-      "Instant Cash Reward: $500.00",
-      "Daily Income: 2% Daily Company Turnover Pool",
-    ],
-  },
-];
-
-const CLUB_RULES = [
-  {
-    title: "10% Package CTO Allocation",
-    desc: "From every $25 package sold globally, $2.50 (10%) is automatically added to the Club Turnover Pool.",
-  },
-  {
-    title: "Exact Milestone Rewards",
-    desc: "One-time milestone cash rewards ($150, $300, $500) are credited directly to your income wallet.",
-  },
-  {
-    title: "Daily Midday Pool Payout",
-    desc: "Company Turnover Pool is divided equally each day among all active qualified achievers.",
-  },
-  {
-    title: "100% On-Chain BEP-20",
-    desc: "All packages and payouts settle on Binance Smart Chain using official USDT.",
-  },
-];
+import { FiAward, FiCheckCircle, FiShield, FiTrendingUp, FiZap, FiClock, FiActivity, FiUsers, FiDollarSign } from "react-icons/fi";
 
 const BoosterIncome = () => {
   return (
@@ -86,110 +13,161 @@ const BoosterIncome = () => {
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/40 border border-cyan-400/25 mb-4">
-            <FiAward className="text-cyan-400 text-sm" />
-            <span className="text-xs font-mono font-bold tracking-[0.2em] text-cyan-300 uppercase">
-              NODEXAI.IO CLUB INCOME & C.T.O POOL
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/40 border border-amber-400/25 mb-4">
+            <FiAward className="text-amber-400 text-sm" />
+            <span className="text-xs font-mono font-bold tracking-[0.2em] text-amber-300 uppercase">
+              COMMUNITY BOOSTER & BINARY 100-DAY POOL
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-['Orbitron',sans-serif] tracking-tight">
-            Puma • Pajero • Panther{" "}
-            <span className="bg-gradient-to-r from-cyan-400 via-sky-200 to-amber-300 bg-clip-text text-transparent">
-              Elite Clubs
+            Community Booster &{" "}
+            <span className="bg-gradient-to-r from-amber-400 via-yellow-200 to-cyan-300 bg-clip-text text-transparent">
+              Binary Matching Pool
             </span>
           </h2>
 
           <p className="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
-            Fast-track your network growth to claim up to $500 in one-time milestone rewards, plus earn daily shares from 10% of global company turnover!
+            Accelerate your network's growth with our 10% Community Booster and Bonanza rewards program, coupled with our 50% Daily Binary Matching Pool distributed every night at 11:58 PM for up to 100 days!
           </p>
         </div>
 
-        {/* 3 Club Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-          {CLUBS.map((club, idx) => (
-            <motion.div
-              key={club.key}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className="relative p-8 rounded-3xl bg-gradient-to-b from-[#07193b] via-[#04112a] to-[#020919] border border-cyan-500/30 hover:border-cyan-400 transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between shadow-2xl group overflow-hidden"
-            >
-              <div className="absolute -top-16 -right-16 w-40 h-40 rounded-full blur-2xl pointer-events-none" style={{ backgroundColor: `${club.color}15` }} />
-
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-mono font-bold text-slate-400 tracking-widest uppercase">
-                    {club.timeframe} TARGET
-                  </span>
-                  <span
-                    className="px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest border"
-                    style={{
-                      backgroundColor: `${club.color}15`,
-                      borderColor: `${club.color}40`,
-                      color: club.color,
-                    }}
-                  >
-                    {club.badge}
-                  </span>
-                </div>
-
-                <h3 className="text-2xl font-black font-['Orbitron',sans-serif] text-white mb-2">
-                  {club.name}
-                </h3>
-
-                <div className="p-4 rounded-2xl bg-[#030d22]/80 border border-slate-800 my-4 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-mono text-slate-400 uppercase">Cash Reward</span>
-                    <div className="text-3xl font-black font-['Orbitron',monospace]" style={{ color: club.color }}>
-                      {club.reward}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[10px] font-mono text-slate-400 uppercase">Daily CTO</span>
-                    <div className="text-xl font-bold font-mono text-amber-300 mt-1">
-                      {club.ctoShare}
-                    </div>
-                  </div>
-                </div>
-
-                <p className="text-xs text-slate-300 leading-relaxed mb-6">
-                  {club.desc}
-                </p>
-
-                <div className="space-y-2.5 pt-4 border-t border-slate-800/80">
-                  {club.highlights.map((h, i) => (
-                    <div key={i} className="flex items-center gap-2 text-xs text-slate-300 font-mono">
-                      <FiCheckCircle className="text-emerald-400 shrink-0 text-sm" />
-                      <span>{h}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-8 pt-4 border-t border-slate-800 flex items-center justify-between text-xs font-mono text-slate-400">
-                <span className="flex items-center gap-1.5 text-cyan-300">
-                  <FiClock /> {club.timeframe} Limit
+        {/* ── 2-COLUMN SHOWCASE: COMMUNITY BOOSTER & BINARY 100-DAYS ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
+          
+          {/* Card 1: Community Booster & Bonanza Program (10%) */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4 }}
+            className="p-8 sm:p-9 rounded-3xl bg-gradient-to-b from-[#091a38] via-[#051125] to-[#020817] border-2 border-amber-400/40 shadow-[0_0_40px_rgba(245,158,11,0.15)] flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 uppercase tracking-widest">
+                  10% ALLOCATION PROGRAM
                 </span>
-                <span className="text-amber-400 font-bold">{club.directs}</span>
+                <span className="text-amber-400 font-mono font-bold text-xs flex items-center gap-1.5">
+                  <FiZap /> Continuous Rewards
+                </span>
               </div>
-            </motion.div>
-          ))}
-        </div>
 
-        {/* Club Rules Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 p-8 rounded-3xl bg-[#030e24]/70 border border-cyan-500/20">
-          {CLUB_RULES.map((rule, idx) => (
-            <div key={idx} className="space-y-2">
-              <div className="flex items-center gap-2 text-cyan-400 text-sm font-bold font-['Orbitron',monospace]">
-                <FiShield className="text-base" />
-                <span>Rule #{idx + 1}</span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold font-['Orbitron',sans-serif] text-white mb-3">
+                Community Booster & Bonanza
+              </h3>
+
+              <p className="text-sm text-slate-300 leading-relaxed mb-6">
+                Boost your network's growth to unlock continuous rewards and qualify for exclusive, time-bound growth incentives and bonanza bonuses.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div className="p-4 rounded-2xl bg-[#040e21] border border-amber-400/30">
+                  <div className="text-3xl font-black font-['Orbitron',monospace] text-amber-400 mb-1">
+                    10%
+                  </div>
+                  <div className="text-xs font-bold font-['Orbitron',sans-serif] text-white">Community Booster</div>
+                  <p className="text-[11px] text-slate-400 mt-1">Boost network growth to unlock continuous income.</p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-[#040e21] border border-amber-400/30">
+                  <div className="text-3xl font-black font-['Orbitron',monospace] text-amber-300 mb-1">
+                    🏆
+                  </div>
+                  <div className="text-xs font-bold font-['Orbitron',sans-serif] text-white">Bonanza Bonus</div>
+                  <p className="text-[11px] text-slate-400 mt-1">Qualify for exclusive, time-bound incentives.</p>
+                </div>
               </div>
-              <h4 className="text-sm font-bold text-white">{rule.title}</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">{rule.desc}</p>
+
+              <ul className="space-y-2.5 pt-4 border-t border-slate-800">
+                <li className="flex items-center gap-2 text-xs text-slate-300 font-mono">
+                  <FiCheckCircle className="text-amber-400 text-sm shrink-0" />
+                  <span>10% reward allocated from every $25 subscription</span>
+                </li>
+                <li className="flex items-center gap-2 text-xs text-slate-300 font-mono">
+                  <FiCheckCircle className="text-amber-400 text-sm shrink-0" />
+                  <span>Accelerates community scaling and leadership development</span>
+                </li>
+                <li className="flex items-center gap-2 text-xs text-slate-300 font-mono">
+                  <FiCheckCircle className="text-amber-400 text-sm shrink-0" />
+                  <span>Seasonal promotional and milestone bonanza payouts</span>
+                </li>
+              </ul>
             </div>
-          ))}
+
+            <div className="mt-8 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+              <span>Program Type</span>
+              <span className="text-amber-300 font-bold">10% Community & Bonanza</span>
+            </div>
+          </motion.div>
+
+          {/* Card 2: 50% Binary Matching Pool (100 Days Payout at 11:58 PM) */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4 }}
+            className="p-8 sm:p-9 rounded-3xl bg-gradient-to-b from-[#081836] via-[#041026] to-[#020817] border-2 border-cyan-400/40 shadow-[0_0_40px_rgba(0,210,255,0.15)] flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/40 uppercase tracking-widest">
+                  50% DAILY MATCHING POOL
+                </span>
+                <span className="text-cyan-400 font-mono font-bold text-xs flex items-center gap-1.5">
+                  <FiClock /> Daily 11:58 PM IST
+                </span>
+              </div>
+
+              <h3 className="text-2xl sm:text-3xl font-extrabold font-['Orbitron',sans-serif] text-white mb-3">
+                Binary Matching 1:1 (100 Days)
+              </h3>
+
+              <p className="text-sm text-slate-300 leading-relaxed mb-6">
+                50% of that day's total qualifying subscriptions form the daily pool, distributed every night at 11:58 PM. Each matched pair receives daily allocations for up to 100 DAYS!
+              </p>
+
+              {/* Exact Calculation Box from Slide 3 */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#040e22] border border-cyan-400/30 mb-6">
+                <span className="text-[10px] font-mono font-bold text-cyan-300 uppercase tracking-wider block mb-2">
+                  OFFICIAL CALCULATION EXAMPLE (SLIDE 3)
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                  <div className="p-2 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <span className="text-[10px] text-slate-400 block font-mono">Today's Joinings</span>
+                    <strong className="text-sm font-black font-mono text-white">100 IDs</strong>
+                  </div>
+                  <div className="p-2 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <span className="text-[10px] text-slate-400 block font-mono">Total Volume</span>
+                    <strong className="text-sm font-black font-mono text-amber-300">$2,500</strong>
+                  </div>
+                  <div className="p-2 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <span className="text-[10px] text-slate-400 block font-mono">50% Daily Pool</span>
+                    <strong className="text-sm font-black font-mono text-cyan-300">$1,250</strong>
+                  </div>
+                  <div className="p-2 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <span className="text-[10px] text-slate-400 block font-mono">Eligible Pairs</span>
+                    <strong className="text-sm font-black font-mono text-emerald-400">80 Pairs</strong>
+                  </div>
+                </div>
+                <div className="mt-3 p-2.5 rounded-xl bg-gradient-to-r from-cyan-950/70 to-blue-950/70 border border-cyan-400/40 text-center">
+                  <span className="text-xs font-mono text-cyan-200">
+                    $1,250 ÷ 80 Pairs = <strong className="text-amber-400 text-sm">$15.625</strong> per matched pair today!
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-400/30 text-xs font-mono text-amber-200 leading-relaxed">
+                <strong>🛡️ 100-Day Rule:</strong> Each matched pair receives its daily allocation for up to <strong>100 DAYS</strong> from its match date. After day 100, that pair's allocation stops.
+              </div>
+            </div>
+
+            <div className="mt-8 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+              <span>Matching Ratio</span>
+              <span className="text-cyan-300 font-bold">1 Left : 1 Right (100 Days Payout)</span>
+            </div>
+          </motion.div>
+
         </div>
 
       </div>

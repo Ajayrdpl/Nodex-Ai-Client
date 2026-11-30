@@ -4,7 +4,7 @@ import { FiLayers, FiCheckCircle, FiUnlock, FiUsers, FiStar, FiShield } from "re
 import { RiOrganizationChart } from "react-icons/ri";
 
 const levelData = [
-  { level: 1, percent: "5.0%", amount: "$1.25", desc: "Direct Income", color: "#00D2FF", badge: "DIRECT" },
+  { level: 1, percent: "10.0%", amount: "$2.50", desc: "Level 1 (Direct)", color: "#00D2FF", badge: "DIRECT" },
   { level: 2, percent: "5.0%", amount: "$1.25", desc: "Generation 2", color: "#38bdf8", badge: "TIER 02" },
   { level: 3, percent: "3.0%", amount: "$0.75", desc: "Generation 3", color: "#60a5fa", badge: "TIER 03" },
   { level: 4, percent: "2.0%", amount: "$0.50", desc: "Generation 4", color: "#818cf8", badge: "TIER 04" },
@@ -27,22 +27,22 @@ const LevelIncome = () => {
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/40 border border-cyan-400/25 mb-4">
-            <RiOrganizationChart className="text-cyan-400 text-sm" />
-            <span className="text-xs font-mono font-bold tracking-[0.2em] text-cyan-300 uppercase">
-              10 LEVEL GENERATION INCOME • 20% ALLOCATION ($5.00)
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/40 border border-amber-400/25 mb-4">
+            <RiOrganizationChart className="text-amber-400 text-sm" />
+            <span className="text-xs font-mono font-bold tracking-[0.2em] text-amber-300 uppercase">
+              LEVEL INCOME • 30% TOTAL LEVEL INCOME ($7.50)
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-['Orbitron',sans-serif] tracking-tight">
-            10-Generation{" "}
-            <span className="bg-gradient-to-r from-cyan-400 via-sky-200 to-amber-300 bg-clip-text text-transparent">
-              Level Commission
+            30% Total{" "}
+            <span className="bg-gradient-to-r from-amber-400 via-yellow-200 to-cyan-300 bg-clip-text text-transparent">
+              Level Income
             </span>
           </h2>
 
           <p className="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
-            Every $25 package allocates $5.00 (20%) across Level 2 to Level 10. Sponsor 5 active direct partners to unlock all 10 generations!
+            Earn more by referring others to our AI-driven plans. Get rewarded directly for your network's growth with our lucrative 30% Level Income program across 10 generations.
           </p>
         </div>
 
@@ -55,11 +55,11 @@ const LevelIncome = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.3, delay: index * 0.05 }}
-              className="p-4 rounded-2xl bg-gradient-to-b from-[#071733]/90 to-[#030d1f]/95 border border-slate-800 hover:border-cyan-400/50 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 text-center shadow-lg group"
+              className="p-4 rounded-2xl bg-gradient-to-b from-[#071733]/90 to-[#030d1f]/95 border border-slate-800 hover:border-amber-400/50 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 text-center shadow-lg group"
             >
               <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 uppercase tracking-wider mb-2">
                 <span>{item.badge}</span>
-                <span className="text-cyan-400 font-bold">L{item.level}</span>
+                <span className="text-amber-400 font-bold">L{item.level}</span>
               </div>
 
               <div className="text-2xl sm:text-3xl font-black font-['Orbitron',monospace] text-white my-1 group-hover:scale-105 transition-transform" style={{ color: item.color }}>
@@ -85,22 +85,21 @@ const LevelIncome = () => {
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-mono font-bold text-amber-300 uppercase">OFFICIAL QUALIFICATION RULE</span>
+                <span className="text-xs font-mono font-bold text-amber-300 uppercase">OFFICIAL QUALIFICATION CRITERIA</span>
                 <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-200">5 DIRECTS</span>
               </div>
               <h4 className="text-lg font-bold text-white font-['Orbitron',sans-serif]">
                 5 Direct Compulsory — All Levels Open
               </h4>
               <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed max-w-2xl">
-                To receive commissions from all 10 generations, a member must have at least 5 active direct referrals who joined with the $25 package.
+                Level 1 (10% = $2.50) is 100% unconditional with zero prerequisites. Sponsoring 5 active direct referrals unlocks all 10 generations of residual depth ($7.50 total).
               </p>
             </div>
           </div>
 
           <div className="text-center md:text-right shrink-0 p-4 rounded-2xl bg-[#020a1a] border border-slate-800">
-            <span className="text-[10px] font-mono text-slate-400 uppercase">Total Level Pool</span>
-            <div className="text-2xl font-black font-['Orbitron',monospace] text-cyan-400">$5.00 (20%)</div>
-            <span className="text-[10px] text-emerald-400 font-mono">Distributed 100%</span>
+            <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest block">Total Level Distribution</span>
+            <span className="text-2xl font-black font-['Orbitron',monospace] text-amber-400">30.0% ($7.50)</span>
           </div>
         </div>
 

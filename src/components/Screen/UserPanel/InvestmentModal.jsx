@@ -178,8 +178,8 @@ const InvestmentModal = ({ plan, onClose }) => {
 
         Swal.fire({
           icon: "success",
-          title: "Investment Successful!",
-          text: `You have successfully invested $${numberAmount} in ${plan.title || "Package"}. ${dailyRoiPercent}% Daily ROI is now active!`,
+          title: "Subscription Activated!",
+          text: `You have successfully activated ${plan.title || "Package"} ($${numberAmount}). Your ID is now active!`,
           confirmButtonColor: "#00D2FF",
         });
 
@@ -223,7 +223,7 @@ const InvestmentModal = ({ plan, onClose }) => {
               NODEXAI • BNB Smart Chain
             </span>
             <h2 className="text-2xl font-black text-white mt-0.5 font-['Orbitron',monospace]">
-              {plan.title || "Investment Package"}
+              {plan.title || "Lifetime Node Subscription"}
             </h2>
           </div>
           <button
@@ -237,7 +237,7 @@ const InvestmentModal = ({ plan, onClose }) => {
         {/* Input Amount Box */}
         <div className="space-y-3">
           <div className="flex justify-between items-center text-xs text-slate-400 font-mono">
-            <span>Investment Amount (USDT BEP-20)</span>
+            <span>Subscription Amount (USDT BEP-20)</span>
             <span className="text-amber-400 font-bold">
               Range: ${actualMinimum.toLocaleString()} – ${actualMaximum.toLocaleString()}
             </span>
@@ -321,7 +321,7 @@ const InvestmentModal = ({ plan, onClose }) => {
             ? numberAmount < actualMinimum
               ? `Min $${actualMinimum.toLocaleString()} Required`
               : `Max $${actualMaximum.toLocaleString()} Allowed`
-            : `Confirm & Invest $${numberAmount.toLocaleString()} USDT`}
+            : `Confirm & Activate $${numberAmount.toLocaleString()} USDT`}
         </button>
 
         <p className="text-[11px] text-slate-500 text-center flex items-center justify-center gap-1">

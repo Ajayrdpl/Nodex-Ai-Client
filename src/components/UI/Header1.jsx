@@ -29,11 +29,10 @@ const Header1 = () => {
   const navLinks = [
     { name: "Home", href: "#home" },
     { name: "About", href: "#about" },
-    { name: "Ecosystem", href: "#ecosystem" },
-    { name: "Packages", href: "#packages" },
+    { name: "Official Plan", href: "#packages" },
     { name: "Income Streams", href: "#income" },
     { name: "Node Wonder", href: "#node-wonder" },
-    { name: "Booster Bonus", href: "#booster" },
+    { name: "Community Booster", href: "#booster" },
     { name: "Why Us", href: "#why-choose-us" },
     { name: "Terms & Rules", href: "#terms" },
   ];

@@ -14,7 +14,7 @@ export const MainContent = {
   favIcon: shortLogo,
   appName: "NODEXAI",
   shortName: "NODEXAI",
-  tagline: "NEXT-GEN AI TRADING & DEFI ECOSYSTEM"
+  tagline: "NEXT-GEN AI NODE & DEFI PROTOCOL"
 };
 
 export const backendConfig = {

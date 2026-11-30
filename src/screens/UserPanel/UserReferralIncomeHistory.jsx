@@ -133,11 +133,11 @@ const UserReferralIncomeHistory = () => {
       item?.fromUser?.id || "",
       item?.fromUser?.username || item?.fromUser?.account || "Downline Partner",
       Number(item.amount || 0).toFixed(2),
-      item.percentage || 12,
+      item.percentage || 10,
       Number(item.income || 0).toFixed(2),
       item.status || "Completed",
       item.createdAt ? new Date(item.createdAt).toLocaleString() : "",
-      `"${(item.remark || "Direct Referral Income 12%").replace(/"/g, '""')}"`,
+      `"${(item.remark || "Direct Referral Income 10%").replace(/"/g, '""')}"`,
     ]);
 
     const csvContent = [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
@@ -309,7 +309,7 @@ const UserReferralIncomeHistory = () => {
       accessor: "remark",
       cell: (row) => (
         <span className="text-xs text-slate-300 line-clamp-1 max-w-xs font-medium">
-          {row?.remark || `12% Direct Referral Commission from ${row?.fromUser?.username || "downline"}`}
+          {row?.remark || `10% Direct Referral Commission from ${row?.fromUser?.username || "downline"}`}
         </span>
       ),
     },
@@ -323,13 +323,13 @@ const UserReferralIncomeHistory = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-bold mb-2">
               <Share2 size={13} className="text-cyan-400" />
-              5% Instant Direct Referral Commission
+              10% Instant Direct Referral Commission (100% Unconditional)
             </div>
             <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">
               Direct Referral Income Hub
             </h1>
             <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-2xl">
-              Earn a flat <strong className="text-white">5% instant direct bonus ($1.25 on $25 package)</strong> on every activation package deposited by your directly sponsored partners.
+              Earn a flat <strong className="text-white">10% instant direct bonus ($2.50 on $25 subscription)</strong> on every member who joins with your link. 100% unconditional with zero prerequisites.
             </p>
           </div>
 

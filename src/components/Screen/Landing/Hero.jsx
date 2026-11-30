@@ -236,7 +236,7 @@ const Hero = () => {
                   </span>
                 </h1>
                 <p className="text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-cyan-300 font-mono">
-                  INVEST • GROW • EARN — THE FUTURE OF DEFI
+                  LET'S TUNED WITH AI — NEXT-GEN DEFI PROTOCOL
                 </p>
               </motion.div>
 
@@ -247,10 +247,10 @@ const Hero = () => {
               >
                 Discover a revolutionary decentralized ecosystem with a single{" "}
                 <span className="text-amber-300 font-semibold underline decoration-amber-500/40 underline-offset-4">
-                  $25 Joining Package
+                  Lifetime Node Subscription $25
                 </span>
-                , 100% transparent distribution across 5 income streams:{" "}
-                <span className="text-cyan-300 font-semibold">5% Direct, 20% Level, 50% 1:1 Binary, 10% Club CTO Pool & 10% Community Support</span>.
+                , 100% transparent distribution across:{" "}
+                <span className="text-cyan-300 font-semibold">30% Level Income (10% Direct Unconditional), 50% Binary Matching Pool (100 Days Payout at 11:58 PM) & 10% Community Booster and Bonanza</span>.
               </motion.p>
 
               {/* Key Metric Highlights */}
@@ -261,7 +261,7 @@ const Hero = () => {
                 <div className="p-3.5 sm:p-4 rounded-2xl bg-[#08152c]/70 border border-cyan-500/20 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.4)] group hover:border-cyan-400/50 transition-all duration-300">
                   <div className="flex items-center justify-between text-cyan-400 mb-1">
                     <FiZap className="text-sm sm:text-base" />
-                    <span className="text-[9px] font-mono text-cyan-400/80 uppercase">Package</span>
+                    <span className="text-[9px] font-mono text-cyan-400/80 uppercase">Subscription</span>
                   </div>
                   <div className="text-lg sm:text-2xl font-black font-['Orbitron',sans-serif] bg-gradient-to-r from-cyan-300 to-amber-300 bg-clip-text text-transparent">
                     $25 USDT
@@ -275,20 +275,20 @@ const Hero = () => {
                     <span className="text-[9px] font-mono text-amber-400/70 uppercase">Binary</span>
                   </div>
                   <div className="text-lg sm:text-2xl font-black font-['Orbitron',sans-serif] text-amber-300">
-                    50% ($12.50)
+                    50% Pool
                   </div>
-                  <div className="text-[10px] sm:text-xs text-slate-400 mt-0.5">1:1 Matching Bonus</div>
+                  <div className="text-[10px] sm:text-xs text-slate-400 mt-0.5">100 Days • 11:58 PM</div>
                 </div>
 
                 <div className="p-3.5 sm:p-4 rounded-2xl bg-[#08152c]/70 border border-emerald-500/20 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.4)] group hover:border-emerald-400/40 transition-all duration-300">
                   <div className="flex items-center justify-between text-emerald-400 mb-1">
                     <FiShield className="text-sm sm:text-base" />
-                    <span className="text-[9px] font-mono text-emerald-400/80 uppercase">Distribution</span>
+                    <span className="text-[9px] font-mono text-emerald-400/80 uppercase">Level Depth</span>
                   </div>
                   <div className="text-lg sm:text-2xl font-black font-['Orbitron',sans-serif] text-white">
-                    100%
+                    30% Total
                   </div>
-                  <div className="text-[10px] sm:text-xs text-slate-400 mt-0.5">5 Incomes Total</div>
+                  <div className="text-[10px] sm:text-xs text-slate-400 mt-0.5">10 Generations</div>
                 </div>
               </motion.div>
 

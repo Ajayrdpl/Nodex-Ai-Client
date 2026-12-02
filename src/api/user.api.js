@@ -141,7 +141,7 @@ export const getAllInvestmentHistory = async () => {
 };
 
 // ==========================================
-// 3. WITHDRAWAL APIS ($1 Min, 5% Fee)
+// 3. WITHDRAWAL APIS ($10 Min, 10% Fee)
 // ==========================================
 
 export const generateWithdrawalRequest = async (payload) => {
@@ -168,7 +168,7 @@ export const generateWithdrawalRequest = async (payload) => {
 export const requestWithdrawalApi = generateWithdrawalRequest;
 export const verifyWithdrawalDetails = generateWithdrawalRequest;
 
-// 🛡️ Principal Capital Withdrawal ($1 Min, 25% Deduction < 30 Days | 0% Deduction >= 30 Days + 5% Fee)
+// 🛡️ Principal Capital Withdrawal ($10 Min, 25% Deduction < 30 Days | 0% Deduction >= 30 Days + 10% Fee)
 export const requestPrincipalWithdrawalApi = async (payload) => {
   try {
     const response = await Axios.post(`${userApi}/tx/principal-withdrawal`, payload);
@@ -1270,10 +1270,56 @@ export const getMatrixTreeApi = async (params) => {
   }
 };
 
+// ── NODEXAI BINARY LEFT/RIGHT & 20% COMMUNITY POOL APIS ──
+export const getBinaryStatusApi = async () => {
+  try {
+    const response = await Axios.get(`${userApi}/binary/status`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to fetch binary status" };
+  }
+};
+
+export const getBinaryTreeApi = async (params = {}) => {
+  try {
+    const response = await Axios.get(`${userApi}/binary/tree`, { params });
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to fetch binary tree" };
+  }
+};
+
+export const getCommunityPoolStatsApi = async () => {
+  try {
+    const response = await Axios.get(`${userApi}/binary/community-pool`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to fetch community pool stats" };
+  }
+};
+
 // ── NODEXAI NODE WONDER APIS ──
 export const buyNodeWonderApi = async (payload = {}) => {
   try {
     const response = await Axios.post(`${userApi}/node-wonder/buy`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || error;
+  }
+};
+
+export const withdrawNodeWonderProfitApi = async (payload = {}) => {
+  try {
+    const response = await Axios.post(`${userApi}/node-wonder/withdraw`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || error;
+  }
+};
+
+export const reinvestAndWithdrawNodeWonderApi = async (payload = {}) => {
+  try {
+    const response = await Axios.post(`${userApi}/node-wonder/reinvest-and-withdraw`, payload);
     return response?.data;
   } catch (error) {
     return error?.response?.data || error;

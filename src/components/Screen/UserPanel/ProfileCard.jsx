@@ -13,17 +13,22 @@ const ProfileCard = ({ user: propUser }) => {
   const reduxUser = useSelector((state) => state?.isLoggedUser?.data);
   const user = propUser || reduxUser || {};
 
-  const [copiedText1, setCopiedText1] = useState(false);
+  const [copiedText1, setCopiedText1] = useState(null);
+  const isActiveId = Boolean(
+    user?.active?.isActive ?? (Number(user?.investment || user?.activeInvestment || 0) >= 25)
+  );
   const location = window.location.origin;
-  const userRefId = user?.id || user?.username || reduxUser?.id || reduxUser?.username || "";
-  const referCode = `${location}/register?referral=${encodeURIComponent(userRefId)}`;
-  const handleCopy = (text, setCopiedState) => {
+  const userRefId = user?.referralLink || user?.id || user?.username || reduxUser?.referralLink || reduxUser?.id || reduxUser?.username || "";
+  const leftReferCode = isActiveId && userRefId ? `${location}/register?referral=${encodeURIComponent(userRefId)}&position=LEFT` : "";
+  const rightReferCode = isActiveId && userRefId ? `${location}/register?referral=${encodeURIComponent(userRefId)}&position=RIGHT` : "";
+  const referCode = leftReferCode;
+  const handleCopy = (text, key = "LEFT") => {
     navigator.clipboard
       .writeText(text)
       .then(() => {
-        setCopiedState(true);
-        toast.success("Referral link copied!");
-        setTimeout(() => setCopiedState(false), 2000);
+        setCopiedText1(key);
+        toast.success(`${key === "RIGHT" ? "Right" : "Left"} referral link copied!`);
+        setTimeout(() => setCopiedText1(null), 2000);
       })
       .catch((err) => {
         console.error("Failed to copy text: ", err);
@@ -76,47 +81,71 @@ const ProfileCard = ({ user: propUser }) => {
         </div>
         <div className="flex justify-between items-center">
           <span className="text-slate-400">Account Status:</span>
-          <span className="font-bold px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-            Active Trader
-          </span>
+          {isActiveId ? (
+            <span className="font-bold px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+              Active Trader
+            </span>
+          ) : (
+            <span className="font-bold px-2 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              Inactive (Activation Required)
+            </span>
+          )}
         </div>
       </div>
 
       <hr className="w-full border-slate-800 my-4" />
 
-      {/* Referral Link - Highlighted */}
-      <div className="w-full rounded-2xl border-2 border-green-500/70 bg-green-500/10 p-4 shadow-lg shadow-green-500/30 animate-pulse-glow">
-        <div className="flex items-center gap-2 mb-3">
-          <i className="fa-solid fa-arrow-trend-up text-green-400"></i>
-          <p className="text-sm font-bold text-green-400">Your Referral Link</p>
-        </div>
-        <div className="relative w-full flex gap-2">
-          <input
-            type="text"
-            readOnly
-            value={referCode || "N/A"}
-            disabled
-            className="w-full bg-green-500/10 border border-green-500/30 rounded-xl py-3 px-4 text-green-300 text-sm font-bold font-mono pointer-events-none tracking-wide"
-          />
-          <div className="flex gap-2">
-            <button
-              onClick={() => handleCopy(referCode, setCopiedText1)}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-500/20 text-green-400 hover:bg-green-500/40 transition-colors duration-200 border border-green-500/40"
-            >
-              {copiedText1 ? <TbCopyCheck size={18} /> : <TbCopy size={18} />}
-            </button>
-            <button
-              onClick={() => shareReferralCode(referCode)}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-500/20 text-green-400 hover:bg-green-500/40 transition-colors duration-200 border border-green-500/40"
-            >
-              <MdOutlineShare size={18} />
-            </button>
+      {/* Two Referral Links (Left & Right) - Only visible after ID activation */}
+      {isActiveId && referCode ? (
+        <div className="w-full rounded-2xl border border-green-500/50 bg-green-500/10 p-4 space-y-3">
+          <div className="flex items-center gap-2">
+            <i className="fa-solid fa-arrow-trend-up text-green-400"></i>
+            <p className="text-sm font-bold text-green-400">Left & Right Referral Links</p>
           </div>
+          {[
+            { label: "LEFT", url: leftReferCode },
+            { label: "RIGHT", url: rightReferCode },
+          ].map((item) => (
+            <div key={item.label} className="space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                {item.label} Side Link
+              </span>
+              <div className="relative w-full flex gap-1.5">
+                <input
+                  type="text"
+                  readOnly
+                  value={item.url}
+                  disabled
+                  className="w-full bg-slate-950/60 border border-green-500/30 rounded-xl py-2 px-3 text-green-300 text-xs font-mono pointer-events-none truncate"
+                />
+                <button
+                  onClick={() => handleCopy(item.url, item.label)}
+                  className="w-9 h-9 flex items-center justify-center rounded-xl bg-green-500/20 text-green-400 hover:bg-green-500/40 transition border border-green-500/40 shrink-0 cursor-pointer"
+                  title={`Copy ${item.label} Link`}
+                >
+                  {copiedText1 === item.label ? <TbCopyCheck size={16} /> : <TbCopy size={16} />}
+                </button>
+                <button
+                  onClick={() => shareReferralCode(item.url)}
+                  className="w-9 h-9 flex items-center justify-center rounded-xl bg-green-500/20 text-green-400 hover:bg-green-500/40 transition border border-green-500/40 shrink-0 cursor-pointer"
+                  title={`Share ${item.label} Link`}
+                >
+                  <MdOutlineShare size={16} />
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
-        <p className="text-xs text-green-500/70 mt-2 text-center">
-          Share this link to earn referral income
-        </p>
-      </div>
+      ) : (
+        <div className="w-full rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-center space-y-1.5">
+          <p className="text-xs font-bold text-amber-300 uppercase tracking-wider">
+            🔒 Referral Code & Link Locked
+          </p>
+          <p className="text-[11px] text-slate-300 leading-relaxed">
+            Activate your ID ($25 Lifetime Subscription) to unlock and share your referral code & invite link.
+          </p>
+        </div>
+      )}
     </div>
   );
 };

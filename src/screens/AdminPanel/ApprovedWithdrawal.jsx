@@ -238,7 +238,7 @@ const ApprovedWithdrawal = () => {
 
     const gross = Number(row?.investment || row?.requestedAmount || row?.amount || 0);
 
-    const fee = Number(row?.gasFee ?? gross * 0.05);
+    const fee = Number(row?.gasFee ?? gross * 0.10);
 
     const netPayout = Number(row?.exchangeAmount ?? row?.netAmount ?? (gross - fee));
 
@@ -274,7 +274,7 @@ const ApprovedWithdrawal = () => {
 
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
 
-              <span style="color: #f43f5e;">Admin Fee (5%):</span>
+              <span style="color: #f43f5e;">Admin Fee (10%):</span>
 
               <strong style="color: #f43f5e;">-$${fee.toFixed(2)}</strong>
 
@@ -282,7 +282,7 @@ const ApprovedWithdrawal = () => {
 
             <div style="display: flex; justify-content: space-between; border-top: 1px solid #1e293b; padding-top: 6px;">
 
-              <span style="color: #10b981; font-weight: bold;">Net Transfer (95%):</span>
+              <span style="color: #10b981; font-weight: bold;">Net Transfer (90%):</span>
 
               <strong style="color: #10b981; font-size: 16px;">$${netPayout.toFixed(2)} USDT</strong>
 
@@ -616,7 +616,7 @@ const ApprovedWithdrawal = () => {
 
       "Gross Amount ($)",
 
-      "5% Admin Fee ($)",
+      "10% Admin Fee ($)",
 
       "Net Payout ($)",
 
@@ -636,7 +636,7 @@ const ApprovedWithdrawal = () => {
 
       const gross = Number(item.investment || item.requestedAmount || item.amount || 0);
 
-      const fee = Number(item.gasFee ?? gross * 0.05);
+      const fee = Number(item.gasFee ?? gross * 0.10);
 
       const net = Number(item.exchangeAmount ?? item.netAmount ?? (gross - fee));
 
@@ -706,7 +706,7 @@ const ApprovedWithdrawal = () => {
 
   /* =========================================================
 
-     COMPUTED STATS (5% FEE / 95% NET PAYOUT)
+     COMPUTED STATS (10% FEE / 90% NET PAYOUT)
 
   ========================================================= */
 
@@ -738,7 +738,7 @@ const ApprovedWithdrawal = () => {
 
       const g = Number(curr.investment || curr.requestedAmount || curr.amount || 0);
 
-      const f = Number(curr.gasFee ?? g * 0.05);
+      const f = Number(curr.gasFee ?? g * 0.10);
 
       return acc + Number(curr.exchangeAmount ?? curr.netAmount ?? (g - f));
 
@@ -796,7 +796,7 @@ const ApprovedWithdrawal = () => {
 
     {
 
-      title: "Total Net Paid Out (95%)",
+      title: "Total Net Paid Out (90%)",
 
       value: `$${computedStats.totalPaidNet.toLocaleString(undefined, {
 
@@ -948,7 +948,7 @@ const ApprovedWithdrawal = () => {
 
     {
 
-      header: "5% Admin Fee",
+      header: "10% Admin Fee",
 
       accessor: "gasFee",
 
@@ -956,7 +956,7 @@ const ApprovedWithdrawal = () => {
 
         const gross = Number(row?.investment || row?.requestedAmount || row?.amount || 0);
 
-        const fee = Number(row?.gasFee ?? (gross * 0.05));
+        const fee = Number(row?.gasFee ?? (gross * 0.10));
 
         return <span className="font-semibold text-rose-400 text-xs font-mono">-${fee.toFixed(2)}</span>;
 
@@ -966,7 +966,7 @@ const ApprovedWithdrawal = () => {
 
     {
 
-      header: "Net Payout (95%)",
+      header: "Net Payout (90%)",
 
       accessor: "exchangeAmount",
 
@@ -974,7 +974,7 @@ const ApprovedWithdrawal = () => {
 
         const gross = Number(row?.investment || row?.requestedAmount || row?.amount || 0);
 
-        const fee = Number(row?.gasFee ?? (gross * 0.05));
+        const fee = Number(row?.gasFee ?? (gross * 0.10));
 
         const net = Number(row?.exchangeAmount ?? row?.netAmount ?? (gross - fee));
 
@@ -1326,7 +1326,7 @@ const ApprovedWithdrawal = () => {
 
               <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-mono">
 
-                5% Platform Charge • 95% Net Transfer
+                10% Platform Charge • 90% Net Transfer
 
               </span>
 
@@ -1340,7 +1340,7 @@ const ApprovedWithdrawal = () => {
 
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
 
-              Complete historical ledger of all member withdrawal requests, manual blockchain transaction hashes, 5% fee deductions, and net payouts.
+              Complete historical ledger of all member withdrawal requests, manual blockchain transaction hashes, 10% fee deductions, and net payouts.
 
             </p>
 

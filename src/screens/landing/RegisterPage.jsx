@@ -22,10 +22,13 @@ const RegisterPage = () => {
   const { search } = useLocation();
   const [showWalletModal, setShowWalletModal] = useState(false);
   const [sponsorName, setSponsorName] = useState("");
+  const [sponsorError, setSponsorError] = useState("");
   const [sponsorLoading, setSponsorLoading] = useState(false);
+  const [isLegLocked, setIsLegLocked] = useState(false);
 
   const [formData, setFormData] = useState({
     referral: "",
+    position: "LEFT",
     walletAddress: "",
     username: "",
     email: "",
@@ -41,16 +44,29 @@ const RegisterPage = () => {
         urlParams.get("ref") ||
         urlParams.get("referralCode") ||
         "";
-      if (referralCode) {
+      const rawLeg = (
+        urlParams.get("position") ||
+        urlParams.get("leg") ||
+        urlParams.get("side") ||
+        ""
+      )
+        .trim()
+        .toUpperCase();
+      const hasLegParam = rawLeg === "LEFT" || rawLeg === "RIGHT";
+      if (hasLegParam) {
+        setIsLegLocked(true);
+      }
+      if (referralCode || hasLegParam) {
         setFormData((prev) => ({
           ...prev,
-          referral: referralCode.trim(),
+          ...(referralCode ? { referral: referralCode.trim() } : {}),
+          ...(hasLegParam ? { position: rawLeg } : {}),
         }));
       }
     }
   }, [search]);
 
-  // Auto-fetch sponsor username when referral code is typed
+  // Auto-fetch sponsor username & activation status when referral code is typed
   useEffect(() => {
     let active = true;
     const fetchSponsor = async () => {
@@ -62,17 +78,26 @@ const RegisterPage = () => {
           if (active) {
             if (res?.success && res?.data?.username) {
               setSponsorName(res.data.username);
+              setSponsorError("");
             } else {
               setSponsorName("");
+              setSponsorError(
+                res?.message ||
+                  "Invalid or inactive referral code. Sponsor ID must be active."
+              );
             }
           }
         } catch {
-          if (active) setSponsorName("");
+          if (active) {
+            setSponsorName("");
+            setSponsorError("Unable to verify referral code.");
+          }
         } finally {
           if (active) setSponsorLoading(false);
         }
       } else {
         setSponsorName("");
+        setSponsorError("");
       }
     };
 
@@ -100,6 +125,9 @@ const RegisterPage = () => {
 
     if (!formData.referral.trim()) {
       validationErrors.referral = "Referral code is mandatory";
+      isValid = false;
+    } else if (sponsorError) {
+      validationErrors.referral = sponsorError;
       isValid = false;
     }
 
@@ -141,6 +169,8 @@ const RegisterPage = () => {
       dispatch(setLoading(true));
       const response = await createUserApi({
         referral: formData.referral.trim(),
+        position: formData.position || "LEFT",
+        leg: formData.position || "LEFT",
         username: formData.username.trim(),
         email: formData.email.trim(),
         walletAddress: walletToUse,
@@ -290,6 +320,10 @@ const RegisterPage = () => {
                   <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
                     <CheckCircle2 className="w-3 h-3" /> Sponsor: {sponsorName}
                   </span>
+                ) : sponsorError ? (
+                  <span className="text-[11px] text-rose-400 font-medium">
+                    Inactive / Invalid Sponsor
+                  </span>
                 ) : null}
               </div>
               <input
@@ -299,7 +333,45 @@ const RegisterPage = () => {
                 value={formData.referral}
                 onChange={(e) => handleChange(e, "referral")}
               />
-              {errors.referral && <p className="text-rose-400 text-[11px] mt-1">{errors.referral}</p>}
+              {(errors.referral || sponsorError) && (
+                <p className="text-rose-400 text-[11px] mt-1">{errors.referral || sponsorError}</p>
+              )}
+            </div>
+
+            {/* Binary Side Placement (Left Link / Right Link) */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-slate-300">
+                  Team Placement Side
+                </label>
+                {isLegLocked && (
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    Set by Referral Link
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {["LEFT", "RIGHT"].map((legOpt) => {
+                  const selected = formData.position === legOpt;
+                  return (
+                    <button
+                      key={legOpt}
+                      type="button"
+                      disabled={isLegLocked}
+                      onClick={() => setFormData((prev) => ({ ...prev, position: legOpt }))}
+                      className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
+                        selected
+                          ? legOpt === "LEFT"
+                            ? "bg-cyan-500/20 border-cyan-400 text-cyan-300"
+                            : "bg-amber-500/20 border-amber-400 text-amber-300"
+                          : "bg-[#06142a]/60 border-slate-800 text-slate-400 hover:text-white"
+                      } ${isLegLocked ? "opacity-80 cursor-not-allowed" : "cursor-pointer"}`}
+                    >
+                      <span>{legOpt === "LEFT" ? "Left Team (LEFT)" : "Right Team (RIGHT)"}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Username & Email Grid */}

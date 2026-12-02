@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: "What are the withdrawal conditions and fees?",
-    a: "The minimum withdrawal is $1 USDT with a 5% platform withdrawal fee. Principal capital can be withdrawn at any time: before 30 days incurs a 25% early withdrawal deduction, and after 30 days there is 0% deduction.",
+    a: "The minimum withdrawal is $10 USDT with a 10% platform withdrawal fee. Principal capital can be withdrawn at any time: before 30 days incurs a 25% early withdrawal deduction, and after 30 days there is 0% deduction.",
   },
 ];
 

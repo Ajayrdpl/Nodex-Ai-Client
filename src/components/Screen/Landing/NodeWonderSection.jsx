@@ -151,7 +151,7 @@ const NodeWonderSection = () => {
               </div>
 
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Activate a Node Wonder position for $100. The decentralized First-In-First-Out engine places you into the universal queue. Every 2 new entries into the platform propel the oldest entry to complete its cycle, triggering a full <strong>$150.00 cash settlement</strong>.
+                Activate a Node Wonder position for $100 within <strong>72 hours</strong> of $25 Lifetime Subscription. Every 2 new entries push the oldest entry to receive <strong>$150.00</strong>. Reinvest $100 within <strong>24 hours</strong> &amp; withdraw the remaining $50! Note: 1 direct referral is compulsory between Cycles 1–4 to unlock 5th-cycle+ income.
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">

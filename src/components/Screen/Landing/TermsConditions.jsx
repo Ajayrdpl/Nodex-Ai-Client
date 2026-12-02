@@ -23,19 +23,19 @@ const OPERATING_RULES = [
   },
   {
     number: "03",
-    title: "Level Income & Direct",
+    title: "Level Income",
     value: "30% Total",
-    label: "10% Direct Unconditional",
-    description: "Level 1 Direct Referral is 10% ($2.50) with 100% unconditional instant payouts. Sponsoring 5 directs unlocks all 10 generations of Level Income.",
+    label: "10 Generations Depth",
+    description: "All 10 generations of Level Income (30% total = $7.50) distribute automatically from Level 1 (10%) through Level 10 (1%) with zero prerequisites.",
     color: "#D6A83A",
     icon: <FiLayers className="w-6 h-6" />,
   },
   {
     number: "04",
     title: "Community Booster",
-    value: "10%",
+    value: "20%",
     label: "Booster & Bonanza",
-    description: "10% reward allocated from every subscription for continuous community development, leadership incentives, and seasonal bonanza bonuses.",
+    description: "20% reward ($5.00) allocated from every $25 subscription for continuous community development, leadership incentives, and seasonal bonanza bonuses.",
     color: "#ec4899",
     icon: <FiAward className="w-6 h-6" />,
   },
@@ -43,8 +43,8 @@ const OPERATING_RULES = [
     number: "05",
     title: "Node Wonder Loop",
     value: "$100 -> $150",
-    label: "72h Entry & 24h Reinvest",
-    description: "72 hours mandatory entry after $25 activation. When 2 IDs join globally, you receive $150 income! You must reinvest $100 within 24 hours to stay eligible.",
+    label: "72h Entry • 24h Reinvest • Cycle 5 Gate",
+    description: "72h mandatory entry after $25 activation. 2 IDs join -> $150 income! Reinvest $100 within 24h & withdraw $50 (or Checked Out). 1 direct Node Wonder member is compulsory between Cycles 1–4 to unlock 5th-cycle+ income.",
     color: "#a855f7",
     icon: <FiClock className="w-6 h-6" />,
   },
@@ -150,7 +150,7 @@ const TermsConditions = () => {
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-400/30 text-cyan-300 text-xs font-mono font-bold">
               <FiCheckCircle className="text-emerald-400" />
-              <span>Minimum $10 • 5% Admin Charge</span>
+              <span>Minimum $10 • 10% Admin Charge</span>
             </div>
           </div>
 
@@ -171,11 +171,11 @@ const TermsConditions = () => {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-mono uppercase text-amber-300 font-bold">Processing Fee</span>
                 <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold text-xs">
-                  5% ADMIN CHARGE
+                  10% ADMIN CHARGE
                 </span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                A flat 5% administrative charge is applied on all withdrawals. Payouts are manually approved and verified by admin for maximum security.
+                A flat 10% administrative charge is applied on all withdrawals. Payouts are manually approved and verified by admin for maximum security.
               </p>
             </div>
           </div>

@@ -281,7 +281,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               />
             </SidebarDropdown>
 
-            {/* 4. History (NODEXAI Incomes: Direct 10%, Level 30%, Binary 50% 100-Days, Community Booster 10%, Node Wonder) */}
+            {/* 4. History (NODEXAI Incomes: Level 30%, Binary 50% 100-Days, Community Booster 20%, Node Wonder) */}
             <SidebarDropdown
               id="history"
               icon="fa-solid fa-clock-rotate-left"
@@ -299,19 +299,9 @@ const Sidebar = ({ isOpen, onClose }) => {
                 }}
               />
               <NavLink
-                to={AuthenticatedUserRouters.REFERRAL_INCOME_HISTORY}
-                icon="fa-solid fa-share-nodes"
-                text="01. Direct Income"
-                badge="10% ($2.50)"
-                onClose={() => {
-                  onClose();
-                  setOpenDropdown(null);
-                }}
-              />
-              <NavLink
                 to={AuthenticatedUserRouters.LEVEL_INCOME_HISTORY}
                 icon="fa-solid fa-diagram-next"
-                text="02. Level Income"
+                text="01. Level Income"
                 badge="30% (10 Lvl)"
                 onClose={() => {
                   onClose();
@@ -321,7 +311,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedUserRouters.MATCHING_INCOME_HISTORY}
                 icon="fa-solid fa-scale-balanced"
-                text="03. Binary Matching"
+                text="02. Binary Matching"
                 badge="50% Pool • 100D"
                 onClose={() => {
                   onClose();
@@ -331,8 +321,8 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedUserRouters.GLOBAL_ACHIEVERS}
                 icon="fa-solid fa-award"
-                text="04. Community Booster"
-                badge="10% Reward"
+                text="03. Community Booster"
+                badge="20% Reward"
                 onClose={() => {
                   onClose();
                   setOpenDropdown(null);
@@ -341,7 +331,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedUserRouters.NODE_WONDER_INCOME_HISTORY}
                 icon="fa-solid fa-arrows-split-up-and-left"
-                text="05. Node Wonder Income"
+                text="04. Node Wonder Income"
                 badge="$150 Payouts"
                 onClose={() => {
                   onClose();
@@ -351,7 +341,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedUserRouters.NODE_WONDER_REFERRAL_HISTORY}
                 icon="fa-solid fa-hand-holding-dollar"
-                text="06. Node Wonder Referral"
+                text="05. Node Wonder Referral"
                 badge="5% ($5)"
                 onClose={() => {
                   onClose();
@@ -360,17 +350,34 @@ const Sidebar = ({ isOpen, onClose }) => {
               />
             </SidebarDropdown>
 
-            {/* 5. Withdrawal (Single Unified Module: Min $10, 5% Admin Charge) */}
-            <NavLink
-              to={AuthenticatedUserRouters.WITHDRAW}
+            {/* 5. Withdrawal (Separate Request Withdrawal & Withdrawal History Pages) */}
+            <SidebarDropdown
+              id="withdrawal"
               icon="fa-solid fa-money-bill-transfer"
               text="Withdrawal"
-              badge="MIN $10 • 5%"
-              onClose={() => {
-                onClose();
-                setOpenDropdown(null);
-              }}
-            />
+              openDropdown={openDropdown}
+              setOpenDropdown={setOpenDropdown}
+            >
+              <NavLink
+                to={AuthenticatedUserRouters.WITHDRAW}
+                icon="fa-solid fa-paper-plane"
+                text="Request Withdrawal"
+                badge="MIN $10 • 10%"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null);
+                }}
+              />
+              <NavLink
+                to={AuthenticatedUserRouters.WITHDRAWAL_HISTORY}
+                icon="fa-solid fa-clock-rotate-left"
+                text="Withdrawal History"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null);
+                }}
+              />
+            </SidebarDropdown>
 
             {/* 6. Support */}
             <SidebarDropdown
@@ -495,19 +502,9 @@ const Sidebar = ({ isOpen, onClose }) => {
                 }}
               />
               <NavLink
-                to={AuthenticatedAdminRouters.REFERRAL_INCOME_HISTORY}
-                icon="fa-solid fa-share-nodes"
-                text="01. Direct Income (10%)"
-                badge="$2.50"
-                onClose={() => {
-                  onClose();
-                  setOpenDropdown(null);
-                }}
-              />
-              <NavLink
                 to={AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY}
                 icon="fa-solid fa-layer-group"
-                text="02. 10-Level Income (30%)"
+                text="01. 10-Level Income (30%)"
                 badge="$7.50"
                 onClose={() => {
                   onClose();
@@ -517,7 +514,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY}
                 icon="fa-solid fa-scale-balanced"
-                text="03. Binary Matching (50% Pool)"
+                text="02. Binary Matching (50% Pool)"
                 badge="100 Days"
                 onClose={() => {
                   onClose();
@@ -527,7 +524,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME}
                 icon="fa-solid fa-arrows-split-up-and-left"
-                text="04. Node Wonder Income"
+                text="03. Node Wonder Income"
                 badge="$150 Payouts"
                 onClose={() => {
                   onClose();
@@ -537,7 +534,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedAdminRouters.ADMIN_NODE_WONDER_REFERRAL}
                 icon="fa-solid fa-hand-holding-dollar"
-                text="05. Node Wonder Referral"
+                text="04. Node Wonder Referral"
                 badge="5% ($5)"
                 onClose={() => {
                   onClose();
@@ -547,7 +544,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedAdminRouters.ADMIN_NODE_WONDER_QUEUE}
                 icon="fa-solid fa-list-ol"
-                text="06. Node Wonder Queue"
+                text="05. Node Wonder Queue"
                 badge="Queue Monitor"
                 onClose={() => {
                   onClose();

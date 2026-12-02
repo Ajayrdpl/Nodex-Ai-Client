@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Users,
   UserCheck,
@@ -37,11 +37,13 @@ import {
   getIncomeSummaryApi,
   getUserProfileApi,
 } from "../../api/user.api";
+import { AuthenticatedUserRouters } from "../../constants/routes";
 import { NumberFormatCommas } from "../../utils/FormatText";
 import { maskWalletAddress } from "../../utils/additionalFunc";
 
 const Referrals = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const navData = location?.state;
   const dispatch = useDispatch();
 
@@ -161,7 +163,12 @@ const Referrals = () => {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Referral Link Generator
+  // Referral Link Generator (Only unlocked after ID activation)
+  const effectiveUser = userProfile || authUser || {};
+  const isActiveId = Boolean(
+    effectiveUser?.active?.isActive ??
+      (Number(effectiveUser?.investment || effectiveUser?.activeInvestment || 0) >= 25)
+  );
   const userOwnId =
     userProfile?.referralLink ||
     userProfile?.id ||
@@ -170,13 +177,25 @@ const Referrals = () => {
     authUser?._id ||
     "";
   const origin = window.location.origin;
-  const referralLink = userOwnId ? `${origin}/register?referral=${encodeURIComponent(userOwnId)}` : "";
+  const leftReferralLink =
+    isActiveId && userOwnId
+      ? `${origin}/register?referral=${encodeURIComponent(userOwnId)}&position=LEFT`
+      : "";
+  const rightReferralLink =
+    isActiveId && userOwnId
+      ? `${origin}/register?referral=${encodeURIComponent(userOwnId)}&position=RIGHT`
+      : "";
+  const referralLink = leftReferralLink;
 
-  const copyReferralLink = () => {
-    if (!referralLink) return;
-    navigator.clipboard.writeText(referralLink);
-    setCopiedRefLink(true);
-    toast.success("Referral link copied to clipboard!");
+  const copyReferralLink = (side = "LEFT") => {
+    const targetUrl = side === "RIGHT" ? rightReferralLink : leftReferralLink;
+    if (!isActiveId || !targetUrl) {
+      toast.warning("Activate your ID first to unlock your referral link!");
+      return;
+    }
+    navigator.clipboard.writeText(targetUrl);
+    setCopiedRefLink(side);
+    toast.success(`${side === "RIGHT" ? "Right" : "Left"} referral link copied to clipboard!`);
     setTimeout(() => setCopiedRefLink(false), 2000);
   };
 
@@ -366,41 +385,59 @@ const Referrals = () => {
               Track and manage all your direct sponsored members in real time. Each active direct partner ($50+ investment) unlocks generation levels and booster acceleration.
             </p>
 
-            {/* Quick Referral Link Banner */}
-            {referralLink && (
-              <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-slate-950/70 border border-slate-800 p-1.5 sm:p-2 rounded-2xl max-w-xl">
-                <div className="flex items-center gap-2 px-2 text-xs text-slate-400 font-mono truncate">
-                  <Share2 size={13} className="text-cyan-400 flex-shrink-0" />
-                  <span className="truncate">{referralLink}</span>
+            {/* Quick Left & Right Referral Links Banner (Only when ID is active) */}
+            {isActiveId && referralLink ? (
+              <div className="mt-4 space-y-2 max-w-2xl">
+                {[
+                  { side: "LEFT", label: "Left Link", url: leftReferralLink, accent: "bg-cyan-500 hover:bg-cyan-400 text-black" },
+                  { side: "RIGHT", label: "Right Link", url: rightReferralLink, accent: "bg-amber-400 hover:bg-amber-300 text-black" },
+                ].map((item) => (
+                  <div
+                    key={item.side}
+                    className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-slate-950/70 border border-slate-800 p-1.5 sm:p-2 rounded-2xl"
+                  >
+                    <span className="px-2.5 py-1 rounded-xl text-[10px] font-black font-mono uppercase bg-slate-900 text-slate-300 border border-slate-800 shrink-0 text-center">
+                      {item.label}
+                    </span>
+                    <div className="flex items-center gap-2 px-2 text-xs text-slate-400 font-mono truncate">
+                      <Share2 size={13} className="text-cyan-400 flex-shrink-0" />
+                      <span className="truncate">{item.url}</span>
+                    </div>
+                    <button
+                      onClick={() => copyReferralLink(item.side)}
+                      className={`sm:ml-auto px-4 py-2 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer flex-shrink-0 ${item.accent}`}
+                    >
+                      {copiedRefLink === item.side ? (
+                        <>
+                          <Check size={13} /> Copied!
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={13} /> Copy {item.label}
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-amber-500/10 border border-amber-500/40 px-4 py-3 rounded-2xl max-w-xl">
+                <div className="text-xs text-amber-200 leading-relaxed">
+                  <strong className="text-amber-300 block">🔒 Referral Code & Link Locked</strong>
+                  Activate your ID ($25) first to unlock and share your referral link.
                 </div>
                 <button
-                  onClick={copyReferralLink}
-                  className="sm:ml-auto px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 active:scale-95 cursor-pointer flex-shrink-0"
+                  type="button"
+                  onClick={() => navigate(AuthenticatedUserRouters.INVEST)}
+                  className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs transition cursor-pointer shrink-0"
                 >
-                  {copiedRefLink ? (
-                    <>
-                      <Check size={13} className="text-black" /> Copied!
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={13} /> Copy Link
-                    </>
-                  )}
+                  Activate ID ($25)
                 </button>
               </div>
             )}
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap self-end lg:self-center">
-            <button
-              onClick={exportToCSV}
-              className="px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-sm"
-              title="Download CSV report"
-            >
-              <Download size={14} className="text-slate-400" />
-              Export CSV
-            </button>
-
             <button
               onClick={() => fetchData(true)}
               disabled={refreshing}
@@ -547,12 +584,20 @@ const Referrals = () => {
                   : "You do not have any direct partners registered yet. Share your referral link with friends to grow your team."}
               </p>
               {referralLink && !searchQuery && (
-                <button
-                  onClick={copyReferralLink}
-                  className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs transition cursor-pointer shadow-lg shadow-cyan-500/20"
-                >
-                  <Copy size={13} /> Copy My Referral Link
-                </button>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    onClick={() => copyReferralLink("LEFT")}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs transition cursor-pointer shadow-lg shadow-cyan-500/20"
+                  >
+                    <Copy size={13} /> Copy Left Link
+                  </button>
+                  <button
+                    onClick={() => copyReferralLink("RIGHT")}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs transition cursor-pointer shadow-lg shadow-amber-500/20"
+                  >
+                    <Copy size={13} /> Copy Right Link
+                  </button>
+                </div>
               )}
             </div>
           )}

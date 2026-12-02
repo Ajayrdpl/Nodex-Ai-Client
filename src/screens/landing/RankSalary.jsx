@@ -190,7 +190,7 @@ const RankSalary = () => {
                 <img src="/NodexAI.jpeg" alt="NODEXAI" className="h-7 w-auto object-contain rounded" />
                 <span className="text-slate-400 font-mono">Principal Autonomy</span>
               </div>
-              <span className="text-[10px] text-slate-400 font-mono">Standard 5% Platform Fee Applies</span>
+              <span className="text-[10px] text-slate-400 font-mono">Standard 10% Platform Fee Applies</span>
             </div>
           </div>
 

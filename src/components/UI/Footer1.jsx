@@ -14,7 +14,7 @@ const Footer1 = () => {
       title: "NODEXAI Platform",
       links: [
         { name: "About Platform", href: "#about" },
-        { name: "Official Plan Slides", href: "#packages" },
+        { name: "Income Streams", href: "#income" },
         { name: "Node Subscription ($25)", href: "#packages" },
         { name: "Why Choose Us", href: "#why-choose-us" },
       ],
@@ -22,9 +22,9 @@ const Footer1 = () => {
     {
       title: "Official Incomes",
       links: [
-        { name: "Direct Referral (10%)", href: "#income" },
         { name: "Level Income (30%)", href: "#income" },
         { name: "Binary Matching (50% Pool)", href: "#income" },
+        { name: "Community & Bonanza (20%)", href: "#booster" },
         { name: "Node Wonder ($100 / $150)", href: "#node-wonder" },
       ],
     },
@@ -33,7 +33,7 @@ const Footer1 = () => {
       links: [
         { name: "Member Login", onClick: () => navigate(LandingRouters.USER_LOGIN) },
         { name: "Register Account", onClick: () => navigate(LandingRouters.USER_REGISTER) },
-        { name: "Community Booster (10%)", href: "#booster" },
+        { name: "Community Booster (20%)", href: "#booster" },
         { name: "Operating Rules", href: "#terms" },
       ],
     },
@@ -41,7 +41,7 @@ const Footer1 = () => {
       title: "Security & Terms",
       links: [
         { name: "Operating Terms & Rules", href: "#terms" },
-        { name: "Withdrawal Policy (5% Fee)", href: "#terms" },
+        { name: "Withdrawal Policy (10% Fee)", href: "#terms" },
         { name: "Min Withdrawal ($10.00)", href: "#terms" },
         { name: "BNB Smart Chain (BEP-20)", href: "#terms" },
       ],
@@ -58,7 +58,7 @@ const Footer1 = () => {
   const trustBadges = [
     { icon: <FiLock className="text-cyan-400" />, label: "SSL 256-Bit Encrypted Protocol" },
     { icon: <FiCpu className="text-amber-400" />, label: "BNB Smart Chain (BEP-20) USDT" },
-    { icon: <FiCheckCircle className="text-emerald-400" />, label: "Instant $1 Min Withdrawal (5% Fee)" },
+    { icon: <FiCheckCircle className="text-emerald-400" />, label: "$10 Min Withdrawal (10% Fee)" },
   ];
 
   const scrollToTop = () => {

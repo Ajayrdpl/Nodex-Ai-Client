@@ -228,15 +228,6 @@ const Teams = () => {
 
           <div className="flex items-center gap-2.5 flex-wrap">
             <button
-              onClick={exportToCSV}
-              className="px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
-              title="Download CSV"
-            >
-              <Download size={14} className="text-slate-400" />
-              Export CSV
-            </button>
-
-            <button
               onClick={() => fetchTeamData(true)}
               disabled={refreshing}
               className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-extrabold text-xs flex items-center gap-1.5 transition shadow-lg shadow-cyan-500/20 active:scale-95 cursor-pointer"

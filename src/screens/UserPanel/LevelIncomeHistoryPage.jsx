@@ -193,10 +193,9 @@ const LevelIncomeHistoryPage = () => {
         .reduce((acc, curr) => acc + Number(curr.income || 0), 0)
   );
 
-  const userInvestment = Number(levelInfo?.selfInvestment || 0);
-  const isVipAutoUnlocked = Boolean(levelInfo?.isVipAutoUnlocked || userInvestment >= 500);
   const qualifiedDirects = Number(levelInfo?.qualifiedDirects || 0);
-  const maxUnlocked = isVipAutoUnlocked ? 10 : Number(levelInfo?.maxUnlockedLevel ?? qualifiedDirects);
+  const isVipAutoUnlocked = true;
+  const maxUnlocked = 10;
 
   const cardData = [
     {
@@ -212,12 +211,12 @@ const LevelIncomeHistoryPage = () => {
     },
     {
       title: "Active Directs",
-      value: isVipAutoUnlocked ? "10 / 10 (VIP)" : `${qualifiedDirects} / 10`,
+      value: `${qualifiedDirects} Partners`,
       icon: "https://img.icons8.com/3d-fluency/94/group.png",
     },
     {
       title: "Unlocked Level:",
-      value: isVipAutoUnlocked ? "All 10 Levels (VIP)" : maxUnlocked > 0 ? `Level 1 - L${maxUnlocked}` : "Locked",
+      value: "All 10 Levels Open",
       icon: "https://img.icons8.com/3d-fluency/94/trophy.png",
     },
   ];
@@ -337,13 +336,13 @@ const LevelIncomeHistoryPage = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-bold mb-2 font-mono">
               <Award size={13} className="text-cyan-400" />
-              10-Level Community Income Matrix • Total 24%
+              10-Level Community Income Matrix • Total 30%
             </div>
             <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight font-['Orbitron',sans-serif]">
               10-Level Income Reports
             </h1>
             <p className="text-slate-300 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
-              Earn structured multi-level dividend yields from your entire community level across 10 generations (L1: 8%, L2: 4%, L3: 3%, L4: 2%, L5-6: 1.5%, L7-10: 1% • 24% Total Distribution).
+              Earn structured multi-level yields across all 10 generations unconditionally (L1: 10%, L2: 5%, L3: 3%, L4-8: 2%, L9-10: 1% • 30% Total Distribution).
             </p>
           </div>
 
@@ -355,13 +354,6 @@ const LevelIncomeHistoryPage = () => {
             >
               <RefreshCw size={13} className={refreshing ? "animate-spin text-cyan-400" : "text-cyan-400"} />
               Refresh
-            </button>
-            <button
-              onClick={handleExportCSV}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 border border-cyan-400/40 text-white text-xs font-black flex items-center gap-1.5 transition active:scale-95 cursor-pointer font-['Orbitron',sans-serif] shadow-[0_0_15px_rgba(0,210,255,0.3)]"
-            >
-              <Download size={13} />
-              Export CSV
             </button>
           </div>
         </div>
@@ -380,51 +372,49 @@ const LevelIncomeHistoryPage = () => {
         ))}
       </div>
 
-      {/* ═══════════════ LEVEL UNLOCKING RULE & CONDITION (OFFICIAL BOXES) ═══════════════ */}
+      {/* ═══════════════ UNCONDITIONAL 10-LEVEL ACCESS BANNER ═══════════════ */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Box 1: Level Unlock Condition (Blue) */}
         <div className="p-5 rounded-2xl bg-gradient-to-br from-[#061833] via-[#041026] to-[#020817] border border-cyan-500/40 shadow-[0_0_25px_rgba(0,210,255,0.15)] flex flex-col justify-between">
           <div className="flex items-center gap-2.5 pb-3 border-b border-cyan-500/20 mb-3">
             <div className="p-2 rounded-xl bg-cyan-500/20 text-cyan-300">
               <Users className="w-5 h-5" />
             </div>
             <h4 className="text-sm font-extrabold uppercase tracking-wider text-cyan-300 font-['Orbitron',sans-serif]">
-              LEVEL UNLOCK CONDITION
+              100% UNCONDITIONAL REFERRAL & LEVEL ACCESS
             </h4>
           </div>
 
           <div className="space-y-2.5 font-mono text-xs">
             <div className="flex justify-between items-center p-3 rounded-xl bg-[#020817] border border-cyan-500/20">
-              <span className="text-slate-300 font-bold">Level 1 (10% = $2.50)</span>
-              <span className="text-cyan-400 font-black">100% Unconditional</span>
+              <span className="text-slate-300 font-bold">Level 1 (Generation 1)</span>
+              <span className="text-cyan-400 font-black">10% ($2.50)</span>
             </div>
             <div className="flex justify-between items-center p-3 rounded-xl bg-[#020817] border border-cyan-500/20">
-              <span className="text-slate-300 font-bold">5 Active Directs</span>
-              <span className="text-emerald-400 font-black">➔ All 10 Levels Open ($7.50 Total)</span>
+              <span className="text-slate-300 font-bold">Levels 2 – 10 Depth</span>
+              <span className="text-emerald-400 font-black">All 10 Levels Open</span>
             </div>
           </div>
         </div>
 
-        {/* Box 2: Level Unlocking Rule (Gold) */}
         <div className="p-5 rounded-2xl bg-gradient-to-br from-[#1a1205] via-[#0c0903] to-[#020817] border border-amber-500/40 shadow-[0_0_25px_rgba(245,158,11,0.15)] flex flex-col justify-between">
           <div className="flex items-center gap-2.5 pb-3 border-b border-amber-500/20 mb-3">
             <div className="p-2 rounded-xl bg-amber-500/20 text-amber-300">
               <Unlock className="w-5 h-5" />
             </div>
             <h4 className="text-sm font-extrabold uppercase tracking-wider text-amber-300 font-['Orbitron',sans-serif]">
-              LEVEL UNLOCKING RULE
+              ZERO PREREQUISITES
             </h4>
           </div>
 
           <div className="p-3.5 rounded-xl bg-[#020817] border border-amber-500/30 text-center space-y-1">
             <span className="text-[10px] uppercase font-mono tracking-widest text-slate-400 block">
-              JOIN WITH
+              NO DIRECT COUNT • NO CAPPING • NO TIME LIMIT
             </span>
             <div className="text-xl sm:text-2xl font-black text-amber-300 font-['Orbitron',sans-serif] tracking-wider">
-              $500 OR ABOVE
+              30% TOTAL LEVEL INCOME
             </div>
             <span className="text-xs font-bold text-emerald-400 font-mono block">
-              ALL 10 LEVELS AUTOMATICALLY UNLOCKED
+              ALL 10 LEVELS UNLOCKED AUTOMATICALLY FOR EVERY USER
             </span>
           </div>
         </div>

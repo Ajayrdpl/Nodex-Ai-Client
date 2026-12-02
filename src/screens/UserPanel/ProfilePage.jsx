@@ -15,8 +15,13 @@ import { updateProfile } from "../../api/user.api";
 const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState("profile");
   const userInfo = useSelector((state) => state?.isLoggedUser?.data);
+  const isActiveId = Boolean(
+    userInfo?.active?.isActive ?? (Number(userInfo?.investment || userInfo?.activeInvestment || 0) >= 25)
+  );
   const location = window.location.origin;
-  const referCode = `${location}/register?referral=${userInfo?.id}`;
+  const referCode = isActiveId && (userInfo?.referralLink || userInfo?.id)
+    ? `${location}/register?referral=${encodeURIComponent(userInfo?.referralLink || userInfo?.id)}`
+    : "";
   const [profileData, setProfileData] = useState();
   useEffect(() => {
     setProfileData((prev) => ({
@@ -255,10 +260,16 @@ const SecurityContent = () => (
 );
 const ShareContent = ({ referralLink }) => {
   const [copyText, setCopyText] = useState("Copy");
+  const [selectedLeg, setSelectedLeg] = useState("LEFT");
   const qrRef = useRef(null);
 
+  const activeLink = referralLink
+    ? `${referralLink}${referralLink.includes("?") ? "&" : "?"}position=${selectedLeg}`
+    : "";
+
   const handleCopy = () => {
-    navigator.clipboard.writeText(referralLink);
+    if (!activeLink) return;
+    navigator.clipboard.writeText(activeLink);
     setCopyText("Copied!");
     setTimeout(() => setCopyText("Copy"), 2000);
   };
@@ -273,6 +284,19 @@ const ShareContent = ({ referralLink }) => {
     }
   };
 
+  if (!referralLink) {
+    return (
+      <div className="p-8 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-center space-y-2">
+        <div className="text-base font-bold text-amber-300">
+          🔒 Referral Code & Share Link Locked
+        </div>
+        <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
+          Your referral code, QR code, and invite link are hidden until you activate your ID ($25 Lifetime Node Subscription). Activate your ID to start referring new members.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <h2 className="text-xl font-semibold text-white flex items-center gap-3">
@@ -282,7 +306,7 @@ const ShareContent = ({ referralLink }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
         <div ref={qrRef} className="text-center flex flex-col items-center">
           <div className="bg-white p-4 rounded-xl border-4 border-slate-700/50">
-            <QRCodeCanvas value={referralLink} size={180} />
+            <QRCodeCanvas value={activeLink} size={180} />
           </div>
           <button
             onClick={handleDownloadQR}
@@ -292,14 +316,32 @@ const ShareContent = ({ referralLink }) => {
           </button>
         </div>
         <div className="space-y-6">
+          <div className="flex items-center gap-2">
+            {["LEFT", "RIGHT"].map((legOpt) => (
+              <button
+                key={legOpt}
+                type="button"
+                onClick={() => setSelectedLeg(legOpt)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  selectedLeg === legOpt
+                    ? legOpt === "LEFT"
+                      ? "bg-cyan-500/20 border-cyan-400 text-cyan-300"
+                      : "bg-amber-500/20 border-amber-400 text-amber-300"
+                    : "bg-slate-900 border-slate-700 text-slate-400 hover:text-white"
+                }`}
+              >
+                {legOpt === "LEFT" ? "Left Side Link (LEFT)" : "Right Side Link (RIGHT)"}
+              </button>
+            ))}
+          </div>
           <div>
             <label className="text-sm text-slate-400 mb-2 block">
-              Your Unique Referral Link
+              Your {selectedLeg} Referral Link
             </label>
             <div className="relative">
               <input
                 type="text"
-                value={referralLink}
+                value={activeLink}
                 readOnly
                 className="w-full bg-slate-900/80 border border-slate-700 rounded-lg py-3 pl-3 pr-20 text-slate-300"
               />
@@ -321,26 +363,26 @@ const ShareContent = ({ referralLink }) => {
             </p>
             <div className="flex gap-4">
               <TwitterShareButton
-                url={referralLink}
-                title="Join me on Oxytrade!"
+                url={activeLink}
+                title="Join me on NODEXAI!"
               >
                 <i className="fab fa-twitter text-3xl text-slate-400 hover:text-sky-400 transition-colors"></i>
               </TwitterShareButton>
               <TelegramShareButton
-                url={referralLink}
-                title="Join me on Oxytrade!"
+                url={activeLink}
+                title="Join me on NODEXAI!"
               >
                 <i className="fab fa-telegram text-3xl text-slate-400 hover:text-sky-500 transition-colors"></i>
               </TelegramShareButton>
               <WhatsappShareButton
-                url={referralLink}
-                title="Join me on Oxytrade!"
+                url={activeLink}
+                title="Join me on NODEXAI!"
               >
                 <i className="fab fa-whatsapp text-3xl text-slate-400 hover:text-green-500 transition-colors"></i>
               </WhatsappShareButton>
               <button
-                title="Join me on Oxytrade!"
-                onClick={() => shareReferralCode(referralLink)}
+                title="Share Referral Link"
+                onClick={() => shareReferralCode(activeLink)}
               >
                 <i className="fa-solid fa-ellipsis text-3xl text-slate-400 hover:text-green-500 transition-colors"></i>
                 

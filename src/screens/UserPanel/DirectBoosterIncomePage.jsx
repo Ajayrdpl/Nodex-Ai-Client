@@ -48,8 +48,11 @@ const DirectBoosterIncomePage = () => {
     isExpired: true,
   });
 
+  const isActiveId = Boolean(
+    userInfo?.active?.isActive ?? (Number(userInfo?.investment || userInfo?.activeInvestment || 0) >= 25)
+  );
   const referralCode = userInfo?.referralLink || userInfo?.id || userInfo?.username || "";
-  const referralLink = `${window.location.origin}/register?ref=${referralCode}`;
+  const referralLink = isActiveId && referralCode ? `${window.location.origin}/register?referral=${encodeURIComponent(referralCode)}` : "";
 
   // Fetch Booster Income & Window Data
   const fetchData = useCallback(
@@ -327,94 +330,52 @@ const DirectBoosterIncomePage = () => {
           <div className="max-w-2xl">
             {/* Badges */}
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 shadow-sm">
-                <Clock size={13} />
-                Within 24 Hours
+              <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 shadow-sm">
+                <CheckCircle2 size={13} />
+                100% Unconditional • Zero Time Limit
               </span>
               <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest flex items-center gap-1">
                 <Sparkles size={12} />
-                Act Fast • Unlock More
+                No Restrictions
               </span>
             </div>
 
             {/* Main Headings */}
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-tight font-['Orbitron',monospace]">
-              DIRECT BOOSTER <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500">INCOME</span>
+              DIRECT REFERRAL <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500">INCOME</span>
             </h1>
 
             <p className="text-slate-300 text-xs sm:text-sm mt-3 leading-relaxed">
-              Members who complete the required Direct Business / Direct Referral criteria within{" "}
-              <strong className="text-amber-300 font-mono">24 hours</strong> of activation will be eligible to receive:{" "}
+              All 24-hour window and minimum-investment conditions have been removed. Every member receives{" "}
               <strong className="text-white font-mono bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30">
-                12% DIRECT BOOSTER INCOME
-              </strong>
-              . Designed to maximize your returns right from day one!
+                10% DIRECT REFERRAL INCOME
+              </strong>{" "}
+              instantly and unconditionally whenever their direct referral activates!
             </p>
           </div>
 
-          {/* 24-Hour Golden Window Clock & Live Countdown */}
-          <div className="shrink-0 p-5 rounded-3xl bg-[#030914]/90 border border-amber-500/40 shadow-xl shadow-amber-500/10 min-w-[280px] text-center">
+          {/* Unconditional Status Box */}
+          <div className="shrink-0 p-5 rounded-3xl bg-[#030914]/90 border border-emerald-500/40 shadow-xl min-w-[280px] text-center">
             <div className="flex items-center justify-center gap-2 mb-2">
-              <Timer className="w-5 h-5 text-amber-400 animate-pulse" />
-              <span className="text-xs uppercase font-extrabold text-amber-300 tracking-wider">
-                24H Golden Window
+              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              <span className="text-xs uppercase font-extrabold text-emerald-300 tracking-wider">
+                Referral Condition Removed
               </span>
             </div>
 
-            {!windowInfo?.isActive ? (
-              <div className="py-2">
-                <span className="text-xs text-slate-400 block mb-1">Status</span>
-                <div className="text-sm font-bold text-amber-400 bg-amber-500/10 py-1.5 px-3 rounded-xl border border-amber-500/20">
-                  Account Inactive (Min $10)
-                </div>
+            <div className="py-2">
+              <span className="text-xs text-slate-400 block mb-1">Eligibility Status</span>
+              <div className="text-sm font-bold text-emerald-400 bg-emerald-500/10 py-1.5 px-3 rounded-xl border border-emerald-500/20">
+                100% Active • Zero Conditions
               </div>
-            ) : timeLeft.isExpired ? (
-              <div className="py-2">
-                <span className="text-xs text-slate-400 block mb-1">Window Status</span>
-                <div className="text-sm font-bold text-slate-300 bg-slate-800/80 py-1.5 px-3 rounded-xl border border-slate-700">
-                  24h Window Closed
-                </div>
-                <p className="text-[10px] text-slate-400 mt-1.5">
-                  Directs now earn standard 10% Direct Income
-                </p>
-              </div>
-            ) : (
-              <div>
-                <div className="grid grid-cols-3 gap-1.5 my-2">
-                  <div className="bg-[#050f24] border border-amber-500/30 rounded-xl p-2">
-                    <div className="text-2xl font-black text-amber-400 font-mono">
-                      {String(timeLeft.hours).padStart(2, "0")}
-                    </div>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase">Hours</span>
-                  </div>
-                  <div className="bg-[#050f24] border border-amber-500/30 rounded-xl p-2">
-                    <div className="text-2xl font-black text-amber-400 font-mono">
-                      {String(timeLeft.minutes).padStart(2, "0")}
-                    </div>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase">Mins</span>
-                  </div>
-                  <div className="bg-[#050f24] border border-amber-500/30 rounded-xl p-2">
-                    <div className="text-2xl font-black text-amber-400 font-mono">
-                      {String(timeLeft.seconds).padStart(2, "0")}
-                    </div>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase">Secs</span>
-                  </div>
-                </div>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                  12% Golden Window Active!
-                </div>
-              </div>
-            )}
-
-            <div className="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-              <span>Booster Rate:</span>
-              <strong className="text-amber-300 font-mono font-bold text-sm">12% Flat</strong>
+              <p className="text-[10px] text-slate-400 mt-1.5">
+                Flat 10% ($2.50 on $25) paid anytime with no time limits
+              </p>
             </div>
           </div>
         </div>
 
-        {/* 3-Step Flow Diagram (Directly from Image 2) */}
+        {/* 3-Step Flow Diagram */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 relative z-10">
           <div className="p-4 bg-[#050c18]/90 rounded-2xl border border-amber-500/25 flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
@@ -425,10 +386,10 @@ const DirectBoosterIncomePage = () => {
                 Step 01
               </span>
               <strong className="text-white text-xs sm:text-sm font-semibold">
-                Complete Direct Qualification
+                Share Your Referral Link
               </strong>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Invite direct referrals within your first 24 hours
+                Invite direct referrals anytime with zero time limits
               </p>
             </div>
           </div>
@@ -442,10 +403,10 @@ const DirectBoosterIncomePage = () => {
                 Step 02
               </span>
               <strong className="text-white text-xs sm:text-sm font-semibold">
-                Unlock 12% Booster Income
+                Instant 10% Direct Credit
               </strong>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Receive instant 12% on all investments placed
+                Receive 10% ($2.50 on $25) immediately on every direct activation
               </p>
             </div>
           </div>
@@ -459,20 +420,20 @@ const DirectBoosterIncomePage = () => {
                 Step 03
               </span>
               <strong className="text-white text-xs sm:text-sm font-semibold">
-                Grow Together
+                Grow Together Unconditionally
               </strong>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Supercharge your network growth & matrix depth
+                All 10 levels open automatically with zero direct-count locks
               </p>
             </div>
           </div>
         </div>
 
-        {/* Disclaimer / Qualification Note */}
-        <div className="mt-5 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center gap-2.5 text-xs text-amber-200">
-          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+        {/* Unconditional Policy Note */}
+        <div className="mt-5 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-2.5 text-xs text-emerald-200">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <p className="text-[11px] leading-relaxed">
-            <strong>Eligibility Note:</strong> Direct Booster Income is calculated on active direct referrals joining and funding within 24 hours of your account activation. Directs after 24 hours receive standard 10% direct income.
+            <strong>Unconditional Policy:</strong> All referral income conditions (24-hour window, active ID requirement, capping, and direct count locks) have been removed. Direct referrals earn 10% unconditionally anytime.
           </p>
         </div>
       </div>
@@ -493,18 +454,24 @@ const DirectBoosterIncomePage = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 w-full md:w-auto">
-          <div className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300 truncate max-w-xs select-all">
-            {referralLink}
+        {isActiveId && referralLink ? (
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <div className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300 truncate max-w-xs select-all">
+              {referralLink}
+            </div>
+            <button
+              onClick={handleCopyLink}
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 text-xs font-black flex items-center gap-1.5 transition active:scale-95 shadow-lg shadow-amber-500/20 cursor-pointer shrink-0"
+            >
+              {copiedLink ? <Check size={14} /> : <Copy size={14} />}
+              {copiedLink ? "Copied" : "Copy Link"}
+            </button>
           </div>
-          <button
-            onClick={handleCopyLink}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 text-xs font-black flex items-center gap-1.5 transition active:scale-95 shadow-lg shadow-amber-500/20 cursor-pointer shrink-0"
-          >
-            {copiedLink ? <Check size={14} /> : <Copy size={14} />}
-            {copiedLink ? "Copied" : "Copy Link"}
-          </button>
-        </div>
+        ) : (
+          <div className="px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs font-bold text-amber-300">
+            🔒 Activate your ID ($25) to unlock Referral Link
+          </div>
+        )}
       </div>
 
       {/* ═════════════════════════════════════════════════════════════════ */}
@@ -553,13 +520,6 @@ const DirectBoosterIncomePage = () => {
           >
             <RefreshCw size={12} className={refreshing ? "animate-spin" : ""} />
             Refresh
-          </button>
-          <button
-            onClick={handleExportCSV}
-            className="px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
-          >
-            <Download size={12} />
-            Export CSV
           </button>
         </div>
       </div>

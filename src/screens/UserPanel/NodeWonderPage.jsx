@@ -8,30 +8,28 @@ import {
   Sparkles,
   Zap,
   Users,
-  CheckCircle2,
   Clock,
-  ArrowRight,
   TrendingUp,
   RefreshCw,
-  Wallet,
-  ShieldCheck,
   Award,
-  AlertCircle,
   HelpCircle,
   Layers,
   History,
   Share2,
-  AlertTriangle,
   Timer,
-  Check,
   XCircle,
-  Eye,
-  X,
-  ExternalLink,
+  Copy,
+  Check,
+  ArrowUpRight,
+  Lock,
+  Unlock,
+  DollarSign,
 } from "lucide-react";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import {
   buyNodeWonderApi,
+  withdrawNodeWonderProfitApi,
+  reinvestAndWithdrawNodeWonderApi,
   getMyNodeWonderStatusApi,
   getMyNodeWonderHistoryApi,
   getGlobalNodeWonderQueueApi,
@@ -65,11 +63,19 @@ const NodeWonderPage = () => {
     isAwaitingReinvest: false,
     reinvestDeadline: null,
     reinvestTimeRemainingMs: 0,
+    freeCyclesLimit: 4,
+    requiredDirectsForCycle5: 1,
+    totalDirects: 0,
+    directNodeWonderCount: 0,
+    requiresDirectForNextCycle: false,
+    isDirectRequirementMet: false,
+    isBlockedByDirectRequirement: false,
     isPermanentlyDisqualified: false,
     disqualifiedReason: null,
     totalCyclesCompleted: 0,
     totalEarnedFromCycles: 0,
     totalReferralIncome: 0,
+    walletInfo: null,
   });
 
   const [balances, setBalances] = useState({
@@ -82,15 +88,20 @@ const NodeWonderPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [globalQueue, setGlobalQueue] = useState([]);
 
+  // Split Reinvest $100 + Withdraw $50 inside Node Wonder
+  const [withdrawWalletAddress, setWithdrawWalletAddress] = useState(
+    userInfo?.account || userInfo?.walletAddress || ""
+  );
+  const [withdrawAmountInput, setWithdrawAmountInput] = useState("50");
+  const [copiedRef, setCopiedRef] = useState(false);
+
   // Live Timer states (updated every second)
   const [nowMs, setNowMs] = useState(Date.now());
-  const [selectedSlideModal, setSelectedSlideModal] = useState(null);
 
   // History state
   const [historyList, setHistoryList] = useState([]);
   const [historyPage, setHistoryPage] = useState(1);
   const [historyTotalPages, setHistoryTotalPages] = useState(1);
-  const [historyTotalRecords, setHistoryTotalRecords] = useState(0);
 
   // Tick clock every second
   useEffect(() => {
@@ -109,8 +120,24 @@ const NodeWonderPage = () => {
         getGlobalNodeWonderQueueApi(),
       ]);
 
+      let fw = 0;
+      let wb = 0;
+
+      if (balRes?.data) {
+        fw = Number(balRes.data.fundWallet || 0);
+        wb = Number(balRes.data.withdrawableBalance || balRes.data.availableIncomeBalance || 0);
+      }
+
       if (statusRes?.success && statusRes?.data) {
         const d = statusRes.data;
+        const wInfo = d.walletInfo || {};
+        fw = Number(wInfo.fundWallet ?? fw);
+        wb = Math.max(wb, Number(wInfo.withdrawableBalance ?? wInfo.currentIncomeWallet ?? 0));
+
+        if (!withdrawWalletAddress && wInfo.registeredWalletAddress) {
+          setWithdrawWalletAddress(wInfo.registeredWalletAddress);
+        }
+
         setStatusData({
           hasActivePackage: Boolean(d.hasActivePackage),
           activePackage: d.activePackage || d.activeEntry || null,
@@ -123,24 +150,28 @@ const NodeWonderPage = () => {
           isAwaitingReinvest: Boolean(d.isAwaitingReinvest),
           reinvestDeadline: d.reinvestDeadline ? new Date(d.reinvestDeadline) : null,
           reinvestTimeRemainingMs: Number(d.reinvestTimeRemainingMs || 0),
+          freeCyclesLimit: Number(d.freeCyclesLimit || 4),
+          requiredDirectsForCycle5: Number(d.requiredDirectsForCycle5 || 1),
+          totalDirects: Number(d.totalDirects || 0),
+          directNodeWonderCount: Number(d.directNodeWonderCount || 0),
+          requiresDirectForNextCycle: Boolean(d.requiresDirectForNextCycle),
+          isDirectRequirementMet: Boolean(d.isDirectRequirementMet),
+          isBlockedByDirectRequirement: Boolean(d.isBlockedByDirectRequirement),
           isPermanentlyDisqualified: Boolean(d.isPermanentlyDisqualified),
           disqualifiedReason: d.disqualifiedReason || null,
           totalCyclesCompleted: Number(d.totalCyclesCompleted || 0),
           totalEarnedFromCycles: Number(d.totalEarnedFromCycles ?? d.totalQueueEarned ?? 0),
           totalReferralIncome: Number(d.totalReferralIncome ?? d.totalReferralEarned ?? 0),
+          walletInfo: wInfo,
           ...d,
         });
       }
 
-      if (balRes?.data) {
-        const fw = Number(balRes.data.fundWallet || 0);
-        const wb = Number(balRes.data.withdrawableBalance || balRes.data.availableIncomeBalance || 0);
-        setBalances({
-          fundWallet: fw,
-          withdrawableBalance: wb,
-          walletBalance: fw + wb,
-        });
-      }
+      setBalances({
+        fundWallet: fw,
+        withdrawableBalance: wb,
+        walletBalance: fw + wb,
+      });
 
       if (queueRes?.success) {
         const qData = queueRes.data;
@@ -171,7 +202,6 @@ const NodeWonderPage = () => {
       if (res?.success) {
         setHistoryList(Array.isArray(res.data) ? res.data : []);
         setHistoryTotalPages(res.pagination?.totalPages || 1);
-        setHistoryTotalRecords(res.pagination?.total || 0);
       } else {
         setHistoryList([]);
       }
@@ -213,10 +243,38 @@ const NodeWonderPage = () => {
     return { hours, minutes, seconds, isExpired: false };
   }, [statusData.reinvestDeadline, nowMs]);
 
+  const isActiveId = Boolean(
+    userInfo?.active?.isActive ??
+      statusData?.isSubscriptionActive ??
+      (Number(userInfo?.investment || userInfo?.activeInvestment || 0) >= 25)
+  );
+  const userOwnId = userInfo?.referralLink || userInfo?.id || userInfo?.username || "";
+  const leftReferralLink =
+    isActiveId && userOwnId
+      ? `${window.location.origin}/register?referral=${encodeURIComponent(userOwnId)}&position=LEFT`
+      : "";
+  const rightReferralLink =
+    isActiveId && userOwnId
+      ? `${window.location.origin}/register?referral=${encodeURIComponent(userOwnId)}&position=RIGHT`
+      : "";
+  const referralLink = leftReferralLink;
+
+  const handleCopyRefLink = (side = "LEFT") => {
+    const url = side === "RIGHT" ? rightReferralLink : leftReferralLink;
+    if (!isActiveId || !url) {
+      toast.warning("Activate your ID ($25) first to unlock and share your Referral Links!");
+      navigate(AuthenticatedUserRouters.INVEST);
+      return;
+    }
+    navigator.clipboard.writeText(url);
+    setCopiedRef(side);
+    toast.success(`${side === "RIGHT" ? "Right" : "Left"} referral link copied!`);
+    setTimeout(() => setCopiedRef(false), 2000);
+  };
+
   const handleActivateOrReinvest = async () => {
     const cost = 100;
 
-    // Check disqualification
     if (statusData.isPermanentlyDisqualified) {
       Swal.fire({
         icon: "error",
@@ -227,13 +285,22 @@ const NodeWonderPage = () => {
       return;
     }
 
-    // Check first-time 72h window
     if (statusData.hasNeverJoined && entryCountdown.isExpired) {
       Swal.fire({
         icon: "error",
         title: "72-Hour Entry Window Expired",
         text: "Your 72-hour entry window after Lifetime Node Subscription has expired. You are no longer eligible to join.",
         confirmButtonColor: "#EF4444",
+      });
+      return;
+    }
+
+    if (statusData.isBlockedByDirectRequirement) {
+      Swal.fire({
+        icon: "warning",
+        title: "1 Direct Node Wonder Member Required",
+        text: `You have completed ${statusData.totalCyclesCompleted} cycles ($${statusData.totalCyclesCompleted * 150}). To enter your 5th cycle and receive 5th+ $150 income, at least 1 direct referral must activate the $100 Node Wonder package!`,
+        confirmButtonColor: "#F59E0B",
       });
       return;
     }
@@ -250,7 +317,7 @@ const NodeWonderPage = () => {
       const confirm = await Swal.fire({
         title: isReinvest ? "Reinvest $100 & Continue Loop" : "Activate Node Wonder ($100)",
         html: isReinvest
-          ? `Reinvest $100 from your balance to enter the next queue line? You keep the remaining $50 for withdrawal!`
+          ? `Reinvest $100 from your balance to enter the next queue line? The remaining $50 stays withdrawable anytime!`
           : `Invest $100 to join the universal 2-ID queue and receive $150 when 2 IDs join?`,
         icon: "question",
         showCancelButton: true,
@@ -369,6 +436,119 @@ const NodeWonderPage = () => {
     }
   };
 
+  // One-Click Split: Reinvest $100 + Withdraw Remaining $50 inside Node Wonder
+  const handleReinvestAndWithdrawSplit = async () => {
+    const withdrawAmt = Number(withdrawAmountInput || 50);
+    if (!withdrawAmt || withdrawAmt < 10) {
+      toast.error("Minimum withdrawal amount is $10.00.");
+      return;
+    }
+    if (!withdrawWalletAddress.trim() || !ethers.isAddress(withdrawWalletAddress.trim())) {
+      toast.error("Please enter a valid BEP-20 wallet address for withdrawal.");
+      return;
+    }
+    if (statusData.isBlockedByDirectRequirement) {
+      toast.error("Add 1 direct Node Wonder referral first to unlock Cycle 5+ reinvestment.");
+      return;
+    }
+
+    const netPayout = (withdrawAmt * 0.90).toFixed(2);
+    const confirm = await Swal.fire({
+      title: "Reinvest $100 & Withdraw $" + withdrawAmt.toFixed(2),
+      html: `
+        <div style="text-align:left;font-size:13px;line-height:1.6;">
+          <p>• <strong>$100.00</strong> will be reinvested into the next Node Wonder Queue line.</p>
+          <p>• <strong>$${withdrawAmt.toFixed(2)}</strong> withdrawal request will be submitted (10% admin fee → <strong>$${netPayout}</strong> net payout to <code>${withdrawWalletAddress.trim().slice(0, 10)}...</code>).</p>
+        </div>
+      `,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#10B981",
+      cancelButtonColor: "#64748B",
+      confirmButtonText: "Confirm Reinvest + Withdraw",
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    try {
+      setIsSubmitting(true);
+      dispatch(setLoading(true));
+      const res = await reinvestAndWithdrawNodeWonderApi({
+        withdrawAmount: withdrawAmt,
+        walletAddress: withdrawWalletAddress.trim(),
+      });
+      if (res?.success) {
+        Swal.fire({
+          icon: "success",
+          title: "Reinvested $100 & Withdrawal Submitted!",
+          text: res.message,
+          confirmButtonColor: "#10B981",
+        });
+        fetchData();
+        fetchHistory();
+      } else {
+        toast.error(res?.message || "Split action failed");
+      }
+    } catch (err) {
+      toast.error(err.message || "Failed to process split action");
+    } finally {
+      setIsSubmitting(false);
+      dispatch(setLoading(false));
+    }
+  };
+
+  // Withdraw Remaining $50 (or custom >= $10) directly inside Node Wonder
+  const handleDirectNodeWonderWithdraw = async () => {
+    const withdrawAmt = Number(withdrawAmountInput || 50);
+    if (!withdrawAmt || withdrawAmt < 10) {
+      toast.error("Minimum withdrawal amount is $10.00.");
+      return;
+    }
+    if (!withdrawWalletAddress.trim() || !ethers.isAddress(withdrawWalletAddress.trim())) {
+      toast.error("Please enter a valid BEP-20 wallet address.");
+      return;
+    }
+
+    const netPayout = (withdrawAmt * 0.90).toFixed(2);
+    const confirm = await Swal.fire({
+      title: `Withdraw $${withdrawAmt.toFixed(2)} Profit`,
+      text: `After 10% admin fee, $${netPayout} USDT will be transferred upon admin approval to ${withdrawWalletAddress.trim()}.`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#10B981",
+      cancelButtonColor: "#64748B",
+      confirmButtonText: "Submit Withdrawal",
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    try {
+      setIsSubmitting(true);
+      dispatch(setLoading(true));
+      const res = await withdrawNodeWonderProfitApi({
+        amount: withdrawAmt,
+        walletAddress: withdrawWalletAddress.trim(),
+      });
+      if (res?.success) {
+        Swal.fire({
+          icon: "success",
+          title: "Withdrawal Submitted!",
+          text: res.message,
+          confirmButtonColor: "#10B981",
+        });
+        fetchData();
+        fetchHistory();
+      } else {
+        toast.error(res?.message || "Withdrawal failed");
+      }
+    } catch (err) {
+      toast.error(err.message || "Failed to withdraw");
+    } finally {
+      setIsSubmitting(false);
+      dispatch(setLoading(false));
+    }
+  };
+
   const activePackage = statusData?.activePackage || statusData?.activeEntry || null;
   const hasActivePackage = Boolean(statusData?.hasActivePackage);
   const totalCyclesCompleted = Number(statusData?.totalCyclesCompleted || 0);
@@ -399,7 +579,7 @@ const NodeWonderPage = () => {
             Node Wonder Loop Program ($100 / $150)
           </h1>
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-            A transparent universal single-leg queue system. Activate with <strong className="text-purple-400">$100</strong>. When <strong className="text-emerald-400">any 2 IDs</strong> join under this program globally, you receive <strong className="text-emerald-400">$150 Income</strong>! Reinvest $100 within 24 hours to continue the loop line and earn <strong className="text-amber-400">5% ($5.00) unconditional direct referral</strong> bonuses.
+            Activate with <strong className="text-purple-400">$100</strong>. When <strong className="text-emerald-400">any 2 IDs</strong> join under this program globally, you receive <strong className="text-emerald-400">$150 Income</strong>! Reinvest $100 within 24 hours &amp; withdraw remaining $50, plus earn <strong className="text-amber-400">5% ($5.00)</strong> every time your direct referral buys or reinvests Node Wonder.
           </p>
         </div>
 
@@ -422,12 +602,12 @@ const NodeWonderPage = () => {
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* 🚨 CRITICAL CONDITION TIMERS & ALERTS */}
+      {/* 🚨 CRITICAL CONDITION TIMERS & 4-CYCLE DIRECT GATE ALERTS */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
 
-      {/* 2A. 24-HOUR ACTION REQUIRED ALERT: REINVEST $100 (MOST CRITICAL) */}
+      {/* 2A. 24-HOUR REINVEST & WITHDRAW $50 ACTION PANEL (WHEN $150 RECEIVED) */}
       {statusData.isAwaitingReinvest && !reinvestCountdown.isExpired && (
-        <div className="p-6 rounded-3xl bg-gradient-to-r from-red-950/80 via-amber-950/70 to-purple-950/80 border-2 border-amber-500/80 shadow-[0_0_50px_rgba(245,158,11,0.3)] animate-pulse relative overflow-hidden">
+        <div className="p-6 rounded-3xl bg-gradient-to-r from-red-950/80 via-amber-950/70 to-purple-950/80 border-2 border-amber-500/80 shadow-[0_0_50px_rgba(245,158,11,0.28)] relative overflow-hidden space-y-5">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
             <div className="flex items-start gap-4 flex-1">
               <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center shrink-0 text-amber-400">
@@ -438,54 +618,175 @@ const NodeWonderPage = () => {
                   ⚠️ 24-Hour Mandatory Check-In / Reinvest Window Active
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black font-['Orbitron',monospace] text-white">
-                  You Received <span className="text-emerald-400">$150 Income</span>! Reinvest $100 to Continue Loop
+                  You Received <span className="text-emerald-400">$150 Income</span>! Reinvest $100 &amp; Withdraw $50
                 </h3>
                 <p className="text-xs text-amber-200/90 font-mono leading-relaxed max-w-2xl">
-                  As per official rules: After receiving your $150 income, you must reinvest $100 within 24 hours. The remaining $50 can be withdrawn anytime. If you do not reinvest within 24 hours, your ID will be <strong>permanently Checked Out</strong> and you cannot participate again!
+                  Reinvest <strong>$100</strong> within 24 hours to enter the next queue line and keep or withdraw the remaining <strong>$50</strong>. If 24 hours expire without reinvesting, you will be <strong>Checked Out</strong> and cannot receive Node Wonder income again!
                 </p>
               </div>
             </div>
 
-            {/* Countdown Box & Action */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0">
-              <div className="p-4 rounded-2xl bg-[#090214] border border-amber-500/60 text-center min-w-[200px]">
-                <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider block mb-1">
-                  Time Remaining
-                </span>
-                <div className="text-2xl sm:text-3xl font-black font-['Orbitron',monospace] text-amber-400 tracking-wider">
-                  {String(reinvestCountdown.hours).padStart(2, "0")}h :{" "}
-                  {String(reinvestCountdown.minutes).padStart(2, "0")}m :{" "}
-                  {String(reinvestCountdown.seconds).padStart(2, "0")}s
-                </div>
-                <span className="text-[10px] text-amber-300/80 font-mono block mt-1">
-                  Auto-Check Out on Expiry
-                </span>
+            {/* Countdown Box */}
+            <div className="p-4 rounded-2xl bg-[#090214] border border-amber-500/60 text-center min-w-[210px] shrink-0">
+              <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider block mb-1">
+                24h Time Remaining
+              </span>
+              <div className="text-2xl sm:text-3xl font-black font-['Orbitron',monospace] text-amber-400 tracking-wider">
+                {String(reinvestCountdown.hours).padStart(2, "0")}h :{" "}
+                {String(reinvestCountdown.minutes).padStart(2, "0")}m :{" "}
+                {String(reinvestCountdown.seconds).padStart(2, "0")}s
               </div>
+              <span className="text-[10px] text-amber-300/80 font-mono block mt-1">
+                Withdrawable Bal: ${balances.withdrawableBalance.toFixed(2)}
+              </span>
+            </div>
+          </div>
 
-              <div className="flex flex-col gap-2 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={handleActivateOrReinvest}
-                  disabled={isSubmitting}
-                  className="px-6 py-3.5 rounded-xl font-['Orbitron',monospace] font-black text-xs uppercase tracking-wider text-black bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-110 shadow-[0_0_25px_rgba(251,191,36,0.6)] cursor-pointer transition-all flex items-center justify-center gap-2"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  <span>Reinvest $100 Now</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate(AuthenticatedUserRouters.WITHDRAW)}
-                  className="px-6 py-2 rounded-xl font-mono text-[11px] font-bold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 cursor-pointer text-center"
-                >
-                  Withdraw Remaining $50 →
-                </button>
-              </div>
+          {/* Direct Reinvest $100 + Withdraw $50 Split Bar Inside Node Wonder */}
+          <div className="p-4 rounded-2xl bg-[#080212]/90 border border-amber-500/30 grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <div className="lg:col-span-5 space-y-1">
+              <label className="text-[11px] font-mono text-slate-300 font-bold uppercase block">
+                BEP-20 Wallet Address (For $50 Withdrawal)
+              </label>
+              <input
+                type="text"
+                value={withdrawWalletAddress}
+                onChange={(e) => setWithdrawWalletAddress(e.target.value)}
+                placeholder="0x... Enter BEP-20 USDT address"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#04010a] border border-slate-700 focus:border-amber-400 text-xs font-mono text-white outline-none"
+              />
+            </div>
+
+            <div className="lg:col-span-2 space-y-1">
+              <label className="text-[11px] font-mono text-slate-300 font-bold uppercase block">
+                Withdraw ($ Min 10)
+              </label>
+              <input
+                type="number"
+                min="10"
+                step="1"
+                value={withdrawAmountInput}
+                onChange={(e) => setWithdrawAmountInput(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#04010a] border border-slate-700 focus:border-emerald-400 text-xs font-mono font-bold text-emerald-300 outline-none"
+              />
+            </div>
+
+            <div className="lg:col-span-5 flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={handleReinvestAndWithdrawSplit}
+                disabled={isSubmitting || statusData.isBlockedByDirectRequirement}
+                className="flex-1 px-4 py-2.5 rounded-xl font-['Orbitron',monospace] font-black text-[11px] uppercase tracking-wider text-black bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500 hover:brightness-110 shadow-lg cursor-pointer transition disabled:opacity-50"
+              >
+                Reinvest $100 + Withdraw ${Number(withdrawAmountInput || 50).toFixed(0)}
+              </button>
+              <button
+                type="button"
+                onClick={handleActivateOrReinvest}
+                disabled={isSubmitting || statusData.isBlockedByDirectRequirement}
+                className="px-4 py-2.5 rounded-xl font-['Orbitron',monospace] font-black text-[11px] uppercase tracking-wider text-black bg-gradient-to-r from-amber-400 to-yellow-400 hover:brightness-110 shadow-lg cursor-pointer transition disabled:opacity-50"
+              >
+                Reinvest $100 Only
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* 2B. PERMANENTLY CHECKED OUT BANNER */}
+      {/* 2B. 4-CYCLE DIRECT REFERRAL QUALIFICATION GATE (CYCLE 1-4 -> 5TH CYCLE COMPULSORY DIRECT) */}
+      <div
+        className={`p-5 rounded-3xl border shadow-lg ${
+          statusData.isBlockedByDirectRequirement
+            ? "bg-red-950/40 border-2 border-red-500/70"
+            : statusData.isDirectRequirementMet
+            ? "bg-emerald-950/25 border-emerald-500/40"
+            : "bg-gradient-to-r from-[#140a2b] to-[#0a0618] border-purple-500/35"
+        }`}
+      >
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
+                statusData.isBlockedByDirectRequirement
+                  ? "bg-red-500/20 border-red-500/50 text-red-400"
+                  : statusData.isDirectRequirementMet
+                  ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-400"
+                  : "bg-purple-500/20 border-purple-500/40 text-purple-300"
+              }`}
+            >
+              {statusData.isBlockedByDirectRequirement ? (
+                <Lock className="w-5 h-5" />
+              ) : (
+                <Unlock className="w-5 h-5" />
+              )}
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-purple-300">
+                  Cycle 5 Direct Referral Condition (Cycles 1–4 Tracker)
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                    statusData.isDirectRequirementMet
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                      : statusData.isBlockedByDirectRequirement
+                      ? "bg-red-500/20 text-red-300 border border-red-500/40"
+                      : "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                  }`}
+                >
+                  {statusData.isDirectRequirementMet
+                    ? `✓ Qualified (${statusData.directNodeWonderCount} Direct NW Member)`
+                    : `${statusData.directNodeWonderCount} / ${statusData.requiredDirectsForCycle5} Direct Node Wonder Member`}
+                </span>
+              </div>
+              <h4 className="text-sm sm:text-base font-bold text-white mt-1 font-['Orbitron',monospace]">
+                {statusData.isBlockedByDirectRequirement
+                  ? "🔒 Cycle 5 Locked! Add 1 Direct Node Wonder Referral to Take 5th Time $150 Income"
+                  : statusData.isDirectRequirementMet
+                  ? "All Cycles Unlocked (Including 5th Cycle & Beyond)"
+                  : `Free Cycles Used: ${Math.min(totalCyclesCompleted, 4)} / 4 • Add 1 Direct Before 5th Cycle`}
+              </h4>
+              <p className="text-xs text-slate-300 font-mono mt-1 leading-relaxed">
+                Rules: You can take your <strong>1st to 4th Node Wonder incomes ($150 x 4)</strong> without a direct member. Between your 1st and 4th cycle (on cycle 1, 2, 3, or 4), <strong>1 direct Node Wonder referral ($100)</strong> is compulsory to unlock your <strong>5th time $150 income</strong>!
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
+            {isActiveId && referralLink ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleCopyRefLink("LEFT")}
+                  className="flex-1 lg:flex-none px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition"
+                >
+                  {copiedRef === "LEFT" ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  <span>{copiedRef === "LEFT" ? "Left Copied!" : "Copy Left Link"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopyRefLink("RIGHT")}
+                  className="flex-1 lg:flex-none px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition"
+                >
+                  {copiedRef === "RIGHT" ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  <span>{copiedRef === "RIGHT" ? "Right Copied!" : "Copy Right Link"}</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate(AuthenticatedUserRouters.INVEST)}
+                className="w-full lg:w-auto px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition"
+              >
+                <Lock className="w-4 h-4 text-amber-400" />
+                <span>Activate ID ($25) to Unlock Referral Links</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 2C. PERMANENTLY CHECKED OUT BANNER */}
       {statusData.isPermanentlyDisqualified && (
         <div className="p-6 rounded-3xl bg-red-950/40 border-2 border-red-500/60 shadow-[0_0_30px_rgba(239,68,68,0.2)]">
           <div className="flex items-start gap-4">
@@ -501,14 +802,14 @@ const NodeWonderPage = () => {
                   "You did not reinvest $100 within the mandatory 24-hour window after receiving your $150 income. As per official rules, your ID has been checked out and you can no longer participate or receive income in the Node Wonder Loop Program."}
               </p>
               <div className="mt-2 text-[11px] text-amber-300 font-mono">
-                Note: You can still continue to earn 5% ($5.00) referral income whenever your direct referrals purchase the $100 Node Wonder package!
+                Note: You still continue to earn 5% ($5.00) referral income whenever your direct referrals purchase the $100 Node Wonder package!
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* 2C. 72-HOUR MANDATORY ENTRY WINDOW (FOR NEW ACTIVATIONS) */}
+      {/* 2D. 72-HOUR MANDATORY ENTRY WINDOW (FOR NEW ACTIVATIONS) */}
       {statusData.hasNeverJoined && !statusData.isPermanentlyDisqualified && (
         <div className="p-5 rounded-3xl bg-gradient-to-r from-purple-950/40 via-[#130728] to-slate-900 border border-purple-500/40 shadow-lg">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
@@ -521,29 +822,26 @@ const NodeWonderPage = () => {
                   72 Hours Under Node Wonder Loop Program Entry is Mandatory
                 </div>
                 <div className="text-sm font-semibold text-white mt-0.5">
-                  Lifetime Node Subscription active. Join before the 72-hour timer expires, otherwise you will not be eligible.
+                  Join within 72 hours of Lifetime Node Subscription activation, otherwise you will not be eligible.
                 </div>
               </div>
             </div>
 
-            {/* Countdown Badge */}
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="px-4 py-2.5 rounded-xl bg-[#070110] border border-purple-500/50 text-center font-mono">
-                <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
-                  72h Entry Deadline
-                </span>
-                <span className="text-lg font-black font-['Orbitron',monospace] text-amber-400">
-                  {entryCountdown.isExpired ? (
-                    <span className="text-red-400">EXPIRED</span>
-                  ) : (
-                    `${entryCountdown.days > 0 ? `${entryCountdown.days}d : ` : ""}${String(
-                      entryCountdown.hours
-                    ).padStart(2, "0")}h : ${String(entryCountdown.minutes).padStart(2, "0")}m : ${String(
-                      entryCountdown.seconds
-                    ).padStart(2, "0")}s`
-                  )}
-                </span>
-              </div>
+            <div className="px-4 py-2.5 rounded-xl bg-[#070110] border border-purple-500/50 text-center font-mono shrink-0">
+              <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
+                72h Entry Deadline
+              </span>
+              <span className="text-lg font-black font-['Orbitron',monospace] text-amber-400">
+                {entryCountdown.isExpired ? (
+                  <span className="text-red-400">EXPIRED</span>
+                ) : (
+                  `${entryCountdown.days > 0 ? `${entryCountdown.days}d : ` : ""}${String(
+                    entryCountdown.hours
+                  ).padStart(2, "0")}h : ${String(entryCountdown.minutes).padStart(2, "0")}m : ${String(
+                    entryCountdown.seconds
+                  ).padStart(2, "0")}s`
+                )}
+              </span>
             </div>
           </div>
         </div>
@@ -604,28 +902,28 @@ const NodeWonderPage = () => {
             ${Number(totalReferralIncome || 0).toFixed(2)}
           </div>
           <div className="text-[11px] text-amber-300 font-semibold mt-1 font-mono">
-            $5.00 per direct buyer (Unconditional)
+            $5.00 per direct $100 package • {statusData.directNodeWonderCount} Direct NW
           </div>
         </div>
 
         <div className="p-5 rounded-2xl bg-gradient-to-br from-[#130b29] to-[#080414] border border-cyan-500/20 shadow-lg">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-white font-bold uppercase">Total Node Wonder</span>
+            <span className="text-xs font-mono text-white font-bold uppercase">Withdrawable Balance</span>
             <div className="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400">
-              <Award className="w-4 h-4" />
+              <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black font-['Orbitron',monospace] text-cyan-300 mt-2">
-            ${(Number(totalEarnedFromCycles || 0) + Number(totalReferralIncome || 0)).toFixed(2)}
+            ${balances.withdrawableBalance.toFixed(2)}
           </div>
           <div className="text-[11px] text-slate-200 font-semibold mt-1 font-mono">
-            Cycles + Referral Earnings
+            Total NW Earned: ${(Number(totalEarnedFromCycles || 0) + Number(totalReferralIncome || 0)).toFixed(2)}
           </div>
         </div>
       </div>
 
-      {/* 4. Active Queue Status Interactive Box */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#170830] via-[#0d041c] to-[#06020c] border-2 border-purple-500/40 shadow-[0_0_40px_rgba(139,92,246,0.15)] relative overflow-hidden">
+      {/* 4. Active Queue Status Interactive Box & Direct Withdraw Control */}
+      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#170830] via-[#0d041c] to-[#06020c] border-2 border-purple-500/40 shadow-[0_0_40px_rgba(139,92,246,0.15)] relative overflow-hidden space-y-6">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-4 flex-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs font-mono font-bold">
@@ -645,7 +943,7 @@ const NodeWonderPage = () => {
                 </>
               ) : statusData.isAwaitingReinvest ? (
                 <>
-                  Reinvest <span className="text-emerald-400">$100</span> to Enter the Next Income Line
+                  Reinvest <span className="text-emerald-400">$100</span> &amp; Withdraw Remaining <span className="text-amber-400">$50</span>
                 </>
               ) : statusData.isPermanentlyDisqualified ? (
                 <>
@@ -653,7 +951,7 @@ const NodeWonderPage = () => {
                 </>
               ) : (
                 <>
-                  Join the Queue for <span className="text-emerald-400">$100</span> & Earn <span className="text-purple-400">$150</span>
+                  Join the Queue for <span className="text-emerald-400">$100</span> &amp; Earn <span className="text-purple-400">$150</span>
                 </>
               )}
             </h2>
@@ -662,7 +960,7 @@ const NodeWonderPage = () => {
               {hasActivePackage ? (
                 `Your ID is placed at Position #${activePackage?.queueNumber}. Whenever 2 new members join or reinvest under this program globally (across the entire company), you automatically receive $150 instant payout into your wallet!`
               ) : statusData.isAwaitingReinvest ? (
-                "You just received your $150 income! Reinvest $100 before the 24-hour countdown ends to get your new queue ticket and receive $150 again when 2 subsequent IDs join behind you."
+                "You just received your $150 income! Reinvest $100 before the 24-hour countdown ends to enter the next income line, and withdraw the remaining $50 profit right below."
               ) : statusData.isPermanentlyDisqualified ? (
                 "You missed the 24-hour reinvestment deadline after your last payout. You can no longer participate in the queue, but you continue to earn 5% referral rewards from directs."
               ) : (
@@ -771,12 +1069,13 @@ const NodeWonderPage = () => {
                 isSubmitting ||
                 statusData.isPermanentlyDisqualified ||
                 (statusData.hasNeverJoined && entryCountdown.isExpired) ||
+                statusData.isBlockedByDirectRequirement ||
                 hasActivePackage
               }
               onClick={handleActivateOrReinvest}
               className={`w-full py-3.5 rounded-xl text-center text-xs font-black uppercase tracking-wider text-white font-['Orbitron',monospace] flex items-center justify-center gap-2 cursor-pointer transition-all duration-300 ${
-                statusData.isPermanentlyDisqualified
-                  ? "bg-red-900/40 text-red-400 border border-red-500/40 cursor-not-allowed opacity-60"
+                statusData.isPermanentlyDisqualified || statusData.isBlockedByDirectRequirement
+                  ? "bg-red-900/40 text-red-400 border border-red-500/40 cursor-not-allowed opacity-70"
                   : hasActivePackage
                   ? "bg-purple-900/40 text-purple-300 border border-purple-500/40 cursor-not-allowed opacity-75"
                   : statusData.isAwaitingReinvest
@@ -788,6 +1087,11 @@ const NodeWonderPage = () => {
                 <span>Processing...</span>
               ) : statusData.isPermanentlyDisqualified ? (
                 <span>Checked Out (Ineligible)</span>
+              ) : statusData.isBlockedByDirectRequirement ? (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>Need 1 Direct NW Member</span>
+                </>
               ) : hasActivePackage ? (
                 <>
                   <Clock className="w-4 h-4 text-purple-300" />
@@ -796,7 +1100,7 @@ const NodeWonderPage = () => {
               ) : statusData.isAwaitingReinvest ? (
                 <>
                   <RefreshCw className="w-4 h-4 text-black" />
-                  <span>Reinvest $100 & Continue Loop</span>
+                  <span>Reinvest $100 &amp; Continue Loop</span>
                 </>
               ) : (
                 <>
@@ -807,102 +1111,99 @@ const NodeWonderPage = () => {
             </button>
 
             <span className="text-[10px] text-slate-400 block font-mono">
-              {statusData.isAwaitingReinvest
+              {statusData.isBlockedByDirectRequirement
+                ? "Add 1 direct referral in Node Wonder ($100) to unlock Cycle 5!"
+                : statusData.isAwaitingReinvest
                 ? "Reinvest within 24 hours to keep your income line active!"
                 : "2 Subsequent IDs trigger $150 payout. Reinvest $100 to cycle again."}
             </span>
           </div>
         </div>
+
+        {/* Built-in Node Wonder Profit Withdrawal Option ($50 / >= $10) */}
+        {balances.withdrawableBalance >= 10 && (
+          <div className="pt-5 border-t border-purple-500/20 flex flex-col md:flex-row items-end gap-4">
+            <div className="flex-1 w-full">
+              <div className="text-xs font-mono font-bold text-emerald-300 uppercase mb-1 flex items-center gap-1.5">
+                <ArrowUpRight className="w-4 h-4" />
+                <span>Withdraw Node Wonder Profit Directly (e.g. Remaining $50 • Min $10 • 10% Admin Charge)</span>
+              </div>
+              <input
+                type="text"
+                value={withdrawWalletAddress}
+                onChange={(e) => setWithdrawWalletAddress(e.target.value)}
+                placeholder="0x... Your BEP-20 Wallet Address"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070210] border border-slate-700 focus:border-emerald-400 text-xs font-mono text-white outline-none"
+              />
+            </div>
+            <div className="w-full md:w-36">
+              <label className="text-[10px] font-mono text-slate-400 block mb-1">Amount ($)</label>
+              <input
+                type="number"
+                min="10"
+                step="1"
+                value={withdrawAmountInput}
+                onChange={(e) => setWithdrawAmountInput(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070210] border border-slate-700 focus:border-emerald-400 text-xs font-mono font-bold text-emerald-300 outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleDirectNodeWonderWithdraw}
+              disabled={isSubmitting}
+              className="w-full md:w-auto px-5 py-2.5 rounded-xl font-['Orbitron',monospace] font-black text-xs uppercase tracking-wider text-black bg-emerald-400 hover:bg-emerald-300 cursor-pointer transition shrink-0"
+            >
+              Withdraw ${Number(withdrawAmountInput || 50).toFixed(0)} Now
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* 5. Official Presentation Slides Gallery (from Official Deck) */}
-      <div className="p-6 rounded-3xl bg-[#0d071c] border border-purple-500/20 space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base sm:text-lg font-bold text-white font-['Orbitron',monospace] flex items-center gap-2">
-            <Award className="w-4 h-4 text-purple-400" />
-            <span>Official Program Slides (Click to Zoom)</span>
-          </h3>
-          <span className="text-xs text-slate-400 font-mono">
-            NODEXAI Official Rules Deck
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div
-            onClick={() => setSelectedSlideModal("/plan/nodex_node_wonder_loop.jpg")}
-            className="group relative rounded-2xl overflow-hidden border border-purple-500/30 hover:border-purple-400 cursor-pointer transition-all shadow-md"
-          >
-            <img
-              src="/plan/nodex_node_wonder_loop.jpg"
-              alt="Node Wonder Loop Program Slide"
-              className="w-full h-auto object-cover group-hover:scale-102 transition-transform duration-300"
-            />
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-mono text-xs font-bold">
-              <Eye className="w-4 h-4" />
-              <span>Click to Zoom Official Slide</span>
-            </div>
-            <div className="p-3 bg-[#080210] border-t border-purple-500/20 text-xs font-mono text-slate-300 flex items-center justify-between">
-              <span className="font-bold text-purple-300">Slide 1: Node Wonder Loop Program</span>
-              <span className="text-[10px] text-amber-400">72h / 24h Rules</span>
-            </div>
-          </div>
-
-          <div
-            onClick={() => setSelectedSlideModal("/plan/nodex_node_wonder_referral.jpg")}
-            className="group relative rounded-2xl overflow-hidden border border-purple-500/30 hover:border-purple-400 cursor-pointer transition-all shadow-md"
-          >
-            <img
-              src="/plan/nodex_node_wonder_referral.jpg"
-              alt="Node Wonder Referral Income Slide"
-              className="w-full h-auto object-cover group-hover:scale-102 transition-transform duration-300"
-            />
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-mono text-xs font-bold">
-              <Eye className="w-4 h-4" />
-              <span>Click to Zoom Official Slide</span>
-            </div>
-            <div className="p-3 bg-[#080210] border-t border-purple-500/20 text-xs font-mono text-slate-300 flex items-center justify-between">
-              <span className="font-bold text-amber-300">Slide 2: 5% Referral Income</span>
-              <span className="text-[10px] text-emerald-400">$5.00 Instant</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 6. Plan Rules & Conditions Breakdown */}
+      {/* 5. Complete Node Wonder Loop Rules & Conditions */}
       <div className="p-6 rounded-3xl bg-[#0d071c] border border-purple-500/20 space-y-4">
         <h3 className="text-base font-bold text-white font-['Orbitron',monospace] flex items-center gap-2">
           <HelpCircle className="w-4 h-4 text-purple-400" />
-          <span>Complete Node Wonder Loop Rules & Conditions</span>
+          <span>Complete Node Wonder Loop Rules &amp; Conditions</span>
         </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
           <div className="p-4 rounded-2xl bg-[#06020c] border border-slate-800 space-y-2">
             <div className="flex items-center gap-2 text-purple-400 font-bold">
               <Clock className="w-4 h-4" />
               <span>1. 72-Hour Mandatory Entry</span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              After activating your $25 Lifetime Node Subscription, you have <strong>72 hours</strong> to enter the Node Wonder Loop Program ($100). If 72 hours pass without entering, your eligibility is permanently closed.
+              After activating your $25 Lifetime Node Subscription, you must enter Node Wonder ($100) within <strong>72 hours</strong>. Otherwise you will not be eligible.
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#06020c] border border-slate-800 space-y-2">
             <div className="flex items-center gap-2 text-emerald-400 font-bold">
               <RefreshCw className="w-4 h-4" />
-              <span>2. 2-to-1 FIFO Queue ($150 Payout)</span>
+              <span>2. 2-to-1 Queue ($150 + $100/$50 Split)</span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              When 2 IDs join under this program globally (new members or reinvestments), the queued ID receives <strong>$150 instant payout</strong> and completes. To enter the next income line, the user must reinvest $100.
+              When 2 IDs join globally, you get <strong>$150</strong>. Reinvest <strong>$100</strong> within <strong>24 hours</strong> to enter the next line &amp; withdraw remaining <strong>$50</strong>. Missing 24h permanently checks you out.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#06020c] border border-slate-800 space-y-2">
+            <div className="flex items-center gap-2 text-cyan-400 font-bold">
+              <Users className="w-4 h-4" />
+              <span>3. 1 Direct Compulsory for Cycle 5</span>
+            </div>
+            <p className="text-slate-300 leading-relaxed">
+              Between your <strong>1st and 4th cycle</strong> ($150 x 4), at least <strong>1 direct referral</strong> must activate Node Wonder ($100) to unlock your <strong>5th time $150 income</strong>.
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#06020c] border border-slate-800 space-y-2">
             <div className="flex items-center gap-2 text-amber-400 font-bold">
-              <Timer className="w-4 h-4" />
-              <span>3. 24-Hour Reinvest Check-In</span>
+              <Share2 className="w-4 h-4" />
+              <span>4. 5% Node Wonder Referral ($5)</span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              Upon receiving your $150 income, you must reinvest $100 within <strong>24 hours</strong>. If you do not reinvest within 24 hours, you will be permanently <strong>Checked Out</strong> and cannot receive Node Wonder income again.
+              Whenever your direct referral purchases or reinvests the <strong>$100</strong> Node Wonder package, you earn an instant <strong>5% ($5.00)</strong> Node Wonder Referral Income!
             </p>
           </div>
         </div>
@@ -1036,28 +1337,6 @@ const NodeWonderPage = () => {
           </div>
         )}
       </div>
-
-      {/* 9. Slide Zoom Modal */}
-      {selectedSlideModal && (
-        <div
-          onClick={() => setSelectedSlideModal(null)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
-        >
-          <div className="relative max-w-4xl w-full bg-[#0a0314] rounded-2xl overflow-hidden border border-purple-500/50 shadow-2xl">
-            <button
-              onClick={() => setSelectedSlideModal(null)}
-              className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/90 cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <img
-              src={selectedSlideModal}
-              alt="Official Slide"
-              className="w-full h-auto max-h-[85vh] object-contain"
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 };

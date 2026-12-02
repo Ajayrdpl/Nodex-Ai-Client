@@ -28,14 +28,14 @@ const BoosterIncome = () => {
           </h2>
 
           <p className="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
-            Accelerate your network's growth with our 10% Community Booster and Bonanza rewards program, coupled with our 50% Daily Binary Matching Pool distributed every night at 11:58 PM for up to 100 days!
+            Accelerate your network&apos;s growth with our 20% Community Booster and Bonanza rewards program, coupled with our 50% Daily Binary Matching Pool distributed every night at 11:58 PM for up to 100 days!
           </p>
         </div>
 
         {/* ── 2-COLUMN SHOWCASE: COMMUNITY BOOSTER & BINARY 100-DAYS ── */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
           
-          {/* Card 1: Community Booster & Bonanza Program (10%) */}
+          {/* Card 1: Community Booster & Bonanza Program (20%) */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -46,7 +46,7 @@ const BoosterIncome = () => {
             <div>
               <div className="flex items-center justify-between mb-6">
                 <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 uppercase tracking-widest">
-                  10% ALLOCATION PROGRAM
+                  20% ALLOCATION PROGRAM
                 </span>
                 <span className="text-amber-400 font-mono font-bold text-xs flex items-center gap-1.5">
                   <FiZap /> Continuous Rewards
@@ -64,7 +64,7 @@ const BoosterIncome = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <div className="p-4 rounded-2xl bg-[#040e21] border border-amber-400/30">
                   <div className="text-3xl font-black font-['Orbitron',monospace] text-amber-400 mb-1">
-                    10%
+                    20%
                   </div>
                   <div className="text-xs font-bold font-['Orbitron',sans-serif] text-white">Community Booster</div>
                   <p className="text-[11px] text-slate-400 mt-1">Boost network growth to unlock continuous income.</p>
@@ -82,7 +82,7 @@ const BoosterIncome = () => {
               <ul className="space-y-2.5 pt-4 border-t border-slate-800">
                 <li className="flex items-center gap-2 text-xs text-slate-300 font-mono">
                   <FiCheckCircle className="text-amber-400 text-sm shrink-0" />
-                  <span>10% reward allocated from every $25 subscription</span>
+                  <span>20% reward ($5.00) allocated from every $25 subscription</span>
                 </li>
                 <li className="flex items-center gap-2 text-xs text-slate-300 font-mono">
                   <FiCheckCircle className="text-amber-400 text-sm shrink-0" />
@@ -97,7 +97,7 @@ const BoosterIncome = () => {
 
             <div className="mt-8 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
               <span>Program Type</span>
-              <span className="text-amber-300 font-bold">10% Community & Bonanza</span>
+              <span className="text-amber-300 font-bold">20% Community & Bonanza</span>
             </div>
           </motion.div>
 

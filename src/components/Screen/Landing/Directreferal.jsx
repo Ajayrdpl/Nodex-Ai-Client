@@ -77,7 +77,7 @@ const DirectReferralIncome = () => {
                     Earn Direct Income Without Any Limits
                   </h4>
                   <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-                    No time limits, no package restrictions. Plus, sponsoring 5 active directs automatically unlocks all 10 generations of Level Income ($7.50 total depth)!
+                    Zero active-ID prerequisites, zero time limits, zero capping, and zero direct-count restrictions. All 10 generations of Level Income ($7.50 total depth) are open unconditionally!
                   </p>
                 </div>
               </div>
@@ -127,8 +127,8 @@ const DirectReferralIncome = () => {
                 </div>
 
                 <div className="text-xs text-slate-400 font-mono flex items-center justify-between pt-2 border-t border-slate-800">
-                  <span>5 Directs Goal:</span>
-                  <span className="text-emerald-400 font-bold">Unlocks all 10 Level Generations</span>
+                  <span>Condition Status:</span>
+                  <span className="text-emerald-400 font-bold">100% Unconditional • All 10 Levels Open</span>
                 </div>
               </div>
             </div>

@@ -234,11 +234,11 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedUserRouters.REFERRAL_INCOME_HISTORY}
-              element={<UserReferralIncomeHistory />}
+              element={<Navigate to={AuthenticatedUserRouters.LEVEL_INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedUserRouters.DIRECT_BOOSTER_INCOME}
-              element={<DirectBoosterIncomePage />}
+              element={<Navigate to={AuthenticatedUserRouters.LEVEL_INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedUserRouters.TEAM_BOOSTER_INCOME}
@@ -258,7 +258,7 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedUserRouters.WITHDRAWAL_HISTORY}
-              element={<RequestWithdrawal />}
+              element={<WithdrawalHistory />}
             />
             <Route
               path={AuthenticatedUserRouters.INCOME_HISTORY}
@@ -427,11 +427,11 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedAdminRouters.REFERRAL_INCOME_HISTORY}
-              element={<ReferralIncomeHistory />}
+              element={<Navigate to={AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedAdminRouters.DIRECT_BOOSTER_INCOME}
-              element={<AdminDirectBoosterIncome />}
+              element={<Navigate to={AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedAdminRouters.TEAM_BOOSTER_INCOME}

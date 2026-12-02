@@ -116,21 +116,21 @@ const WithdrawalRequest = () => {
 
             : Array.isArray(resData?.data?.history)
 
-            ? resData.data.history
+              ? resData.data.history
 
-            : Array.isArray(resData?.data)
+              : Array.isArray(resData?.data)
 
-            ? resData.data
+                ? resData.data
 
-            : Array.isArray(resData?.withdrawals)
+                : Array.isArray(resData?.withdrawals)
 
-            ? resData.withdrawals
+                  ? resData.withdrawals
 
-            : Array.isArray(resData?.history)
+                  : Array.isArray(resData?.history)
 
-            ? resData.history
+                    ? resData.history
 
-            : [];
+                    : [];
 
 
 
@@ -250,7 +250,7 @@ const WithdrawalRequest = () => {
 
     const gross = Number(row?.investment || row?.requestedAmount || row?.amount || 0);
 
-    const fee = Number(row?.gasFee ?? gross * 0.05);
+    const fee = Number(row?.gasFee ?? gross * 0.10);
 
     const netPayout = Number(row?.exchangeAmount ?? row?.netAmount ?? (gross - fee));
 
@@ -286,7 +286,7 @@ const WithdrawalRequest = () => {
 
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
 
-              <span style="color: #f43f5e;">Admin Fee (5%):</span>
+              <span style="color: #f43f5e;">Admin Fee (10%):</span>
 
               <strong style="color: #f43f5e;">-$${fee.toFixed(2)}</strong>
 
@@ -294,7 +294,7 @@ const WithdrawalRequest = () => {
 
             <div style="display: flex; justify-content: space-between; border-top: 1px solid #1e293b; padding-top: 6px;">
 
-              <span style="color: #10b981; font-weight: bold;">Net Transfer (95%):</span>
+              <span style="color: #10b981; font-weight: bold;">Net Transfer (90%):</span>
 
               <strong style="color: #10b981; font-size: 16px;">$${netPayout.toFixed(2)} USDT</strong>
 
@@ -434,9 +434,9 @@ const WithdrawalRequest = () => {
 
         error?.response?.data?.message ||
 
-          error?.message ||
+        error?.message ||
 
-          "Unable to approve withdrawal."
+        "Unable to approve withdrawal."
 
       );
 
@@ -584,9 +584,9 @@ const WithdrawalRequest = () => {
 
         error?.response?.data?.message ||
 
-          error?.message ||
+        error?.message ||
 
-          "Unable to reject withdrawal."
+        "Unable to reject withdrawal."
 
       );
 
@@ -632,7 +632,7 @@ const WithdrawalRequest = () => {
 
       "Gross Amount ($)",
 
-      "5% Admin Fee ($)",
+      "10% Admin Fee ($)",
 
       "Net Payout ($)",
 
@@ -650,7 +650,7 @@ const WithdrawalRequest = () => {
 
       const gross = Number(item.investment || item.requestedAmount || item.amount || 0);
 
-      const fee = Number(item.gasFee ?? gross * 0.05);
+      const fee = Number(item.gasFee ?? gross * 0.10);
 
       const net = Number(item.exchangeAmount ?? item.netAmount ?? (gross - fee));
 
@@ -718,7 +718,7 @@ const WithdrawalRequest = () => {
 
   /* =========================================================
 
-     COMPUTED STATS (5% FEE / 95% NET PAYOUT)
+     COMPUTED STATS (10% FEE / 90% NET PAYOUT)
 
   ========================================================= */
 
@@ -732,7 +732,7 @@ const WithdrawalRequest = () => {
 
     );
 
-    const totalFee = totalGross * 0.05;
+    const totalFee = totalGross * 0.10;
 
     const totalNet = totalGross - totalFee;
 
@@ -784,7 +784,7 @@ const WithdrawalRequest = () => {
 
     {
 
-      title: "5% Admin Fee Revenue",
+      title: "10% Admin Fee Revenue",
 
       value: `$${Number(computedStats.totalFee).toLocaleString(undefined, {
 
@@ -800,7 +800,7 @@ const WithdrawalRequest = () => {
 
     {
 
-      title: "95% Total Net Payable",
+      title: "90% Total Net Payable",
 
       value: `$${Number(computedStats.totalNet).toLocaleString(undefined, {
 
@@ -928,7 +928,7 @@ const WithdrawalRequest = () => {
 
     {
 
-      header: "5% Admin Fee",
+      header: "10% Admin Fee",
 
       accessor: "gasFee",
 
@@ -936,7 +936,7 @@ const WithdrawalRequest = () => {
 
         const gross = Number(row?.investment || row?.requestedAmount || row?.amount || 0);
 
-        const fee = Number(row?.gasFee ?? (gross * 0.05));
+        const fee = Number(row?.gasFee ?? (gross * 0.10));
 
         return (
 
@@ -954,7 +954,7 @@ const WithdrawalRequest = () => {
 
     {
 
-      header: "Net Payable (95%)",
+      header: "Net Payable (90%)",
 
       accessor: "exchangeAmount",
 
@@ -962,7 +962,7 @@ const WithdrawalRequest = () => {
 
         const gross = Number(row?.investment || row?.requestedAmount || row?.amount || 0);
 
-        const fee = Number(row?.gasFee ?? (gross * 0.05));
+        const fee = Number(row?.gasFee ?? (gross * 0.10));
 
         const net = Number(row?.exchangeAmount ?? row?.netAmount ?? (gross - fee));
 
@@ -1184,7 +1184,7 @@ const WithdrawalRequest = () => {
 
               <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-mono">
 
-                5% Admin Fee • 95% Net Transfer
+                10% Admin Fee • 90% Net Transfer
 
               </span>
 
@@ -1198,7 +1198,7 @@ const WithdrawalRequest = () => {
 
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
 
-              Review pending withdrawal requests. Send the <strong className="text-emerald-400">95% Net Payable</strong> amount manually to the user's BEP-20 wallet, then enter the Tx Hash to mark paid. Rejected requests automatically refund the gross amount.
+              Review pending withdrawal requests. Send the <strong className="text-emerald-400">90% Net Payable</strong> amount manually to the user's BEP-20 wallet, then enter the Tx Hash to mark paid. Rejected requests automatically refund the gross amount.
 
             </p>
 

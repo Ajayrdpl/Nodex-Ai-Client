@@ -250,7 +250,7 @@ const Hero = () => {
                   Lifetime Node Subscription $25
                 </span>
                 , 100% transparent distribution across:{" "}
-                <span className="text-cyan-300 font-semibold">30% Level Income (10% Direct Unconditional), 50% Binary Matching Pool (100 Days Payout at 11:58 PM) & 10% Community Booster and Bonanza</span>.
+                <span className="text-cyan-300 font-semibold">30% Level Income (L1 10% – L10 1%), 50% Binary Matching Pool (100 Days Payout at 11:58 PM) & 10% Community Booster and Bonanza</span>.
               </motion.p>
 
               {/* Key Metric Highlights */}

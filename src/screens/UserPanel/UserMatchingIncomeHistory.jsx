@@ -1,16 +1,67 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import { useLocation } from "react-router-dom";
+import { Copy, Check, GitBranch, Users, Clock, Layers } from "lucide-react";
 
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 import { setLoading } from "../../redux/slices/loadingSlice";
-import ServerSideTable from "../../components/Screen/UserPanel/ServerSideTable";
-import { useLocation } from "react-router-dom";
 import { isToday } from "../../utils/helper";
-import { getAllUserMatchingIncomeHistory } from "../../api/user.api";
+import {
+  getAllUserMatchingIncomeHistory,
+  getBinaryStatusApi,
+  getBinaryTreeApi,
+} from "../../api/user.api";
 import StatCard from "../../components/Screen/UserPanel/StatCard";
 import { getIncomeTotal } from "../../api/auth.api";
 import { AuthenticatedUserRouters } from "../../constants/routes";
+
+const BinaryTreeNode = ({ node, sideLabel }) => {
+  if (!node) {
+    return (
+      <div className="flex flex-col items-center">
+        <div className="px-3 py-2 rounded-xl border border-dashed border-slate-700 bg-slate-900/40 text-center min-w-[115px]">
+          <div className="text-[10px] font-mono text-slate-500 uppercase">{sideLabel} Slot</div>
+          <div className="text-xs text-slate-500 mt-0.5">Available</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center">
+      <div
+        className={`px-3 py-2 rounded-xl border text-center min-w-[130px] shadow-sm ${
+          node.isActive
+            ? "bg-[#111827] border-emerald-500/40"
+            : "bg-[#111827] border-amber-500/30"
+        }`}
+      >
+        <div className="flex items-center justify-center gap-1.5">
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              node.isActive ? "bg-emerald-400" : "bg-amber-400"
+            }`}
+          />
+          <span className="text-xs font-bold text-white truncate max-w-[100px]">
+            {node.username}
+          </span>
+        </div>
+        <div className="text-[10px] font-mono text-slate-400 mt-0.5">{node.id || "—"}</div>
+        <div className="text-[10px] font-mono text-cyan-300 mt-0.5">
+          L: ${node.leftVolume || 0} | R: ${node.rightVolume || 0}
+        </div>
+      </div>
+
+      {(node.left || node.right) && (
+        <div className="mt-3 pt-3 border-t border-slate-800 grid grid-cols-2 gap-3 sm:gap-5">
+          <BinaryTreeNode node={node.left} sideLabel="LEFT" />
+          <BinaryTreeNode node={node.right} sideLabel="RIGHT" />
+        </div>
+      )}
+    </div>
+  );
+};
 
 const UserMatchingIncomeHistory = () => {
   const dispatch = useDispatch();
@@ -19,112 +70,106 @@ const UserMatchingIncomeHistory = () => {
 
   const [allMatchingIncomeHistory, setAllMatchingIncomeHistory] = useState([]);
   const [totalIncome, setTotalIncome] = useState({});
+  const [binaryStatus, setBinaryStatus] = useState(null);
+  const [binaryTree, setBinaryTree] = useState(null);
+  const [copiedSide, setCopiedSide] = useState(null);
   const userInfo = useSelector((state) => state?.isLoggedUser?.data);
 
-  const fetchAllMatchingIncomeHistory = async () => {
+  const isActiveId = Boolean(
+    userInfo?.active?.isActive ?? (Number(userInfo?.investment || userInfo?.activeInvestment || 0) >= 25)
+  );
+  const userRefCode = userInfo?.referralLink || userInfo?.id || userInfo?.username || "";
+
+  const copyLegLink = (side) => {
+    if (!isActiveId || !userRefCode) {
+      toast.warning("Activate your $25 ID first to unlock Left & Right referral links!");
+      return;
+    }
+    const url = `${window.location.origin}/register?referral=${encodeURIComponent(userRefCode)}&position=${side}`;
+    navigator.clipboard.writeText(url);
+    setCopiedSide(side);
+    toast.success(`${side === "RIGHT" ? "Right" : "Left"} referral link copied!`);
+    setTimeout(() => setCopiedSide(null), 2000);
+  };
+
+  const fetchAllData = useCallback(async () => {
     try {
       dispatch(setLoading(true));
-      const response = await getAllUserMatchingIncomeHistory();
-      if (response?.success) {
-        setAllMatchingIncomeHistory(response?.data?.history || []);
+      const [histRes, totRes, binStatusRes, binTreeRes] = await Promise.allSettled([
+        getAllUserMatchingIncomeHistory(),
+        getIncomeTotal(),
+        getBinaryStatusApi(),
+        getBinaryTreeApi({ depth: 3 }),
+      ]);
+
+      if (histRes.status === "fulfilled" && histRes.value?.success) {
+        setAllMatchingIncomeHistory(histRes.value?.data?.history || []);
       } else {
-        toast.error(response?.message || "Something went wrong");
         setAllMatchingIncomeHistory([]);
       }
+
+      if (totRes.status === "fulfilled" && totRes.value?.success) {
+        setTotalIncome(totRes.value?.data || {});
+      }
+
+      if (binStatusRes.status === "fulfilled" && binStatusRes.value?.success) {
+        setBinaryStatus(binStatusRes.value.data);
+      }
+
+      if (binTreeRes.status === "fulfilled" && binTreeRes.value?.success) {
+        setBinaryTree(binTreeRes.value.data);
+      }
     } catch (err) {
-      toast.error("Failed to fetch Matching Income history");
+      toast.error("Failed to fetch Binary Matching data");
       setAllMatchingIncomeHistory([]);
     } finally {
       dispatch(setLoading(false));
     }
-  };
+  }, [dispatch]);
 
   useEffect(() => {
-    fetchAllMatchingIncomeHistory();
-  }, []);
+    fetchAllData();
+  }, [fetchAllData]);
 
   const filteredIncomeHistory =
     data === "today"
-      ? allMatchingIncomeHistory.filter((item) =>
-          isToday(new Date(item.createdAt))
-        )
+      ? allMatchingIncomeHistory.filter((item) => isToday(new Date(item.createdAt)))
       : allMatchingIncomeHistory;
 
   const columns = [
     {
       header: "S/N",
       accessor: "_id",
-      cell: (_, rowIndex) => (
-        <span className="font-medium text-white">{rowIndex + 1}</span>
-      ),
+      cell: (_, rowIndex) => <span className="font-medium text-white">{rowIndex + 1}</span>,
     },
     {
       header: "Transaction ID",
       accessor: "id",
-      cell: (row) => <span className="font-medium text-white">{row?.id}</span>,
+      cell: (row) => <span className="font-mono text-xs text-cyan-300">{row?.id}</span>,
     },
     {
-      header: "User ID",
-      accessor: "user.username",
-      cell: (row) => (
-        <span className="font-medium text-white">
-          {row?.user?.username || "N/A"}
-        </span>
-      ),
-      searchValue: (row) => row?.user?.username,
-    },
-    // {
-    //   header: "From User",
-    //   accessor: "fromUser.username",
-    //   cell: (row) => (
-    //     <span className="font-medium text-white">{row?.fromUser?.username || "-"}</span>
-    //   ),
-    // },
-    {
-      header: "Amount",
+      header: "Matched Volume ($)",
       accessor: "amount",
       cell: (row) => (
-        <span className="font-medium text-white text-nowrap">
-          $ {row?.amount}
-        </span>
+        <span className="font-mono font-medium text-white text-nowrap">$ {Number(row?.amount || 0).toFixed(2)}</span>
       ),
     },
     {
-      header: "ReferralIncome",
+      header: "Binary Payout ($)",
       accessor: "income",
       cell: (row) => (
-        <span className="font-medium text-white text-nowrap">
-          $ {row?.income}
-        </span>
+        <span className="font-mono font-bold text-emerald-400 text-nowrap">$ {Number(row?.income || 0).toFixed(2)}</span>
       ),
     },
     {
-      header: "Level",
-      accessor: "level",
-      cell: (row) => (
-        <span className="font-medium text-white">{row?.level}</span>
-      ),
+      header: "Pool %",
+      accessor: "percentage",
+      cell: (row) => <span className="font-mono text-white">{row?.percentage || 50}%</span>,
     },
     {
-      header: "Days",
-      accessor: "days",
-      cell: (row) => (
-        <span className="font-medium text-white">{row?.days}</span>
-      ),
-    },
-    {
-      header: "Type",
-      accessor: "type",
-      cell: (row) => (
-        <span className="font-medium text-white">{row?.type}</span>
-      ),
-    },
-    {
-      header: "Reward Paid",
-      accessor: "rewardPaid",
-      cell: (row) => (
-        <span className="font-medium text-white">{row?.rewardPaid}</span>
-      ),
+      header: "Remark",
+      accessor: "remark",
+      cell: (row) => <span className="text-xs text-slate-300">{row?.remark || "50% Binary Pool Allocation"}</span>,
     },
     {
       header: "Status",
@@ -132,10 +177,10 @@ const UserMatchingIncomeHistory = () => {
       cell: (row) => (
         <span
           className={`font-medium ${
-            row?.status === "Completed" ? "text-green-500" : "text-yellow-400"
+            row?.status === "Completed" ? "text-emerald-400" : "text-amber-400"
           }`}
         >
-          {row?.status}
+          {row?.status || "Completed"}
         </span>
       ),
     },
@@ -143,168 +188,177 @@ const UserMatchingIncomeHistory = () => {
       header: "Created At",
       accessor: "createdAt",
       cell: (row) => (
-        <span className="text-slate-300">
-          {new Date(row?.createdAt).toLocaleString()}
+        <span className="text-slate-300 text-xs">
+          {row?.createdAt ? new Date(row.createdAt).toLocaleString() : "—"}
         </span>
       ),
     },
   ];
 
   const cardData = [
-      {
-        title: "Total Income",
-        value: `$ ${Number(totalIncome?.totalIncome ?? 0).toFixed(2)}`,
-        icon: "https://img.icons8.com/3d-fluency/94/sales-performance.png",
-        path: AuthenticatedUserRouters.INCOME_HISTORY,
-      },
-      {
-        title: "Direct Referral Income",
-        value: `$ ${Number(totalIncome?.totalReferral ?? 0).toFixed(2)}`,
-        icon: "https://img.icons8.com/3d-fluency/94/receive-cash.png",
-        path: AuthenticatedUserRouters.REFERRAL_INCOME_HISTORY,
-      },
-      {
-        title: "Total Level Income",
-        value: `$ ${Number(totalIncome?.totalLevel ?? 0).toFixed(2)}`,
-        icon: "https://cdn-icons-png.flaticon.com/512/10102/10102408.png",
-        path: AuthenticatedUserRouters.LEVEL_INCOME_HISTORY,
-      },
-      {
-        title: "Total Community Booster",
-        value: `$ ${Number(totalIncome?.totalGlobalAchiever ?? 0).toFixed(2)}`,
-        icon: "https://img.icons8.com/3d-fluency/94/medal.png",
-        path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,
-      },
-      {
-        title: "Total Matching Income",
-        value: `$ ${Number(totalIncome?.totalMatching ?? 0).toFixed(2)}`,
-        icon: "https://img.icons8.com/3d-fluency/94/combo-chart.png",
-        path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
-      },
-      {
-        title: "Node Wonder Income",
-        value: `$ ${Number(totalIncome?.totalNodeWonder ?? 0).toFixed(2)}`,
-        icon: "https://img.icons8.com/3d-fluency/94/group.png",
-        path: AuthenticatedUserRouters.NODE_WONDER_INCOME_HISTORY,
-      },
-    ];
-
-  const matchingCards = [
     {
-      title: "50% Daily Pool (1:1 Ratio)",
-      value: "100 Days Payout",
-      subtitle: "Each matched pair receives allocation for 100 days",
-      icon: "⚖️",
-      gradient: "from-emerald-500 via-teal-600 to-cyan-600",
-      iconBg: "bg-emerald-500/20",
-      iconColor: "text-emerald-400",
+      title: "Total Income",
+      value: `$ ${Number(totalIncome?.totalIncome ?? 0).toFixed(2)}`,
+      icon: "https://img.icons8.com/3d-fluency/94/sales-performance.png",
+      path: AuthenticatedUserRouters.INCOME_HISTORY,
     },
     {
-      title: "Distribution Time",
-      value: "11:58 PM Night",
-      subtitle: "Calculated and paid daily at 23:58 IST",
-      icon: "⏰",
-      gradient: "from-cyan-500 via-teal-600 to-blue-600",
-      iconBg: "bg-cyan-500/20",
-      iconColor: "text-cyan-400",
+      title: "Total Level Income (30%)",
+      value: `$ ${Number(totalIncome?.totalLevel ?? 0).toFixed(2)}`,
+      icon: "https://cdn-icons-png.flaticon.com/512/10102/10102408.png",
+      path: AuthenticatedUserRouters.LEVEL_INCOME_HISTORY,
     },
     {
-      title: "Strong / Weak Volume",
-      value: "Carry Forward",
-      subtitle: "Unmatched volume carries over indefinitely",
-      icon: "🔄",
-      gradient: "from-indigo-500 via-purple-600 to-blue-600",
-      iconBg: "bg-indigo-500/20",
-      iconColor: "text-indigo-400",
+      title: "Total Binary Matching (50%)",
+      value: `$ ${Number(binaryStatus?.totalBinaryEarned ?? totalIncome?.totalMatching ?? 0).toFixed(2)}`,
+      icon: "https://img.icons8.com/3d-fluency/94/combo-chart.png",
+      path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
+    },
+    {
+      title: "Active 100-Day Pairs",
+      value: `${binaryStatus?.activePairsCount || 0} Pairs`,
+      icon: "https://img.icons8.com/3d-fluency/94/process.png",
+      path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
     },
   ];
 
-  const fetchCardData = async (page = 1) => {
-    try {
-      dispatch(setLoading(true));
-      const response = await getIncomeTotal();
-      if (response?.success) {
-        setTotalIncome(response?.data || {});
-      } else {
-        toast.error(response?.message || "Something went wrong");
-        setTotalIncome({});
-      }
-    } catch (err) {
-      toast.error("Failed to fetch income history");
-    } finally {
-      dispatch(setLoading(false));
-    }
-  };
-
-  useEffect(() => {
-    fetchCardData();
-  }, []);
+  const pairBatches = Array.isArray(binaryStatus?.pairBatches) ? binaryStatus.pairBatches : [];
 
   return (
     <div className="space-y-5 mt-5">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {cardData.map((item) => (
           <StatCard
             key={item.title}
             title={item.title}
             value={item.value}
             iconImage={item.icon}
-            change={item.change}
-            changeType={item.changeType}
             path={item.path}
           />
         ))}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {matchingCards.map((card, index) => (
-          <div
-            key={index}
-            className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 p-6 shadow-xl border border-slate-700/50 hover:border-blue-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-blue-500/20 group"
-          >
-            {/* Gradient Overlay */}
-            <div
-              className={`absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
-            />
 
-            {/* Decorative Circle */}
-            <div className="absolute -right-8 -top-8 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl" />
-
-            <div className="relative z-10">
-              {/* Icon and Title */}
-              <div className="flex items-start justify-between mb-4">
-                <div
-                  className={`${card.iconBg} w-14 h-14 rounded-xl flex items-center justify-center text-3xl transform group-hover:scale-110 transition-transform duration-300`}
-                >
-                  {card.icon}
-                </div>
-                <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-              </div>
-
-              {/* Title */}
-              <h3 className="text-slate-400 text-sm font-medium mb-2">
-                {card.title}
-              </h3>
-
-              {/* Value */}
-              <div
-                className={`text-3xl font-bold bg-gradient-to-r ${card.gradient} bg-clip-text text-transparent mb-2`}
-              >
-                {card.value}
-              </div>
-
-              {/* Subtitle */}
-              <p className="text-slate-500 text-xs">{card.subtitle}</p>
-
-              {/* Bottom Border Accent */}
-              <div
-                className={`absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r ${card.gradient} transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300`}
-              />
+      {/* Left Team vs Right Team Summary & Two Referral Links */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="rounded-2xl bg-[#111622] border border-cyan-500/30 p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-cyan-300 font-bold text-sm">
+              <Users className="w-4 h-4" />
+              <span>Left Leg Team (LEFT)</span>
+            </div>
+            <button
+              onClick={() => copyLegLink("LEFT")}
+              className="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold flex items-center gap-1 cursor-pointer transition"
+            >
+              {copiedSide === "LEFT" ? <Check size={12} /> : <Copy size={12} />}
+              <span>{copiedSide === "LEFT" ? "Left Copied" : "Copy Left Link"}</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="p-3 rounded-xl bg-[#0b0e14] border border-slate-800">
+              <div className="text-[11px] text-slate-400">Members</div>
+              <div className="text-lg font-bold font-mono text-white">{binaryStatus?.leftTeamCount || 0}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-[#0b0e14] border border-slate-800">
+              <div className="text-[11px] text-slate-400">Active</div>
+              <div className="text-lg font-bold font-mono text-emerald-400">{binaryStatus?.leftActiveCount || 0}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-[#0b0e14] border border-slate-800">
+              <div className="text-[11px] text-slate-400">Volume</div>
+              <div className="text-lg font-bold font-mono text-cyan-300">${binaryStatus?.totalAvailableLeft || 0}</div>
             </div>
           </div>
-        ))}
+        </div>
+
+        <div className="rounded-2xl bg-[#111622] border border-amber-500/30 p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
+              <Users className="w-4 h-4" />
+              <span>Right Leg Team (RIGHT)</span>
+            </div>
+            <button
+              onClick={() => copyLegLink("RIGHT")}
+              className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1 cursor-pointer transition"
+            >
+              {copiedSide === "RIGHT" ? <Check size={12} /> : <Copy size={12} />}
+              <span>{copiedSide === "RIGHT" ? "Right Copied" : "Copy Right Link"}</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="p-3 rounded-xl bg-[#0b0e14] border border-slate-800">
+              <div className="text-[11px] text-slate-400">Members</div>
+              <div className="text-lg font-bold font-mono text-white">{binaryStatus?.rightTeamCount || 0}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-[#0b0e14] border border-slate-800">
+              <div className="text-[11px] text-slate-400">Active</div>
+              <div className="text-lg font-bold font-mono text-emerald-400">{binaryStatus?.rightActiveCount || 0}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-[#0b0e14] border border-slate-800">
+              <div className="text-[11px] text-slate-400">Volume</div>
+              <div className="text-lg font-bold font-mono text-amber-300">${binaryStatus?.totalAvailableRight || 0}</div>
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* Binary Pool Rule & 100-Day Pair Batches */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="rounded-2xl bg-[#111622] border border-slate-800 p-4 space-y-1">
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <Layers className="w-4 h-4 text-emerald-400" />
+            <span>1:1 Matching Pool (50% Daily)</span>
+          </div>
+          <div className="text-lg font-bold font-mono text-white">
+            Today&apos;s Pool: ${Number(binaryStatus?.todayBinaryPool || 0).toFixed(2)}
+          </div>
+          <p className="text-[11px] text-slate-400">Distributed nightly at 11:58 PM IST for up to 100 days per matched pair.</p>
+        </div>
+
+        <div className="rounded-2xl bg-[#111622] border border-slate-800 p-4 space-y-1">
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <Clock className="w-4 h-4 text-cyan-400" />
+            <span>Total Pairs Matched</span>
+          </div>
+          <div className="text-lg font-bold font-mono text-white">
+            {binaryStatus?.totalPairsMatched || 0} Pairs (${binaryStatus?.matchedVolume || 0})
+          </div>
+          <p className="text-[11px] text-slate-400">Unmatched stronger leg volume carries forward automatically.</p>
+        </div>
+
+        <div className="rounded-2xl bg-[#111622] border border-slate-800 p-4 space-y-1">
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <GitBranch className="w-4 h-4 text-amber-400" />
+            <span>100-Day Pair Batches</span>
+          </div>
+          <div className="text-lg font-bold font-mono text-white">
+            {pairBatches.length} Batches Tracked
+          </div>
+          <p className="text-[11px] text-slate-400">
+            {pairBatches.length > 0
+              ? `Latest: ${pairBatches[pairBatches.length - 1].pairsCount} pair(s) — Day ${pairBatches[pairBatches.length - 1].daysPaid || 0}/100`
+              : "Match 1 Left + 1 Right ($25 each) to start 100-day payouts."}
+          </p>
+        </div>
+      </div>
+
+      {/* Left / Right Binary Tree Visualization */}
+      {binaryTree && (
+        <div className="rounded-2xl bg-[#111622] border border-slate-800 p-5 space-y-4 overflow-x-auto">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <GitBranch className="w-4 h-4 text-cyan-400" />
+              <span>Your Binary Tree (Left Team vs Right Team)</span>
+            </h3>
+            <span className="text-[11px] text-slate-400 font-mono">Depth: 3 Levels</span>
+          </div>
+          <div className="min-w-[540px] flex justify-center py-2">
+            <BinaryTreeNode node={binaryTree} sideLabel="ROOT" />
+          </div>
+        </div>
+      )}
+
       <DataTable
-        title="Matching Income History"
+        title="Binary Matching Income History (100 Days Allocation)"
         columns={columns}
         data={filteredIncomeHistory}
         pageSize={10}

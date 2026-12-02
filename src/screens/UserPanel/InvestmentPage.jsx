@@ -40,11 +40,10 @@ export const NODEXAI_PACKAGES = [
     badgeText: "COMPULSORY TO ACTIVATE ID",
     presetAmounts: [25],
     features: [
-      "10% Direct Referral Income ($2.50 Unconditional)",
-      "30% 10-Level Residual Income ($7.50 Total)",
-      "50% Binary Matching Bonus Pool (100 Days Payout)",
-      "1:1 Pair Matching Distributed at 11:58 PM Night",
-      "10% Community Booster Program & Bonanza Bonus",
+      "30% 10-Level Residual Income ($7.50: L1 10%, L2 5%, L3 3%, L4-8 2%, L9-10 1%)",
+      "50% Binary Matching Bonus Pool ($12.50 • 1:1 Matching • 100 Days Payout)",
+      "1:1 Pair Matching Distributed Daily at 11:58 PM Night",
+      "20% Community Booster Program & Bonanza Bonus ($5.00)",
       "Compulsory Subscription to Activate Member ID",
     ],
     status: true,
@@ -108,7 +107,7 @@ const InvestmentPage = () => {
             NODEXAI Node Subscriptions
           </h1>
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-            Activate the official <strong>$25 Lifetime Node Subscription</strong> to unlock 30% Level Income, 50% Binary Matching Pool (100 Days Payout at 11:58 PM), 10% Community Booster, and the <strong>Node Wonder</strong> universal 2-ID queue ($150 cycle payout).
+            Activate the official <strong>$25 Lifetime Node Subscription</strong> to unlock 30% Level Income, 50% Binary Matching Pool (100 Days Payout at 11:58 PM), 20% Community Booster &amp; Bonanza, and the <strong>Node Wonder</strong> universal 2-ID queue ($150 cycle payout).
           </p>
         </div>
       </div>
@@ -131,23 +130,23 @@ const InvestmentPage = () => {
               Get lifetime access to NODEXAI's high-end automated AI platform. Taking this $25 subscription is compulsory to activate your ID and qualifies you for all four income streams.
             </p>
 
-            {/* 4 Incomes List */}
+            {/* Incomes List (100% Distributed) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#030d22] border border-cyan-500/20 text-xs text-slate-200 font-mono">
                 <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
-                <span>10% Direct ($2.50 Unconditional)</span>
+                <span>30% 10-Level Income ($7.50 Total)</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#030d22] border border-amber-500/20 text-xs text-slate-200 font-mono">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>30% 10-Level Residual ($7.50)</span>
+                <span>Level 1: 10% ($2.50) | L2–L10 Residual</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#030d22] border border-emerald-500/20 text-xs text-slate-200 font-mono">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>50% Binary (100 Days Payout)</span>
+                <span>50% Binary (1:1 • 100 Days Payout)</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#030d22] border border-purple-500/20 text-xs text-slate-200 font-mono">
                 <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" />
-                <span>10% Community Booster & Bonanza</span>
+                <span>20% Community Booster & Bonanza ($5.00)</span>
               </div>
             </div>
           </div>

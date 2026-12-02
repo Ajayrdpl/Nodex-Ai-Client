@@ -35,28 +35,22 @@ const IncomeHistory = () => {
       icon: "https://img.icons8.com/3d-fluency/94/stack-of-coins.png",
     },
     {
-      title: "01. Direct Referral Paid",
-      value: `$ ${Number(totalIncome?.totalReferralPaid ?? totalIncome?.totalReferral ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
-      path: AuthenticatedAdminRouters.REFERRAL_INCOME_HISTORY,
-    },
-    {
-      title: "02. Daily & Booster ROI Paid",
-      value: `$ ${Number((totalIncome?.totalDailyRoiPaid || totalIncome?.totalTrading || 0) + (totalIncome?.totalBoosterRoiPaid || 0)).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/receive-cash.png",
-      path: AuthenticatedAdminRouters.ROI_INCOME,
-    },
-    {
-      title: "03. 15-Level Income Paid",
+      title: "01. 10-Level Income Paid (30%)",
       value: `$ ${Number(totalIncome?.totalLevelRoiPaid ?? totalIncome?.totalLevel ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/bar-chart.png",
       path: AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY,
     },
     {
-      title: "04. Weekly Salary Paid",
-      value: `$ ${Number(totalIncome?.totalWeeklySalaryPaid ?? totalIncome?.totalSalary ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/briefcase.png",
-      path: AuthenticatedAdminRouters.SALARY_INCOME,
+      title: "02. Binary Matching Paid (50%)",
+      value: `$ ${Number(totalIncome?.totalMatching ?? 0).toFixed(2)}`,
+      icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
+      path: AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY,
+    },
+    {
+      title: "03. Node Wonder Paid",
+      value: `$ ${Number(totalIncome?.totalNodeWonderIncome ?? 0).toFixed(2)}`,
+      icon: "https://img.icons8.com/3d-fluency/94/arrows-split-up-and-left.png",
+      path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME,
     },
   ];
 

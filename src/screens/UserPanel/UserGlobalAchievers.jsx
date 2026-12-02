@@ -4,7 +4,7 @@ import DataTable from "../../components/Screen/UserPanel/DataTable";
 import { useDispatch } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { isToday } from "../../utils/helper";
-import { getAllUserGlobalAchievers } from "../../api/user.api";
+import { getAllUserGlobalAchievers, getCommunityPoolStatsApi } from "../../api/user.api";
 import StatCard from "../../components/Screen/UserPanel/StatCard";
 import { getIncomeTotal } from "../../api/auth.api";
 import { AuthenticatedUserRouters } from "../../constants/routes";
@@ -12,6 +12,7 @@ import { AuthenticatedUserRouters } from "../../constants/routes";
 const UserGlobalAchievers = () => {
   const [allGlobalAchievers, setAllGlobalAchievers] = useState([]);
   const [totalIncome, setTotalIncome] = useState({});
+  const [poolStats, setPoolStats] = useState({});
   const dispatch = useDispatch();
   const location = useLocation();
   const data = location?.state;
@@ -122,46 +123,51 @@ const UserGlobalAchievers = () => {
       path: AuthenticatedUserRouters.INCOME_HISTORY,
     },
     {
-      title: "Total Trading Income",
-      value: `$ ${Number(totalIncome?.totalTrading ?? 0).toFixed(2)}`,
+      title: "Today's 20% Pool ($5/ID)",
+      value: `$ ${Number(poolStats?.todayCommunityPool ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/receive-cash.png",
-      path: AuthenticatedUserRouters.TRADING_INCOME_HISTORY,
+      path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,
     },
     {
-      title: "Total Level Income",
+      title: "Total Level Income (30%)",
       value: `$ ${Number(totalIncome?.totalLevel ?? 0).toFixed(2)}`,
       icon: "https://cdn-icons-png.flaticon.com/512/10102/10102408.png",
       path: AuthenticatedUserRouters.LEVEL_INCOME_HISTORY,
     },
     {
-      title: "Total Global Achievers",
-      value: `${Number(totalIncome?.totalGlobalAchiever ?? 0).toFixed(2)}`,
+      title: "Total Community Booster (20%)",
+      value: `$ ${Number(totalIncome?.totalCommunity ?? totalIncome?.totalGlobalAchiever ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/medal.png",
       path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,
     },
     {
-      title: "Total Matching Income",
+      title: "Total Binary Matching (50%)",
       value: `$ ${Number(totalIncome?.totalMatching ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/combo-chart.png",
       path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
     },
     {
-      title: "Total Referrals Income",
-      value: `$ ${Number(totalIncome?.totalReferral ?? 0).toFixed(2)}`,
+      title: "Cumulative 20% Pool",
+      value: `$ ${Number(poolStats?.cumulativeCommunityPool ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/group.png",
-      path: AuthenticatedUserRouters.REFERRAL_INCOME_HISTORY,
+      path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,
     },
   ];
 
-  const fetchCardData = async (page = 1) => {
+  const fetchCardData = async () => {
     try {
       dispatch(setLoading(true));
-      const response = await getIncomeTotal();
-      if (response?.success) {
-        setTotalIncome(response?.data || {});
+      const [totRes, poolRes] = await Promise.allSettled([
+        getIncomeTotal(),
+        getCommunityPoolStatsApi(),
+      ]);
+      if (totRes.status === "fulfilled" && totRes.value?.success) {
+        setTotalIncome(totRes.value?.data || {});
       } else {
-        toast.error(response?.message || "Something went wrong");
         setTotalIncome({});
+      }
+      if (poolRes.status === "fulfilled" && poolRes.value?.success) {
+        setPoolStats(poolRes.value?.data || {});
       }
     } catch (err) {
       toast.error("Failed to fetch income history");
@@ -190,7 +196,7 @@ const UserGlobalAchievers = () => {
         ))}
       </div>
       <DataTable
-        title="Global Achievers List"
+        title="Community Booster & Bonanza Rewards (20% Program)"
         columns={columns}
         data={filteredIncomeHistory}
         pageSize={10}

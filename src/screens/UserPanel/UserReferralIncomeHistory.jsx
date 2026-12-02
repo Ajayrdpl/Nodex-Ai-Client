@@ -110,10 +110,20 @@ const UserReferralIncomeHistory = () => {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const userRefId = userInfo?.id || userInfo?.username || "PEH000001";
-  const referralLink = `${window.location.origin}/register?referral=${encodeURIComponent(userRefId)}`;
+  const isActiveId = Boolean(
+    userInfo?.active?.isActive ?? (Number(userInfo?.investment || userInfo?.activeInvestment || 0) >= 25)
+  );
+  const userRefId = userInfo?.referralLink || userInfo?.id || userInfo?.username || "";
+  const referralLink =
+    isActiveId && userRefId
+      ? `${window.location.origin}/register?referral=${encodeURIComponent(userRefId)}`
+      : "";
 
   const copyReferral = () => {
+    if (!isActiveId || !referralLink) {
+      toast.warning("Activate your ID ($25) first to unlock your referral link!");
+      return;
+    }
     navigator.clipboard.writeText(referralLink);
     setCopiedLink(true);
     toast.success("Referral link copied!");
@@ -193,7 +203,7 @@ const UserReferralIncomeHistory = () => {
 
   const cardData = [
     {
-      title: "Total Referral Bonus (12%)",
+      title: "Total Referral Bonus (10%)",
       value: `$ ${totalReferral.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/stack-of-coins.png",
       highlight: true,
@@ -273,7 +283,7 @@ const UserReferralIncomeHistory = () => {
       accessor: "percentage",
       cell: (row) => (
         <span className="px-2 py-0.5 rounded-full text-xs font-black bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-          {row?.percentage ? `${row.percentage}%` : "12%"}
+          {row?.percentage ? `${row.percentage}%` : "10%"}
         </span>
       ),
     },
@@ -334,22 +344,28 @@ const UserReferralIncomeHistory = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-            {/* Quick Referral Box */}
-            <div className="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-2xl p-2">
-              <input
-                type="text"
-                readOnly
-                value={referralLink}
-                className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 font-mono outline-none w-48"
-              />
-              <button
-                onClick={copyReferral}
-                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-bold transition flex items-center gap-1 cursor-pointer"
-              >
-                {copiedLink ? <Check size={13} /> : <Copy size={13} />}
-                {copiedLink ? "Copied" : "Copy"}
-              </button>
-            </div>
+            {/* Quick Referral Box (Only unlocked after ID activation) */}
+            {isActiveId && referralLink ? (
+              <div className="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-2xl p-2">
+                <input
+                  type="text"
+                  readOnly
+                  value={referralLink}
+                  className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 font-mono outline-none w-48"
+                />
+                <button
+                  onClick={copyReferral}
+                  className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                >
+                  {copiedLink ? <Check size={13} /> : <Copy size={13} />}
+                  {copiedLink ? "Copied" : "Copy"}
+                </button>
+              </div>
+            ) : (
+              <div className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs font-bold text-amber-300">
+                🔒 Activate ID ($25) to Unlock Referral Link
+              </div>
+            )}
 
             <button
               onClick={() => fetchData(true)}
@@ -358,13 +374,6 @@ const UserReferralIncomeHistory = () => {
             >
               <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
               Refresh
-            </button>
-            <button
-              onClick={handleExportCSV}
-              className="px-4 py-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
-            >
-              <Download size={13} />
-              Export CSV
             </button>
           </div>
         </div>
@@ -407,7 +416,7 @@ const UserReferralIncomeHistory = () => {
 
       {/* Referral History Data Table */}
       <DataTable
-        title="Direct Referral Income History (5%)"
+        title="Direct Referral Income History (10% Unconditional)"
         columns={columns}
         data={filteredHistory}
         pageSize={15}

@@ -160,22 +160,16 @@ const TradingList = () => {
       path: AuthenticatedAdminRouters.INCOME_HISTORY,
     },
     {
-      title: "Total Referral Income",
-      value: `$ ${Number(totalIncome?.totalReferral ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
-      path: AuthenticatedAdminRouters.REFERRAL_INCOME_HISTORY,
-    },
-    {
-      title: "Total Level Income",
+      title: "Total Level Income (30%)",
       value: `$ ${Number(totalIncome?.totalLevel ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/bar-chart.png",
       path: AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY,
     },
     {
-      title: "Total Trading ROI",
-      value: `$ ${Number(totalIncome?.totalTrading ?? 0).toFixed(2)}`,
+      title: "Binary Matching Pool (50%)",
+      value: `$ ${Number(totalIncome?.totalMatching ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
-      path: AuthenticatedAdminRouters.TRADING_LIST,
+      path: AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY,
     },
   ];
 

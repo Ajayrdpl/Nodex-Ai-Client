@@ -344,25 +344,16 @@ const UserIncomeHistory = () => {
       subText: fundWallet > 0 ? `Fund Wallet: $ ${fundWallet.toFixed(2)}` : "Available Balance",
     },
     {
-      title: "01. Direct Referral (10%)",
-      value: `$ ${((totalReferral || 0) + (totalDirectBooster || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
-      path: AuthenticatedUserRouters.REFERRAL_INCOME_HISTORY,
-      theme: "amber",
-      badge: "10% UNCONDITIONAL",
-      subText: `Active Partners: ${partnerActive}`,
-    },
-    {
-      title: "02. 10-Level Income (30%)",
+      title: "01. 10-Level Income (30%)",
       value: `$ ${totalLevelRoi.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://cdn-icons-png.flaticon.com/512/10102/10102408.png",
       path: AuthenticatedUserRouters.LEVEL_INCOME_HISTORY,
       theme: "purple",
-      badge: isAllLevelsUnlocked ? "ALL 10 UNLOCKED" : `${unlockedLevelsCount}/10 LEVELS`,
-      subText: isAllLevelsUnlocked ? "5 Directs Compulsory Met" : `Today: +$ ${todayLevelRoi.toFixed(2)}`,
+      badge: "ALL 10 UNLOCKED",
+      subText: `Today: +$ ${todayLevelRoi.toFixed(2)}`,
     },
     {
-      title: "03. Binary Matching (50%)",
+      title: "02. Binary Matching (50%)",
       value: `$ ${(stats?.totalMatching ?? incomes?.matching?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
       path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
@@ -372,12 +363,12 @@ const UserIncomeHistory = () => {
       subText: "Distributed at 11:58 PM Night",
     },
     {
-      title: "04. Community & Bonanza",
+      title: "03. Community & Bonanza",
       value: `$ ${(totalTeamBooster || stats?.totalGlobalAchiever || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/trophy.png",
       path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,
       theme: "amber",
-      badge: "10% REWARD",
+      badge: "20% REWARD",
       subText: "Continuous Growth & Bonanza",
     },
     {
@@ -584,13 +575,6 @@ const UserIncomeHistory = () => {
             {refreshing ? "Refreshing..." : "Refresh"}
           </button>
           <button
-            onClick={handleExportCSV}
-            className="px-3.5 py-2 rounded-xl bg-[#060e1e] border border-emerald-500/30 hover:bg-emerald-950/40 text-emerald-400 text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
-          >
-            <Download size={13} />
-            Export CSV
-          </button>
-          <button
             onClick={() => navigate(AuthenticatedUserRouters.WITHDRAW)}
             className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(245,158,11,0.4)]"
           >
@@ -731,11 +715,8 @@ const UserIncomeHistory = () => {
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               { id: "all", label: "All Incomes", count: allIncomeHistory.length },
-              { id: "roi", label: "Package ROI (4.5%-7.5%)", count: roiHistory.length },
-              { id: "direct", label: "Direct Referral (5%)", count: referralHistory.length + directBoosterHistory.length },
-              { id: "level", label: "10-Level ROI (24%)", count: levelHistory.length },
-              { id: "team-booster", label: "7-Days Booster", count: teamBoosterHistory.length },
-              { id: "compounding", label: "Auto Compounding (0.5%)", count: compoundingHistory.length },
+              { id: "level", label: "10-Level Income (30%)", count: levelHistory.length },
+              { id: "team-booster", label: "Community & Bonanza (20%)", count: teamBoosterHistory.length },
             ].map((tab) => (
               <button
                 key={tab.id}

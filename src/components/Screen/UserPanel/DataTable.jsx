@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useState, useMemo } from "react";
+import { useSelector } from "react-redux";
 import * as XLSX from "xlsx";
 import { Sparkles, Search, Download, Layers } from "lucide-react";
 import Pagination from "./Pagination";
@@ -16,6 +17,7 @@ const DataTable = ({
   const [filters, setFilters] = useState({});
   const [filter, setFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const role = useSelector((state) => state?.isLoggedUser?.role);
 
   const renderDropdownFilters = () => {
     return dropdownFilters.map((filterItem) => (
@@ -158,14 +160,16 @@ const DataTable = ({
 
           {renderDropdownFilters()}
 
-          {/* Export Button */}
-          <button
-            onClick={() => exportToExcel(filteredData)}
-            className="w-full sm:w-auto text-xs font-black px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 hover:from-amber-400 hover:to-yellow-300 shadow-[0_0_15px_rgba(245,158,11,0.4)] transition duration-200 cursor-pointer flex items-center justify-center gap-1.5 uppercase tracking-wider"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Export Excel
-          </button>
+          {/* Export Button (Admin Only) */}
+          {role === "ADMIN" && (
+            <button
+              onClick={() => exportToExcel(filteredData)}
+              className="w-full sm:w-auto text-xs font-black px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 hover:from-amber-400 hover:to-yellow-300 shadow-[0_0_15px_rgba(245,158,11,0.4)] transition duration-200 cursor-pointer flex items-center justify-center gap-1.5 uppercase tracking-wider"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export Excel
+            </button>
+          )}
         </div>
       </div>
 

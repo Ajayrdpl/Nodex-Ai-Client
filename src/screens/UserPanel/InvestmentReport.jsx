@@ -250,13 +250,6 @@ const InvestmentReport = () => {
               <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
               Refresh
             </button>
-            <button
-              onClick={handleExportCSV}
-              className="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
-            >
-              <Download size={13} />
-              Export CSV
-            </button>
           </div>
         </div>
       </div>

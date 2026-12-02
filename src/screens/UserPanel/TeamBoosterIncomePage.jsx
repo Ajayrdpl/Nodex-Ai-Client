@@ -633,13 +633,6 @@ const TeamBoosterIncomePage = () => {
             <RefreshCw size={12} className={refreshing ? "animate-spin" : ""} />
             Refresh
           </button>
-          <button
-            onClick={handleExportCSV}
-            className="px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
-          >
-            <Download size={12} />
-            Export CSV
-          </button>
         </div>
       </div>
 

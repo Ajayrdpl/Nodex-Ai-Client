@@ -35,31 +35,31 @@ const faqData = [
     color: "from-cyan-500 to-blue-500",
   },
   {
-    question: "How does the referral bonus system work?",
+    question: "How does 30% Total Level Income work?",
     answer: [
-      "Users earn fixed referral bonuses based on their referral’s deposit amount.",
-      "Higher referral investments unlock higher bonus rewards.",
-      "Referral bonuses are credited instantly once conditions are met.",
-    ],
-    icon: "🤝",
-    color: "from-purple-500 to-pink-500",
-  },
-  {
-    question: "What is Level ROI Dividend?",
-    answer: [
-      "Users earn additional ROI based on their team depth and unlocked levels.",
-      "Levels 1–3 provide 5% ROI, while deeper levels provide decreasing percentages.",
-      "Level unlocks depend on the number of direct referrals and minimum investment.",
+      "Earn across 10 generations: L1 10%, L2 5%, L3 3%, L4-8 2% each, L9-10 1% each.",
+      "Every $25 Lifetime Node Subscription distributes 30% ($7.50) automatically across uplines.",
+      "All 10 levels are open immediately without direct-count or capping restrictions.",
     ],
     icon: "⭐",
     color: "from-yellow-500 to-orange-500",
   },
   {
+    question: "How does 50% Binary Matching Income work?",
+    answer: [
+      "50% of today's total qualifying subscription volume forms the daily Binary Matching Pool.",
+      "1:1 Pair Matching accumulates strong leg vs weak leg volume across multiple downline legs.",
+      "Distributed every night at 11:58 PM IST, and each matched pair receives payouts for up to 100 days.",
+    ],
+    icon: "⚖️",
+    color: "from-purple-500 to-pink-500",
+  },
+  {
     question: "What are the withdrawal rules?",
     answer: [
-      "The minimum withdrawal amount is $1.",
-      "A 10% deduction applies to every withdrawal.",
-      "Withdrawals distribute income across upline and downline levels.",
+      "The minimum withdrawal amount is $10.00 USDT (BEP-20).",
+      "A flat 10% administrative charge applies to every withdrawal.",
+      "Withdrawals are processed manually after admin verification for security.",
     ],
     icon: "💸",
     color: "from-red-500 to-rose-500",

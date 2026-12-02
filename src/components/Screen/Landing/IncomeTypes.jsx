@@ -10,12 +10,12 @@ const INCOME_STREAMS = [
     tag: "10 Generations Residual",
     highlight: "30%",
     highlightLabel: "$7.50 Across 10 Levels",
-    desc: "Level 1 pays 10% ($2.50) unconditional Direct Referral bonus instantly. Sponsoring 5 directs opens full 10 generations depth.",
+    desc: "Earn multi-tier income across 10 generations (30% Total = $7.50 per $25 subscription). All 10 generations open with zero prerequisites.",
     color: "#00D2FF",
     icon: <FiLayers className="w-6 h-6" />,
     points: [
-      "Level 1: 10% ($2.50) Direct Referral (100% Unconditional)",
-      "Level 2: 5% ($1.25) | Level 3: 3% ($0.75)",
+      "Level 1: 10% ($2.50) | Level 2: 5% ($1.25)",
+      "Level 3: 3% ($0.75)",
       "Level 4 to 8: 2% ($0.50 each level)",
       "Level 9 to 10: 1% ($0.25 each level)",
       "Total 30% allocated across all 10 generations",
@@ -43,14 +43,14 @@ const INCOME_STREAMS = [
     key: "community",
     num: "03",
     title: "Community Booster & Bonanza",
-    tag: "10% Growth Program",
-    highlight: "10%",
+    tag: "20% Growth Program",
+    highlight: "20%",
     highlightLabel: "Continuous Rewards + Bonanza",
-    desc: "Accelerate your community's growth and maximize your earnings with our 10% Community Booster and Bonanza rewards program.",
+    desc: "Accelerate your community's growth and maximize your earnings with our 20% Community Booster and Bonanza rewards program.",
     color: "#fbbf24",
     icon: <FiAward className="w-6 h-6" />,
     points: [
-      "10% Community Booster Continuous Rewards",
+      "20% ($5.00) Community Booster Continuous Rewards",
       "Exclusive Time-Bound Growth Incentives & Bonanza",
       "Accelerates network expansion and team milestones",
       "Automated global promotional incentives",
@@ -102,7 +102,7 @@ const IncomeTypes = () => {
           </h2>
 
           <p className="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
-            Every $25 Lifetime Node Subscription in NODEXAI is transparently distributed: 30% Level Income, 50% Daily Binary Matching Pool (100 Days Payout at 11:58 PM), and 10% Community Booster & Bonanza!
+            Every $25 Lifetime Node Subscription in NODEXAI is transparently distributed: 30% Level Income, 50% Daily Binary Matching Pool (100 Days Payout at 11:58 PM), and 20% Community Booster &amp; Bonanza!
           </p>
         </div>
 

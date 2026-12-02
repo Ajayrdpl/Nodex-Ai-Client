@@ -1,65 +1,15 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React from "react";
+import { motion } from "framer-motion";
 import {
   FiZap,
-  FiTrendingUp,
-  FiShield,
-  FiCheck,
   FiArrowRight,
-  FiUsers,
-  FiAward,
-  FiLayers,
-  FiActivity,
-  FiGift,
-  FiMaximize2,
-  FiX,
   FiClock,
 } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import { LandingRouters } from "../../../constants/routes";
 
-const OFFICIAL_SLIDES = [
-  {
-    id: "sub",
-    title: "Lifetime Node Subscription $25",
-    subtitle: "LET'S TUNED WITH AI • COMPULSORY TO ACTIVATE ID",
-    image: "/plan/nodex_subscription_25.jpg",
-  },
-  {
-    id: "lvl",
-    title: "30% Total Level Income",
-    subtitle: "LEVEL 1 (10%) TO LEVEL 10 (1%)",
-    image: "/plan/nodex_level_income.jpg",
-  },
-  {
-    id: "bin",
-    title: "50% Binary Matching Bonus • 1:1 Matching",
-    subtitle: "100 DAYS ALLOCATION • DISTRIBUTED AT 11:58 PM NIGHT",
-    image: "/plan/nodex_binary_income.jpg",
-  },
-  {
-    id: "bon",
-    title: "Community Booster & Bonanza 10%",
-    subtitle: "CONTINUOUS REWARDS & TIME-BOUND BONANZA",
-    image: "/plan/nodex_community_bonanza.jpg",
-  },
-  {
-    id: "loop",
-    title: "Node Wonder Loop Program",
-    subtitle: "72H MANDATORY ENTRY • 2 IDs JOIN -> $150 • 24H REINVEST",
-    image: "/plan/nodex_node_wonder_loop.jpg",
-  },
-  {
-    id: "nwref",
-    title: "Node Wonder 5% Referral Bonus",
-    subtitle: "$5.00 INSTANT UNCONDITIONAL REFERRAL INCOME",
-    image: "/plan/nodex_node_wonder_referral.jpg",
-  },
-];
-
 const PackageSection = () => {
   const navigate = useNavigate();
-  const [activeModalImage, setActiveModalImage] = useState(null);
 
   return (
     <section id="packages" className="relative overflow-hidden bg-[#020817] py-20 px-4 sm:px-6 lg:px-8 text-white">
@@ -147,47 +97,6 @@ const PackageSection = () => {
         </motion.div>
 
       </div>
-
-      {/* ── IMAGE ZOOM MODAL ── */}
-      <AnimatePresence>
-        {activeModalImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveModalImage(null)}
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-w-4xl w-full bg-[#08152c] border border-amber-400/60 rounded-3xl overflow-hidden shadow-[0_0_60px_rgba(245,158,11,0.3)]"
-            >
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-[#040c1a]">
-                <div>
-                  <h3 className="text-sm sm:text-base font-bold font-['Orbitron',sans-serif] text-white">
-                    {activeModalImage.title}
-                  </h3>
-                  <span className="text-[10px] font-mono text-amber-300">{activeModalImage.subtitle}</span>
-                </div>
-                <button
-                  onClick={() => setActiveModalImage(null)}
-                  className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
-                >
-                  <FiX size={18} />
-                </button>
-              </div>
-
-              <div className="p-4 sm:p-6 max-h-[75vh] overflow-auto flex items-center justify-center bg-black/40">
-                <img
-                  src={activeModalImage.image}
-                  alt={activeModalImage.title}
-                  className="max-h-[70vh] w-auto object-contain rounded-xl shadow-2xl"
-                />
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 };

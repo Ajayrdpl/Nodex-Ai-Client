@@ -51,11 +51,6 @@ import {
   AuthenticatedUserRouters,
 } from "../../constants/routes";
 import { maskWalletAddress } from "../../utils/additionalFunc";
-import {
-  LiveMarketTickerMarquee,
-  INITIAL_COINS_LIST,
-} from "../../components/Screen/UserPanel/LiveTradingHeroSlider";
-import DashboardTradingTerminal from "../../components/Screen/UserPanel/DashboardTradingTerminal";
 import { MainContent } from "../../constants/mainContent";
 
 const Dashboard1 = () => {
@@ -69,11 +64,6 @@ const Dashboard1 = () => {
   const [balanceData, setBalanceData] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
-  const [selectedTradingCoin, setSelectedTradingCoin] = useState(INITIAL_COINS_LIST[0]);
-
-  const handleSelectTradingCoin = (coin) => {
-    setSelectedTradingCoin(coin);
-  };
 
   const role = useSelector((state) => state?.isLoggedUser?.role);
   const userInfo = useSelector((state) => state?.isLoggedUser?.data);
@@ -338,25 +328,44 @@ const Dashboard1 = () => {
     userObj?.active?.isActive ?? userObj?.isActive ?? activeInvestment >= 25
   );
 
-  // Unlocked levels: 5 directs compulsory for all 10 levels
-  const isAllLevelsUnlocked = partnerActive >= 5 || Boolean(userObj?.isAllLevelsUnlocked);
-  const unlockedLevelsCount = isAllLevelsUnlocked ? 10 : Math.min(10, partnerActive * 2);
+  // All 10 levels unlocked unconditionally (Zero Conditions)
+  const isAllLevelsUnlocked = true;
+  const unlockedLevelsCount = 10;
 
-  // Referral URL Setup (User's Own Member ID is their Referral Code)
+  // Referral URL Setup (Two Links: Left Team & Right Team — unlocked only after ID activation)
   const userOwnId = userObj?.id || userInfo?.id || userObj?.username || userInfo?.username || "NODEX000000";
+  const referralCodeValue = isActiveId ? (userObj?.referralLink || userObj?.referralCode || userOwnId) : null;
   const sponsorCode = userObj?.sponsor?.id || userObj?.sponsor || userObj?.referralCode || userObj?.referral || null;
   const origin = window.location.origin;
-  const referralLink = `${origin}/register?referral=${encodeURIComponent(userOwnId)}`;
+  const leftReferralLink = isActiveId && referralCodeValue ? `${origin}/register?referral=${encodeURIComponent(referralCodeValue)}&position=LEFT` : "";
+  const rightReferralLink = isActiveId && referralCodeValue ? `${origin}/register?referral=${encodeURIComponent(referralCodeValue)}&position=RIGHT` : "";
+  const referralLink = leftReferralLink;
 
-  const copyReferral = () => {
-    navigator.clipboard.writeText(referralLink);
-    setCopiedLink(true);
-    toast.success("Referral link copied to clipboard!");
+  const copyReferral = (side = "LEFT") => {
+    const url = side === "RIGHT" ? rightReferralLink : leftReferralLink;
+    if (!isActiveId || !url) {
+      toast.warning("Activate your ID ($25) first to unlock and share your Referral Links!");
+      return;
+    }
+    navigator.clipboard.writeText(url);
+    setCopiedLink(side);
+    toast.success(`${side === "RIGHT" ? "Right" : "Left"} referral link copied to clipboard!`);
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
   const copyUserId = () => {
     navigator.clipboard.writeText(userOwnId);
+    setCopiedId(true);
+    toast.success("User ID copied!");
+    setTimeout(() => setCopiedId(false), 2000);
+  };
+
+  const copyReferralCode = () => {
+    if (!isActiveId || !referralCodeValue) {
+      toast.warning("Activate your ID ($25) first to unlock your Referral Code!");
+      return;
+    }
+    navigator.clipboard.writeText(referralCodeValue);
     setCopiedId(true);
     toast.success("Referral Code copied!");
     setTimeout(() => setCopiedId(false), 2000);
@@ -384,29 +393,19 @@ const Dashboard1 = () => {
       badge: "WITHDRAWABLE",
       subText: fundWallet > 0 ? `Fund Wallet: $ ${fundWallet.toFixed(2)}` : "Available for Payout",
     },
-    // 3. DIRECT INCOME (10% = $2.50)
+    // 3. LEVEL INCOME (30% = $7.50 Total across L1-L10)
     {
-      title: "01. Direct Income",
-      value: `$ ${totalDirectIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
-      path: AuthenticatedUserRouters.REFERRAL_INCOME_HISTORY,
-      theme: "amber",
-      badge: "10% ($2.50 / Direct)",
-      subText: `Today: +$ ${todayDirectIncome.toFixed(2)} • 100% Unconditional`,
-    },
-    // 4. LEVEL INCOME (30% = $7.50 Total)
-    {
-      title: "02. 10-Level Income",
+      title: "01. 10-Level Income",
       value: `$ ${totalLevelIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://cdn-icons-png.flaticon.com/512/10102/10102408.png",
       path: AuthenticatedUserRouters.LEVEL_INCOME_HISTORY,
       theme: "purple",
-      badge: isAllLevelsUnlocked ? "ALL 10 UNLOCKED" : `${unlockedLevelsCount}/10 LEVELS`,
-      subText: isAllLevelsUnlocked ? "5 Directs Compulsory Met" : "5 Directs for All 10 Levels",
+      badge: "ALL 10 UNLOCKED",
+      subText: "30% Depth (L1 10% -> L10 1%)",
     },
-    // 5. BINARY MATCHING (50% Pool • 100 Days Payout at 11:58 PM)
+    // 4. BINARY MATCHING (50% Pool • 100 Days Payout at 11:58 PM)
     {
-      title: "03. Binary Matching (50% Pool)",
+      title: "02. Binary Matching (50% Pool)",
       value: `$ ${totalBinaryIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
       path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
@@ -415,9 +414,9 @@ const Dashboard1 = () => {
       badge: "100 DAYS ALLOCATION",
       subText: `1:1 Match • Distributed at 11:58 PM`,
     },
-    // 6. COMMUNITY & BONANZA (10%)
+    // 5. COMMUNITY & BONANZA (10%)
     {
-      title: "04. Community & Bonanza",
+      title: "03. Community & Bonanza",
       value: `$ ${totalCommunity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/conference-call.png",
       path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,
@@ -425,7 +424,7 @@ const Dashboard1 = () => {
       badge: "10% REWARD",
       subText: "Continuous Growth & Bonanza",
     },
-    // 7. BINARY VOLUMES (STRONG / WEAK LEG)
+    // 6. BINARY VOLUMES (STRONG / WEAK LEG)
     {
       title: "Binary Volumes (Strong / Weak)",
       value: `$${carryLeft} / $${carryRight}`,
@@ -435,9 +434,9 @@ const Dashboard1 = () => {
       badge: "CARRY FORWARD",
       subText: `Total Vol: $${(leftVolume + rightVolume).toFixed(2)}`,
     },
-    // 8. NODE WONDER CYCLE INCOME ($150)
+    // 7. NODE WONDER CYCLE INCOME ($150)
     {
-      title: "05. Node Wonder Income",
+      title: "04. Node Wonder Income",
       value: `$ ${totalNodeWonderCycle.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/process.png",
       path: AuthenticatedUserRouters.NODE_WONDER_INCOME_HISTORY,
@@ -445,9 +444,9 @@ const Dashboard1 = () => {
       badge: userObj?.nodeWonderInfo?.hasActivePackage ? "IN QUEUE" : "$150 / CYCLE",
       subText: `${userObj?.nodeWonderInfo?.totalCyclesCompleted || 0} Cycles Completed`,
     },
-    // 9. NODE WONDER REFERRAL INCOME (5%)
+    // 8. NODE WONDER REFERRAL INCOME (5%)
     {
-      title: "06. Node Wonder Referral",
+      title: "05. Node Wonder Referral",
       value: `$ ${totalNodeWonderRef.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
       path: AuthenticatedUserRouters.NODE_WONDER_REFERRAL_HISTORY,
@@ -474,7 +473,7 @@ const Dashboard1 = () => {
       path: AuthenticatedUserRouters.MY_REFERRALS,
       theme: "blue",
       badge: `${partnerActive} ACTIVE`,
-      subText: partnerActive >= 5 ? "All 10 Levels Unlocked" : `${Math.max(0, 5 - partnerActive)} more for all levels`,
+      subText: "Direct Sponsored Partners",
     },
   ];
 
@@ -505,25 +504,19 @@ const Dashboard1 = () => {
       path: AuthenticatedAdminRouters.INCOME_HISTORY,
     },
     {
-      title: "01. Direct Income (10%)",
-      value: `$ ${Number(totalIncome?.totalReferral ?? totalIncome?.incomes?.referral?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
-      path: AuthenticatedAdminRouters.REFERRAL_INCOME_HISTORY,
-    },
-    {
-      title: "02. Level Income (30%)",
+      title: "01. Level Income (30%)",
       value: `$ ${Number(totalIncome?.totalLevel ?? totalIncome?.incomes?.levelRoi?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://cdn-icons-png.flaticon.com/512/10102/10102408.png",
       path: AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY,
     },
     {
-      title: "03. Binary Matching (50% Pool)",
+      title: "02. Binary Matching (50% Pool)",
       value: `$ ${Number(totalIncome?.totalMatching ?? totalIncome?.incomes?.matching?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
       path: AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY,
     },
     {
-      title: "04. Node Wonder Income",
+      title: "03. Node Wonder Income",
       value: `$ ${Number(totalIncome?.totalNodeWonder ?? totalIncome?.incomes?.nodeWonder?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/arrows-split-up-and-left.png",
       path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME,
@@ -537,328 +530,351 @@ const Dashboard1 = () => {
   ];
 
   return (
-    <div className="space-y-4 sm:space-y-5 min-h-screen p-1 sm:p-2 md:p-3 bg-[#0b0e11] max-w-full overflow-hidden text-[#eaecef]">
-      {/* ── USER PANEL HERO & OVERVIEW ── */}
+    <div className="space-y-5 min-h-screen p-2 sm:p-4 md:p-5 bg-[#0b0e14] max-w-[1360px] mx-auto text-slate-100">
+      {/* ── USER PANEL CLEAN & MINIMAL DASHBOARD ── */}
       {role === "USER" && (
-        <div className="space-y-4 sm:space-y-5 animate-fadeIn">
-          {/* ⚡ 1. Live 24/7 Infinite-Scrolling Market Ticker Marquee Line */}
-          <LiveMarketTickerMarquee
-            onSelectCoin={handleSelectTradingCoin}
-            activeCoinId={selectedTradingCoin?.id}
-          />
-
-          {/* ── 2. Top User Banner with ID, Status & Referral Hub ── */}
-          <div className="bg-gradient-to-br from-[#08152c]/95 via-[#061022]/95 to-[#030814]/95 border border-cyan-500/30 rounded-3xl p-4 sm:p-6 relative overflow-hidden shadow-[0_10px_35px_rgba(0,0,0,0.8),0_0_25px_rgba(0,210,255,0.08)]">
-            <div className="absolute -top-12 -right-12 w-48 h-48 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-            <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-5">
-              <div className="space-y-2 w-full lg:w-auto">
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300 bg-cyan-950/70 border border-cyan-500/40 px-2.5 py-0.5 rounded-full font-mono">
-                    NODEXAI
-                  </span>
+        <div className="space-y-5">
+          {/* 1. Minimal Header & Account / Referral Summary */}
+          <div className="rounded-2xl bg-[#111622] border border-slate-800/90 p-4 sm:p-6">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
                   <span
-                    className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border shadow-sm font-mono ${isActiveId
-                      ? "bg-emerald-950/60 text-emerald-300 border-emerald-500/40"
-                      : "bg-amber-950/60 text-amber-300 border-amber-500/40"
-                      }`}
+                    className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                      isActiveId
+                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                        : "bg-amber-500/10 text-amber-300 border-amber-500/30"
+                    }`}
                   >
-                    {isActiveId ? "● Active ID ($25)" : "○ Inactive ($25 to Activate)"}
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        isActiveId ? "bg-emerald-400" : "bg-amber-400"
+                      }`}
+                    />
+                    {isActiveId ? "Active ID ($25)" : "Inactive ID"}
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-400">
+                    ID: <strong className="text-slate-200">{userOwnId}</strong>
                   </span>
                 </div>
 
-                <h1 className="text-lg sm:text-2xl md:text-3xl font-black text-white tracking-tight">
-                  Welcome back,{" "}
-                  <span className="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 bg-clip-text text-transparent font-['Orbitron',sans-serif]">
-                    {userObj?.username || userOwnId}
-                  </span>
-                  !
+                <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                  Welcome back, {userObj?.username || userOwnId}
                 </h1>
 
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-100 pt-0.5">
-                  <span className="flex items-center gap-1 font-mono bg-[#1e2329] px-2.5 py-1 rounded-xl border border-[#2b313a] text-[11px] text-white">
-                    User ID: <strong className="text-[#f0b90b] font-bold">{userOwnId}</strong>
-                    <button onClick={copyUserId} className="hover:text-[#f0b90b] transition ml-1 cursor-pointer" title="Copy User ID">
-                      {copiedId ? <Check size={12} className="text-[#0ecb81]" /> : <Copy size={12} className="text-white" />}
-                    </button>
-                  </span>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
                   {sponsorCode && (
-                    <span className="flex items-center gap-1 font-mono bg-[#1e2329] px-2.5 py-1 rounded-xl border border-[#2b313a] text-[11px] text-white">
-                      Sponsor: <strong className="text-[#0ecb81]">{sponsorCode}</strong>
+                    <span>
+                      Sponsor: <strong className="text-slate-200 font-mono">{sponsorCode}</strong>
                     </span>
                   )}
                   {userObj?.account && (
-                    <span className="flex items-center gap-1 font-mono bg-[#1e2329] px-2.5 py-1 rounded-xl border border-[#2b313a] text-[11px] text-white">
-                      Wallet: <strong className="text-white">{maskWalletAddress(userObj.account)}</strong>
+                    <span>
+                      Wallet: <strong className="text-slate-200 font-mono">{maskWalletAddress(userObj.account)}</strong>
                     </span>
                   )}
-                  {userObj?.email && (
-                    <span className="hidden sm:flex items-center gap-1 font-mono bg-[#1e2329] px-2.5 py-1 rounded-xl border border-[#2b313a] text-white text-[11px]">
-                      Email: <strong className="text-white">{userObj.email}</strong>
-                    </span>
-                  )}
+                  <button
+                    onClick={copyUserId}
+                    className="inline-flex items-center gap-1 text-cyan-400 hover:text-cyan-300 transition cursor-pointer"
+                  >
+                    {copiedId ? <Check size={12} /> : <Copy size={12} />}
+                    <span>{copiedId ? "ID Copied" : "Copy ID"}</span>
+                  </button>
                 </div>
               </div>
 
-              {/* Binance Style Referral Box */}
-              <div className="w-full lg:w-auto bg-[#1e2329] border border-[#2b313a] rounded-2xl p-3 space-y-2 shadow-lg">
-                {/* 1. Direct Referral Code */}
-                <div className="flex items-center justify-between bg-[#181a20] border border-[#2b313a] rounded-xl px-3 py-1.5 gap-2">
-                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                    <span className="text-[10px] font-bold text-white uppercase tracking-wider shrink-0">Your Referral Code:</span>
-                    <span className="text-xs sm:text-sm font-black font-mono text-[#f0b90b] tracking-wider truncate">{userOwnId}</span>
+              {/* Two Referral Links Box (Left & Right — Unlocked only after ID Activation) */}
+              {isActiveId && leftReferralLink ? (
+                <div className="w-full lg:w-[440px] rounded-xl bg-[#0b0e14] border border-slate-800 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-400">
+                      Referral Code: <strong className="font-mono text-amber-300">{referralCodeValue}</strong>
+                    </span>
+                    <button
+                      onClick={copyReferralCode}
+                      className="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedId ? <Check size={12} /> : <Copy size={12} />}
+                      <span>Copy Code</span>
+                    </button>
                   </div>
-                  <button
-                    onClick={copyUserId}
-                    className="px-2.5 py-1 rounded-lg bg-[#f0b90b]/15 hover:bg-[#f0b90b]/25 border border-[#f0b90b]/40 text-[#f0b90b] text-[10px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0"
-                  >
-                    {copiedId ? <Check size={11} className="text-[#0ecb81]" /> : <Copy size={11} />}
-                    {copiedId ? "Copied" : "Copy Code"}
-                  </button>
-                </div>
 
-                {/* 2. Full Referral Link */}
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-white uppercase tracking-wider flex items-center gap-1">
-                    <Share2 size={11} className="text-[#f0b90b]" /> Your Referral Link
-                  </span>
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
+                  {/* Left Link */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase px-2 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 w-14 text-center shrink-0">
+                      LEFT
+                    </span>
                     <input
                       type="text"
                       readOnly
-                      value={referralLink}
-                      className="bg-[#181a20] border border-[#2b313a] focus:border-[#f0b90b] rounded-xl px-2.5 py-1.5 text-[11px] text-[#eaecef] w-full lg:w-64 font-mono outline-none min-w-0 truncate select-all"
+                      value={leftReferralLink}
+                      className="flex-1 bg-[#111622] border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 font-mono outline-none truncate"
                     />
                     <button
-                      onClick={copyReferral}
-                      className="px-3 py-1.5 rounded-xl bg-[#f0b90b] hover:bg-[#fcd535] text-[#181a20] text-[10.5px] font-black transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95 cursor-pointer shrink-0"
+                      onClick={() => copyReferral("LEFT")}
+                      className="px-2.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0"
                     >
-                      {copiedLink ? <Check size={12} className="text-[#181a20]" /> : <Copy size={12} />}
-                      {copiedLink ? "Copied" : "Copy Link"}
+                      {copiedLink === "LEFT" ? <Check size={12} /> : <Copy size={12} />}
+                      <span>{copiedLink === "LEFT" ? "Copied" : "Copy Left"}</span>
+                    </button>
+                  </div>
+
+                  {/* Right Link */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase px-2 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 w-14 text-center shrink-0">
+                      RIGHT
+                    </span>
+                    <input
+                      type="text"
+                      readOnly
+                      value={rightReferralLink}
+                      className="flex-1 bg-[#111622] border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 font-mono outline-none truncate"
+                    />
+                    <button
+                      onClick={() => copyReferral("RIGHT")}
+                      className="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      {copiedLink === "RIGHT" ? <Check size={12} /> : <Copy size={12} />}
+                      <span>{copiedLink === "RIGHT" ? "Copied" : "Copy Right"}</span>
                     </button>
                   </div>
                 </div>
-              </div>
+              ) : (
+                <div className="w-full lg:w-88 rounded-xl bg-[#0b0e14] border border-amber-500/30 p-3.5 flex items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                      <Lock size={13} />
+                      <span>Referral Link Locked</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      Activate your $25 ID to unlock referrals.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => navigate(AuthenticatedUserRouters.INVEST)}
+                    className="px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition cursor-pointer shrink-0"
+                  >
+                    Activate
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* ── 3. NODE WONDER LOOP REAL-TIME STATUS & TIMER ALERT ── */}
+          {/* 2. Node Wonder 24h Mandatory Reinvest Alert (Shown only when due) */}
           {userObj?.nodeWonderInfo?.status === "AWAITING_REINVEST" && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-red-950/80 via-amber-950/80 to-purple-950/80 border-2 border-amber-500/80 shadow-[0_0_35px_rgba(245,158,11,0.3)] animate-pulse flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center shrink-0 text-amber-400">
-                  <Clock className="w-5 h-5 animate-spin" />
-                </div>
+                <Clock className="w-5 h-5 text-amber-400 shrink-0" />
                 <div>
-                  <div className="text-[11px] font-mono font-bold uppercase text-amber-300">
-                    ⚠️ 24-Hour Mandatory Check-In / Reinvest Window Active
+                  <div className="text-xs font-bold text-amber-300">
+                    24-Hour Reinvest Window Active — You received $150 Income
                   </div>
-                  <div className="text-sm sm:text-base font-extrabold text-white mt-0.5 font-['Orbitron',monospace]">
-                    You Received <span className="text-emerald-400">$150 Income</span>! Reinvest $100 within 24 hours.
-                  </div>
-                  <div className="text-[11px] text-amber-200/80 font-mono">
-                    If not reinvested within 24 hours, your ID will be permanently checked out from Node Wonder.
+                  <div className="text-[11px] text-slate-300">
+                    Reinvest $100 within 24 hours to stay eligible for future Node Wonder payouts.
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0 w-full md:w-auto">
-                <button
-                  onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
-                  className="w-full md:w-auto px-5 py-2.5 rounded-xl font-['Orbitron',monospace] font-black text-xs uppercase tracking-wider text-black bg-gradient-to-r from-amber-400 to-yellow-400 hover:brightness-110 shadow-lg cursor-pointer transition text-center"
-                >
-                  Reinvest $100 Now →
-                </button>
-              </div>
+              <button
+                onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
+                className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition cursor-pointer shrink-0"
+              >
+                Reinvest $100 Now
+              </button>
             </div>
           )}
 
-          {/* ── 5. ALL 10 FINANCIAL & TEAM INCOME CARDS ── */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between px-1">
-              <span className="text-[11px] font-black uppercase tracking-wider text-white font-['Orbitron',monospace] flex items-center gap-1.5">
-                <Sparkles size={12} className="text-[#f0b90b]" /> Financial Overview & Income Streams
-              </span>
-              <span className="text-[10px] text-[#0ecb81] font-mono font-bold">● Live Synced</span>
+          {/* 3. Primary KPI Row (4 Clean Metric Cards) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.WITHDRAW)}
+              className="text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-4 transition cursor-pointer group"
+            >
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Available Balance</span>
+                <Wallet size={15} className="text-emerald-400" />
+              </div>
+              <div className="mt-2 text-xl sm:text-2xl font-bold text-white font-mono">
+                ${withdrawalWallet.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <div className="mt-1 text-[11px] text-slate-400 group-hover:text-emerald-400 transition flex items-center gap-1">
+                <span>Min $10 • 10% Fee</span>
+                <ArrowUpRight size={12} />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.INCOME_HISTORY)}
+              className="text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-4 transition cursor-pointer group"
+            >
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Total Income</span>
+                <TrendingUp size={15} className="text-cyan-400" />
+              </div>
+              <div className="mt-2 text-xl sm:text-2xl font-bold text-white font-mono">
+                ${totalIncomeAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <div className="mt-1 text-[11px] text-slate-400 group-hover:text-cyan-400 transition">
+                Today: +${todayIncomeAmount.toFixed(2)}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.INVEST)}
+              className="text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-4 transition cursor-pointer group"
+            >
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Node Subscription</span>
+                <ShieldCheck size={15} className="text-amber-400" />
+              </div>
+              <div className="mt-2 text-xl sm:text-2xl font-bold text-white font-mono">
+                ${activeInvestment.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <div className="mt-1 text-[11px] text-slate-400 group-hover:text-amber-300 transition">
+                {isActiveId ? "Active $25 Plan" : "Activate $25 Plan"}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.MY_REFERRALS)}
+              className="text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-4 transition cursor-pointer group"
+            >
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Direct Partners</span>
+                <Users size={15} className="text-indigo-400" />
+              </div>
+              <div className="mt-2 text-xl sm:text-2xl font-bold text-white font-mono">
+                {partnersCount}
+              </div>
+              <div className="mt-1 text-[11px] text-slate-400 group-hover:text-indigo-300 transition">
+                {partnerActive} Active • {totalDownlineUsers} Team
+              </div>
+            </button>
+          </div>
+
+          {/* 4. Income Streams & Ledger (Minimal 6-Card Grid) */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between px-0.5">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Income Streams & Ledger
+              </h2>
+              <button
+                type="button"
+                onClick={() => navigate(AuthenticatedUserRouters.INCOME_HISTORY)}
+                className="text-xs text-cyan-400 hover:text-cyan-300 transition cursor-pointer"
+              >
+                Full Report →
+              </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
-              {notebookCards.map((item) => (
-                <StatCard
-                  key={item.title}
-                  title={item.title}
-                  value={item.value}
-                  iconImage={item.icon}
-                  path={item.path}
-                  theme={item.theme}
-                  highlight={item.highlight}
-                  badge={item.badge}
-                  subText={item.subText}
-                />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[
+                {
+                  title: "10-Level Income",
+                  sub: "30% Depth (L1–L10)",
+                  val: `$${totalLevelIncome.toFixed(2)}`,
+                  path: AuthenticatedUserRouters.LEVEL_INCOME_HISTORY,
+                  icon: <Layers size={15} className="text-cyan-400" />,
+                },
+                {
+                  title: "Binary Matching (1:1)",
+                  sub: `Strong / Weak: $${carryLeft} / $${carryRight}`,
+                  val: `$${totalBinaryIncome.toFixed(2)}`,
+                  path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
+                  icon: <BarChart3 size={15} className="text-emerald-400" />,
+                },
+                {
+                  title: "Community & Bonanza",
+                  sub: "20% Growth Reward Pool",
+                  val: `$${totalCommunity.toFixed(2)}`,
+                  path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,
+                  icon: <Award size={15} className="text-sky-400" />,
+                },
+                {
+                  title: "Node Wonder Queue",
+                  sub: `${userObj?.nodeWonderInfo?.totalCyclesCompleted || 0} Cycles Completed ($150/cycle)`,
+                  val: `$${totalNodeWonderCycle.toFixed(2)}`,
+                  path: AuthenticatedUserRouters.NODE_WONDER_INCOME_HISTORY,
+                  icon: <Zap size={15} className="text-purple-400" />,
+                },
+                {
+                  title: "Node Wonder Referral",
+                  sub: "5% ($5.00) Direct Referral",
+                  val: `$${totalNodeWonderRef.toFixed(2)}`,
+                  path: AuthenticatedUserRouters.NODE_WONDER_REFERRAL_HISTORY,
+                  icon: <UserCheck size={15} className="text-amber-400" />,
+                },
+                {
+                  title: "Total Withdrawn",
+                  sub: "View Withdrawal History",
+                  val: `$${totalWithdraw.toFixed(2)}`,
+                  path: AuthenticatedUserRouters.WITHDRAWAL_HISTORY,
+                  icon: <ArrowDownLeft size={15} className="text-rose-400" />,
+                },
+              ].map((stream) => (
+                <button
+                  key={stream.title}
+                  type="button"
+                  onClick={() => navigate(stream.path)}
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-4 text-left transition cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#0b0e14] border border-slate-800 flex items-center justify-center shrink-0">
+                      {stream.icon}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-white truncate group-hover:text-cyan-300 transition">
+                        {stream.title}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate">{stream.sub}</div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-sm font-bold font-mono text-white">{stream.val}</div>
+                  </div>
+                </button>
               ))}
             </div>
           </div>
 
-          {/* ── 🚀 FAST ACTION COMMAND CENTER ── */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white font-['Orbitron',monospace] flex items-center gap-1.5">
-                <Zap size={11} className="text-[#f0b90b]" /> Fast Action Command Center
-              </span>
-              <span className="text-[9px] text-white/90 font-mono">1-Click Quick Access</span>
-            </div>
-
-            <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-6 gap-1.5 sm:gap-2">
-              {/* 1. Deposit Packages */}
-              <button
-                onClick={() => navigate(AuthenticatedUserRouters.INVEST)}
-                className="group px-2 py-1.5 rounded-xl bg-[#181a20] border border-[#2b313a] hover:border-[#f0b90b] text-left transition-all duration-200 hover:scale-[1.02] active:scale-95 shadow-sm cursor-pointer flex items-center gap-1.5"
-              >
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-[#f0b90b] flex items-center justify-center text-[#181a20] font-black shadow-sm shrink-0">
-                  <Zap size={11} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="font-black text-[10.5px] text-white group-hover:text-[#f0b90b] transition truncate font-['Orbitron',monospace]">
-                    Deposit
-                  </div>
-                  <div className="text-[8.5px] text-slate-100 font-medium truncate">
-                    $25 Package
-                  </div>
-                </div>
-              </button>
-
-              {/* 2. Withdrawal */}
-              <button
-                onClick={() => navigate(AuthenticatedUserRouters.WITHDRAW)}
-                className="group px-2 py-1.5 rounded-xl bg-[#181a20] border border-[#2b313a] hover:border-[#0ecb81] text-left transition-all duration-200 hover:scale-[1.02] active:scale-95 shadow-sm cursor-pointer flex items-center gap-1.5"
-              >
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-[#0ecb81] flex items-center justify-center text-white font-black shadow-sm shrink-0">
-                  <ArrowDownLeft size={11} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="font-black text-[10.5px] text-white group-hover:text-[#0ecb81] transition truncate font-['Orbitron',monospace]">
-                    Withdrawal
-                  </div>
-                  <div className="text-[8.5px] text-slate-100 font-medium truncate">
-                    5% Fee
-                  </div>
-                </div>
-              </button>
-
-              {/* 3. Binary Matching */}
-              <button
-                onClick={() => navigate(AuthenticatedUserRouters.MATCHING_INCOME_HISTORY)}
-                className="group px-2 py-1.5 rounded-xl bg-[#181a20] border border-[#2b313a] hover:border-[#0ecb81] text-left transition-all duration-200 hover:scale-[1.02] active:scale-95 shadow-sm cursor-pointer flex items-center gap-1.5"
-              >
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-[#1e2329] border border-[#0ecb81]/40 flex items-center justify-center text-[#0ecb81] font-black shadow-sm shrink-0">
-                  <DollarSign size={11} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="font-black text-[10.5px] text-white group-hover:text-[#0ecb81] transition truncate font-['Orbitron',monospace]">
-                    Binary 1:1
-                  </div>
-                  <div className="text-[8.5px] text-slate-100 font-medium truncate">
-                    50% ($12.50)
-                  </div>
-                </div>
-              </button>
-
-              {/* 4. Genealogy Tree */}
-              <button
-                onClick={() => navigate(AuthenticatedUserRouters.MATRIX_TREE)}
-                className="group px-2 py-1.5 rounded-xl bg-[#181a20] border border-[#2b313a] hover:border-[#f0b90b] text-left transition-all duration-200 hover:scale-[1.02] active:scale-95 shadow-sm cursor-pointer flex items-center gap-1.5"
-              >
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-[#1e2329] border border-[#f0b90b]/40 flex items-center justify-center text-[#f0b90b] font-black shadow-sm shrink-0">
-                  <Users size={11} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="font-black text-[10.5px] text-white group-hover:text-[#f0b90b] transition truncate font-['Orbitron',monospace]">
-                    Tree
-                  </div>
-                  <div className="text-[8.5px] text-slate-100 font-medium truncate">
-                    Genealogy
-                  </div>
-                </div>
-              </button>
-
-              {/* 5. Node Wonder */}
-              <button
-                onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
-                className="group px-2 py-1.5 rounded-xl bg-[#181a20] border border-[#2b313a] hover:border-[#f0b90b] text-left transition-all duration-200 hover:scale-[1.02] active:scale-95 shadow-sm cursor-pointer flex items-center gap-1.5"
-              >
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-[#1e2329] border border-[#f0b90b]/40 flex items-center justify-center text-[#eaecef] font-black shadow-sm shrink-0">
-                  <Zap size={11} className="text-[#f0b90b]" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="font-black text-[10.5px] text-white group-hover:text-[#f0b90b] transition truncate font-['Orbitron',monospace]">
-                    Node Wonder
-                  </div>
-                  <div className="text-[8.5px] text-slate-100 font-medium truncate">
-                    $100 / $150
-                  </div>
-                </div>
-              </button>
-
-              {/* 6. Level Income */}
-              <button
-                onClick={() => navigate(AuthenticatedUserRouters.LEVEL_INCOME_HISTORY)}
-                className="group px-2 py-1.5 rounded-xl bg-[#181a20] border border-[#2b313a] hover:border-[#0ecb81] text-left transition-all duration-200 hover:scale-[1.02] active:scale-95 shadow-sm cursor-pointer flex items-center gap-1.5"
-              >
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-[#1e2329] border border-[#2b313a] flex items-center justify-center text-[#0ecb81] font-black shadow-sm shrink-0">
-                  <BarChart3 size={11} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="font-black text-[10.5px] text-white group-hover:text-[#0ecb81] transition truncate font-['Orbitron',monospace]">
-                    10-Level
-                  </div>
-                  <div className="text-[8.5px] text-slate-100 font-medium truncate">
-                    30% ($7.50)
-                  </div>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* ── 📈 LIVE MULTI-CHAIN MARKET TERMINAL & CANDLESTICK CHART ── */}
-          <DashboardTradingTerminal
-            selectedCoin={selectedTradingCoin}
-            onSelectCoin={handleSelectTradingCoin}
-            userAccount={userObj?.account}
-          />
-
-          {/* ── 🌟 THANK YOU & PLATFORM LOGO FOOTER ── */}
-          <div className="mt-5 sm:mt-6 rounded-2xl bg-[#181a20] border border-[#2b313a] p-3.5 sm:p-4 relative overflow-hidden shadow-lg">
-            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-              {/* Logo + Thank You */}
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#1e2329] border border-[#f0b90b]/40 p-1.5 flex items-center justify-center shrink-0 shadow-md">
-                  <img
-                    src={MainContent?.shortLogo || "/NodexAI.jpeg"}
-                    alt="NODEXAI"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-black text-[#eaecef] tracking-tight">
-                    Thank You for Partnering with{" "}
-                    <span className="text-[#f0b90b] font-['Orbitron',monospace]">
-                      NODEXAI
-                    </span>
-                  </h3>
-                  <p className="text-[11px] text-[#848e9c]">
-                    ACTIVATE • GROW • EARN — LET'S TUNED WITH AI
-                  </p>
-                </div>
-              </div>
-
-              {/* Status & Copyright */}
-              <div className="flex items-center gap-3 text-[11px] font-mono text-[#848e9c]">
-                <span className="inline-flex items-center gap-1.5 text-[#0ecb81] bg-[#1e2329] px-2.5 py-1 rounded-lg border border-[#2b313a]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0ecb81] animate-ping" />
-                  <span>Nodes Online (99.99%)</span>
-                </span>
-                <span>© {new Date().getFullYear()} PEH</span>
-              </div>
-            </div>
+          {/* 5. Quick Actions Bar */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.INVEST)}
+              className="py-2.5 px-3.5 rounded-xl bg-[#111622] border border-slate-800 hover:border-amber-500/40 text-xs font-semibold text-slate-200 hover:text-amber-300 transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Zap size={14} className="text-amber-400" />
+              <span>Activate ID ($25)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
+              className="py-2.5 px-3.5 rounded-xl bg-[#111622] border border-slate-800 hover:border-purple-500/40 text-xs font-semibold text-slate-200 hover:text-purple-300 transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Sparkles size={14} className="text-purple-400" />
+              <span>Node Wonder ($100)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.WITHDRAW)}
+              className="py-2.5 px-3.5 rounded-xl bg-[#111622] border border-slate-800 hover:border-emerald-500/40 text-xs font-semibold text-slate-200 hover:text-emerald-300 transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <ArrowDownLeft size={14} className="text-emerald-400" />
+              <span>Request Withdrawal</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.WITHDRAWAL_HISTORY)}
+              className="py-2.5 px-3.5 rounded-xl bg-[#111622] border border-slate-800 hover:border-cyan-500/40 text-xs font-semibold text-slate-200 hover:text-cyan-300 transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Clock size={14} className="text-cyan-400" />
+              <span>Withdrawal History</span>
+            </button>
           </div>
         </div>
       )}

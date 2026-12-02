@@ -4,7 +4,7 @@ import { FiLayers, FiCheckCircle, FiUnlock, FiUsers, FiStar, FiShield } from "re
 import { RiOrganizationChart } from "react-icons/ri";
 
 const levelData = [
-  { level: 1, percent: "10.0%", amount: "$2.50", desc: "Level 1 (Direct)", color: "#00D2FF", badge: "DIRECT" },
+  { level: 1, percent: "10.0%", amount: "$2.50", desc: "Generation 1", color: "#00D2FF", badge: "TIER 01" },
   { level: 2, percent: "5.0%", amount: "$1.25", desc: "Generation 2", color: "#38bdf8", badge: "TIER 02" },
   { level: 3, percent: "3.0%", amount: "$0.75", desc: "Generation 3", color: "#60a5fa", badge: "TIER 03" },
   { level: 4, percent: "2.0%", amount: "$0.50", desc: "Generation 4", color: "#818cf8", badge: "TIER 04" },
@@ -85,14 +85,14 @@ const LevelIncome = () => {
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-mono font-bold text-amber-300 uppercase">OFFICIAL QUALIFICATION CRITERIA</span>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-200">5 DIRECTS</span>
+                <span className="text-xs font-mono font-bold text-amber-300 uppercase">100% UNCONDITIONAL ACCESS</span>
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-200">NO CONDITIONS</span>
               </div>
               <h4 className="text-lg font-bold text-white font-['Orbitron',sans-serif]">
-                5 Direct Compulsory — All Levels Open
+                Zero Conditions — All 10 Levels Open Immediately
               </h4>
               <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed max-w-2xl">
-                Level 1 (10% = $2.50) is 100% unconditional with zero prerequisites. Sponsoring 5 active direct referrals unlocks all 10 generations of residual depth ($7.50 total).
+                Every level from Level 1 (10% = $2.50) through Level 10 (1% = $0.25) is 100% unconditional with zero prerequisites — no active ID check, no direct count lock, and no capping.
               </p>
             </div>
           </div>

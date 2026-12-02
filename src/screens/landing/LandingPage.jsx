@@ -5,7 +5,6 @@ import AboutSafealtCoin from "../../components/Screen/Landing/About";
 import PackageSection from "../../components/Screen/Landing/PackageSection";
 import IncomeTypes from "../../components/Screen/Landing/IncomeTypes";
 import NodeWonderSection from "../../components/Screen/Landing/NodeWonderSection";
-import DirectReferralIncome from "../../components/Screen/Landing/Directreferal";
 import BoosterIncome from "../../components/Screen/Landing/BoosterIncome";
 import LevelIncome from "../../components/Screen/Landing/Levelincome";
 import ChooseUs from "./Chooseus";
@@ -39,7 +38,6 @@ const LandingPage = () => {
       <PackageSection />
       <IncomeTypes />
       <NodeWonderSection />
-      <DirectReferralIncome />
       <BoosterIncome />
       <LevelIncome />
       <ChooseUs />

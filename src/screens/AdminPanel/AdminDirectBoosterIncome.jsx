@@ -289,15 +289,15 @@ const AdminDirectBoosterIncome = () => {
       {/* ═══════════ TOP BANNER & CONTROLS ═══════════ */}
       <div className="bg-gradient-to-r from-slate-900 via-[#191508] to-slate-900 border border-amber-500/30 rounded-3xl p-6 shadow-2xl backdrop-blur-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold mb-2">
-            <Clock size={13} className="text-amber-400" />
-            01b. 12% Direct Booster Income Engine • 24-Hour Golden Window
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-2">
+            <Award size={13} className="text-emerald-400" />
+            01b. 10% Direct Referral Income • Zero Conditions
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-white font-['Orbitron',monospace]">
-            Direct Booster Income (12%) Analytics
+            Direct Referral Income (10%) Analytics
           </h1>
           <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-2xl">
-            Real-time audit log of all 12% Direct Booster payouts distributed to sponsors whose direct referrals joined and invested within their initial 24-hour activation window.
+            Audit log of direct referral payouts. All 24-hour golden window, active-ID, and minimum-amount conditions have been removed.
           </p>
         </div>
 
@@ -323,46 +323,46 @@ const AdminDirectBoosterIncome = () => {
         </div>
       </div>
 
-      {/* ═══════════ 24-HOUR GOLDEN WINDOW RULE STRIP ═══════════ */}
-      <div className="bg-[#030d1d] border border-amber-500/25 rounded-2xl p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs mb-3 pb-2 border-b border-amber-500/10">
-          <span className="font-mono text-amber-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
-            <Timer size={14} className="text-amber-400" />
-            12% Direct Booster Qualification Logic & Rules
+      {/* ═══════════ UNCONDITIONAL REFERRAL STRIP ═══════════ */}
+      <div className="bg-[#030d1d] border border-emerald-500/25 rounded-2xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs mb-3 pb-2 border-b border-emerald-500/10">
+          <span className="font-mono text-emerald-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <Zap size={14} className="text-emerald-400" />
+            100% Unconditional Referral Policy
           </span>
           <span className="text-slate-400 font-mono text-[11px]">
-            Window Duration: <strong className="text-amber-300">24 Hours from Activation</strong>
+            Status: <strong className="text-emerald-300">Zero Conditions Applied</strong>
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="p-3 bg-slate-900/60 rounded-xl border border-slate-800">
             <div className="flex items-center gap-2 mb-1">
-              <Award className="w-4 h-4 text-amber-400" />
-              <strong className="text-white">Rule 1: Sponsor Active ID</strong>
+              <Award className="w-4 h-4 text-emerald-400" />
+              <strong className="text-white">No Active ID Condition</strong>
             </div>
             <p className="text-slate-400 text-[11px]">
-              Sponsor must have an active ID ($10+) to be eligible for direct rewards.
+              Sponsors earn direct referral payouts regardless of personal active package status.
             </p>
           </div>
 
           <div className="p-3 bg-slate-900/60 rounded-xl border border-slate-800">
             <div className="flex items-center gap-2 mb-1">
-              <Zap className="w-4 h-4 text-amber-400" />
-              <strong className="text-white">Rule 2: 24-Hour Golden Window</strong>
+              <Zap className="w-4 h-4 text-emerald-400" />
+              <strong className="text-white">No 24-Hour Time Limit</strong>
             </div>
             <p className="text-slate-400 text-[11px]">
-              Directs who invest within 24h of sponsor's activation trigger 12% Booster.
+              No golden-window expiry — every direct referral triggers instant 10% payout anytime.
             </p>
           </div>
 
           <div className="p-3 bg-slate-900/60 rounded-xl border border-slate-800">
             <div className="flex items-center gap-2 mb-1">
-              <Users className="w-4 h-4 text-amber-400" />
-              <strong className="text-white">Rule 3: After 24 Hours</strong>
+              <Users className="w-4 h-4 text-emerald-400" />
+              <strong className="text-white">No Capping or Minimum</strong>
             </div>
             <p className="text-slate-400 text-[11px]">
-              Direct referrals investing after 24h receive standard 10% direct income.
+              All 10 levels and direct referrals credit unconditionally without capping limits.
             </p>
           </div>
         </div>

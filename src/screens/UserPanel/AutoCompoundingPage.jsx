@@ -103,7 +103,7 @@ const AutoCompoundingPage = () => {
           <p>Auto Bonus (0.5%): <strong class="text-emerald-400 font-mono">+$${liveBonus.toFixed(2)}</strong></p>
           <hr class="border-slate-700" />
           <p>Total Added to Active Balance: <strong class="text-amber-400 font-mono text-base">$${liveTotalAdded.toLocaleString()}</strong></p>
-          <p class="text-xs text-slate-400 mt-2">✨ Compounded amount becomes part of your Active Balance and earns daily package ROI up to 220%.</p>
+          <p class="text-xs text-slate-400 mt-2">✨ Compounded amount becomes part of your Active Balance in the NODEXAI ecosystem.</p>
         </div>
       `,
       icon: "question",
@@ -409,8 +409,7 @@ const AutoCompoundingPage = () => {
           <div className="mt-4 flex items-start gap-2 text-[11px] text-slate-400 bg-slate-900/60 p-3 rounded-lg border border-slate-800">
             <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <span>
-              Minimum compounding is <strong>$10</strong>. Applicable package ROI continues according to the package and
-              remains subject to the overall <strong>220% Maximum ROI Cap</strong>.
+              Minimum compounding is <strong>$10</strong>. Compounded amounts become part of your active ecosystem balance under official NODEXAI rules.
             </span>
           </div>
         </div>
@@ -484,11 +483,11 @@ const AutoCompoundingPage = () => {
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>Applicable daily ROI continues according to the package</span>
+                <span>Supports network &amp; ecosystem rewards</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>Maximum 220% ROI rules continue to apply</span>
+                <span>100% transparent on-chain tracking</span>
               </li>
             </ul>
           </div>

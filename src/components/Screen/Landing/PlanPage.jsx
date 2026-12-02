@@ -1,17 +1,17 @@
 export default function PlanPage() {
   const plans = [
     {
-      title: "Economic Growth Plan",
-      duration: "45 Days",
+      title: "Lifetime Node Subscription",
+      duration: "Lifetime Access",
       rows: [
-        { range: "$5,000 – $24,999", dailyROI: "6%", totalROI: "270%" },
+        { range: "$25 USDT (Compulsory)", primary: "30% Level + 50% Binary", secondary: "20% Booster Pool" },
       ],
     },
     {
-      title: "Diamond Growth Plan",
-      duration: "60 Days",
+      title: "Node Wonder Loop Program",
+      duration: "2-ID Queue Cycle",
       rows: [
-        { range: "$25,000 – $99,999", dailyROI: "7%", totalROI: "420%" },
+        { range: "$100 USDT", primary: "5% Direct Ref ($5)", secondary: "$150 Cycle Payout" },
       ],
     },
   ];
@@ -23,10 +23,10 @@ export default function PlanPage() {
         {/* PAGE HEADING */}
         <div className="text-center mb-14">
           <h1 className="text-4xl md:text-5xl font-semibold bg-gradient-to-r from-blue-300 via-blue-400 to-blue-400 bg-clip-text text-transparent">
-            Investment Growth Plans
+            Official NODEXAI Packages
           </h1>
           <p className="mt-4 text-secondary">
-            Choose the plan that fits your investment goals
+            Choose the package that activates your NODEXAI ecosystem participation
           </p>
         </div>
 
@@ -56,9 +56,9 @@ export default function PlanPage() {
 
               {/* TABLE HEADER */}
               <div className="grid grid-cols-3 text-primary border-b border-light text-sm font-semibold">
-                <div className="p-6">Deposit Range</div>
-                <div className="p-6 text-center">Daily ROI</div>
-                <div className="p-6 text-right">Total ROI</div>
+                <div className="p-6">Entry Amount</div>
+                <div className="p-6 text-center">Network Distribution</div>
+                <div className="p-6 text-right">Bonus / Payout</div>
               </div>
 
               {/* ROWS */}
@@ -69,10 +69,10 @@ export default function PlanPage() {
                 >
                   <div className="p-6 text-lg text-primary">{row.range}</div>
                   <div className="p-6 text-center text-success font-semibold text-lg">
-                    {row.dailyROI}
+                    {row.primary}
                   </div>
                   <div className="p-6 text-right text-accent font-semibold text-lg">
-                    {row.totalROI}
+                    {row.secondary}
                   </div>
                 </div>
               ))}

@@ -301,7 +301,7 @@ const RegisterPage = () => {
               Create Your Account
             </h1>
             <p className="text-slate-400 text-xs sm:text-sm">
-              Join NODEXAI ecosystem and start earning 4.5% - 7.5% daily ROI
+              Join NODEXAI ecosystem and unlock decentralized community &amp; network rewards
             </p>
           </div>
 

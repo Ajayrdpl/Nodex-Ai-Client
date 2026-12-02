@@ -385,8 +385,8 @@ const Hero = () => {
                 >
                   <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00D2FF]" />
                   <div className="flex flex-col text-left">
-                    <span className="text-[10px] font-bold text-cyan-300 font-mono">Maximum ROI Cap</span>
-                    <span className="text-[9px] text-emerald-400 font-semibold">220% Total Return</span>
+                    <span className="text-[10px] font-bold text-cyan-300 font-mono">100% Distributed</span>
+                    <span className="text-[9px] text-emerald-400 font-semibold">Level • Binary • Booster</span>
                   </div>
                 </motion.div>
 

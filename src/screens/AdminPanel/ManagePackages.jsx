@@ -48,14 +48,12 @@ const ManagePackage = () => {
     max: p.max,
     minAmount: p.min,
     maxAmount: p.max,
-    profitPercentage: p.dailyRoi,
-    percentage: p.dailyRoi,
-    perDayRoi: p.dailyRoi,
-    profitLimit: "220% Max ROI Cap",
-    limit: "220% Max",
-    dailyRoi: p.dailyRoi,
-    thirtyDaysRoi: p.thirtyDaysRoi,
-    totalRoi: 220,
+    profitPercentage: p.percentage || 100,
+    percentage: p.percentage || 100,
+    perDayRoi: 0,
+    profitLimit: "100% Distributed Pool",
+    limit: "100% Pool",
+    totalRoi: 100,
     status: true,
     features: p.features,
   }));
@@ -162,20 +160,19 @@ const ManagePackage = () => {
         min: plan.minAmount,
         max: plan.maxAmount,
         profitPercentage: plan.percentage,
-        profitLimit: plan.profitLimit || plan.limit || "220% Max ROI Cap",
+        profitLimit: plan.profitLimit || plan.limit || "100% Distributed Pool",
         recommended: plan.title.toLowerCase() === "standard",
-        perDayRoi: plan.perDayRoi ?? 0,
+        perDayRoi: 0,
         status: plan.status,
         features: [
-          `${plan.percentage}% return on investment`,
-          `Investment range: ${getMoneySymbol()}${plan.minAmount} – ${
+          `Package Allocation: ${plan.percentage}%`,
+          `Price Range: ${getMoneySymbol()}${plan.minAmount} – ${
             plan.maxAmount === Infinity
               ? "∞"
               : getMoneySymbol() + plan.maxAmount
           }`,
-          `Profit limit: ${plan.profitLimit || plan.limit || "220% Max ROI Cap"}`,
+          `Structure: ${plan.profitLimit || plan.limit || "30% Level • 50% Binary • 20% Booster"}`,
           plan.tags && plan.tags.length > 0 ? `Tags: ${plan.tags.join(", ")}` : "",
-          plan.perDayRoi ? `Per day ROI: $ ${plan.perDayRoi}` : "",
           `Status: ${plan.status ? "Active" : "Inactive"}`,
         ].filter(Boolean), // Remove empty strings
       }));
@@ -208,10 +205,10 @@ const ManagePackage = () => {
       minAmount: parseFloat(formData.min),
       maxAmount: formData.max === "" ? Infinity : parseFloat(formData.max),
       percentage: parseFloat(formData.profitPercentage),
-      profitLimit: formData.profitLimit || "220% Max ROI Cap", // Default profit limit
+      profitLimit: formData.profitLimit || "100% Distributed Pool", // Default allocation
       tags: formData.tags ? formData.tags.split(",").map((t) => t.trim()).filter(Boolean) : [],
       status: formData.status,
-      perDayRoi: parseFloat(formData.perDayRoi) || 0,
+      perDayRoi: 0,
     };
 
     try {
@@ -556,20 +553,6 @@ const ManagePackage = () => {
                   onChange={handleFormChange}
                   placeholder="Tags (comma separated)"
                   className="w-full p-2 rounded border bg-slate-800 text-white"
-                />
-              </div>
-              <div className="space-y-2">
-                <span className="text-sm text-slate-400">ROI per day</span>
-                <input
-                  type="number"
-                  name="perDayRoi"
-                  value={formData.perDayRoi}
-                  onChange={handleFormChange}
-                  placeholder="Per Day ROI"
-                  className="w-full p-2 rounded border bg-slate-800 text-white"
-                  onKeyDown={(e) => ['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
-                  onWheel={(e) => e.target.blur()}
-                  min="0"
                 />
               </div>
               <label className="flex items-center text-white gap-2">

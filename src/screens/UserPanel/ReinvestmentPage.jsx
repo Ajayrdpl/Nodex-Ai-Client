@@ -254,14 +254,14 @@ const ReinvestmentPage = () => {
           label="Current Active Investment"
           value={`$${currentInvestment.toFixed(2)}`}
           color="bg-cyan-500/20 text-cyan-400"
-          subLabel="Active package generating ROI"
+          subLabel="Active node subscription"
         />
         <StatCard
           icon="fa-arrows-rotate"
-          label="3X & 5X Capping Capacity"
-          value={`$${(currentInvestment * 3).toFixed(0)} / $${(currentInvestment * 5).toFixed(0)}`}
+          label="Account Status"
+          value={currentInvestment >= 25 ? "ACTIVE" : "INACTIVE"}
           color="bg-blue-500/20 text-blue-400"
-          subLabel="3X ROI Cap / 5X Working Cap"
+          subLabel="Eligible for network & binary rewards"
         />
       </div>
 
@@ -376,12 +376,8 @@ const ReinvestmentPage = () => {
               <span className="font-bold text-white">${(currentInvestment + numAmount).toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-slate-300">
-              <span>Extended 3X Non-Working ROI Cap:</span>
-              <span className="font-bold text-cyan-400">${((currentInvestment + numAmount) * 3).toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between text-slate-300">
-              <span>Extended 5X Working Cap:</span>
-              <span className="font-bold text-purple-400">${((currentInvestment + numAmount) * 5).toFixed(2)}</span>
+              <span>Account Status After Upgrade:</span>
+              <span className="font-bold text-cyan-400">Active Subscription</span>
             </div>
           </div>
         )}

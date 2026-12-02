@@ -117,7 +117,7 @@ const RankSalary = () => {
               </div>
               <div className="flex items-center gap-2">
                 <FiCheckCircle className="text-emerald-400 shrink-0" />
-                <span>Applicable daily ROI continues according to the package (Up to 220% Cap)</span>
+                <span>Compounded funds support long-term ecosystem and community benefits</span>
               </div>
             </div>
           </div>

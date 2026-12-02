@@ -36,7 +36,7 @@ const LevelConditionsTable = ({ levelInfo, directCount }) => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-black uppercase tracking-wider text-cyan-400 font-mono">
-                  10-Level ROI Dividend Unlocking System
+                  10-Level Community Income System
                 </span>
                 {isVipAutoUnlocked && (
                   <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30">
@@ -167,7 +167,7 @@ const LevelConditionsTable = ({ levelInfo, directCount }) => {
                 10-Level Dividend Breakdown & Status
               </h4>
               <p className="text-xs text-slate-400">
-                Percentages paid on every downline&apos;s Daily Trading ROI dividend
+                Percentages paid across 10 levels on every downline&apos;s $25 Lifetime Node Subscription
               </p>
             </div>
             <span className="text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-3 py-1 rounded-full font-mono">
@@ -205,7 +205,7 @@ const LevelConditionsTable = ({ levelInfo, directCount }) => {
 
                   <div className="text-2xl font-black text-white mt-1 font-['Orbitron',sans-serif]">
                     <span className="text-amber-400">{percentage}%</span>{" "}
-                    <span className="text-xs font-bold text-slate-400 font-sans">ROI Yield</span>
+                    <span className="text-xs font-bold text-slate-400 font-sans">Level Share</span>
                   </div>
 
                   <div className="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-800/80 flex justify-between items-center font-mono">

@@ -122,20 +122,18 @@ const InvestmentPackages = () => {
 
       {activeTab === 'packages' && (
         <div className="space-y-8">
-          {/* Trading Packages */}
+          {/* Official Packages */}
           <div>
             <div className="flex items-center gap-2 mb-4">
               <div className="w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]" />
               <h2 className="text-lg sm:text-xl font-black text-white uppercase tracking-wider">
-                Trading Investment Slabs <span className="text-xs text-sky-400 font-mono font-normal">(Monthly ROI 1.0% - 2.0%)</span>
+                NODEXAI Subscription Packages <span className="text-xs text-sky-400 font-mono font-normal">(100% Community Distributed)</span>
               </h2>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-5">
               {(packages.tradingSlabs?.length > 0 ? packages.tradingSlabs : [
-                { name: "Starter Slab", description: "Standard Institutional Trading", minAmount: 50, maxAmount: 499, minROI: 1.0, maxROI: 1.2 },
-                { name: "Pro Trader", description: "Advanced High-Yield Allocation", minAmount: 500, maxAmount: 1999, minROI: 1.2, maxROI: 1.5 },
-                { name: "Elite Club", description: "Direct Arbitrage Stream", minAmount: 2000, maxAmount: 4999, minROI: 1.5, maxROI: 1.8 },
-                { name: "Institutional Whale", description: "Maximum Yield & Priority Capping", minAmount: 5000, maxAmount: Infinity, minROI: 1.8, maxROI: 2.0 }
+                { name: "Lifetime Node Subscription", description: "Compulsory ID Activation • 30% Level + 50% Binary (100D) + 20% Booster", minAmount: 25, maxAmount: 25, rewardText: "100% Allocated" },
+                { name: "Node Wonder Loop Program", description: "Universal 2-ID Queue Cycle + 5% Direct Referral Bonus", minAmount: 100, maxAmount: 100, rewardText: "$150 Cycle Payout" }
               ]).map((slab, index) => (
                 <div key={index} className="neon-glow-card p-5 border border-sky-500/40 hover:border-amber-400 transition-all duration-300 flex flex-col justify-between group">
                   <div>
@@ -151,16 +149,16 @@ const InvestmentPackages = () => {
 
                     <div className="space-y-2.5">
                       <div className="bg-[#050c18] p-3 rounded-xl border border-sky-500/20">
-                        <div className="text-[11px] text-slate-400 uppercase font-semibold">Investment Range</div>
+                        <div className="text-[11px] text-slate-400 uppercase font-semibold">Package Price</div>
                         <div className="font-mono font-black text-sm text-white mt-0.5">
-                          {formatCurrency(slab.minAmount)} - {slab.maxAmount === Infinity || !slab.maxAmount ? '∞' : formatCurrency(slab.maxAmount)}
+                          {formatCurrency(slab.minAmount)}{slab.maxAmount && slab.maxAmount !== slab.minAmount && slab.maxAmount !== Infinity ? ` - ${formatCurrency(slab.maxAmount)}` : ''}
                         </div>
                       </div>
 
                       <div className="bg-[#050c18] p-3 rounded-xl border border-sky-500/20">
-                        <div className="text-[11px] text-slate-400 uppercase font-semibold">Monthly ROI</div>
+                        <div className="text-[11px] text-slate-400 uppercase font-semibold">Allocation / Reward</div>
                         <div className="font-mono font-black text-base text-amber-400 mt-0.5">
-                          {slab.minROI}% - {slab.maxROI}%
+                          {slab.rewardText || "Official Plan Benefits"}
                         </div>
                       </div>
                     </div>
@@ -170,55 +168,7 @@ const InvestmentPackages = () => {
                     onClick={() => setSelectedPackage({ type: 'TRADING', data: slab })}
                     className="w-full mt-5 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider hover:from-amber-400 hover:to-yellow-300 shadow-[0_0_15px_rgba(245,158,11,0.3)] transition cursor-pointer"
                   >
-                    Deposit Now
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Staking Packages */}
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_#facc15]" />
-              <h2 className="text-lg sm:text-xl font-black text-white uppercase tracking-wider">
-                Fixed Staking Plans <span className="text-xs text-amber-400 font-mono font-normal">(Guaranteed Lock-In Yield)</span>
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {(packages.stakingPlans?.length > 0 ? packages.stakingPlans : [
-                { name: "Silver Staking", description: "90 Days Locked Yield", lockDays: 90, monthlyROI: 1.5, totalReturn: 104.5 },
-                { name: "Gold Staking", description: "180 Days Compound Pool", lockDays: 180, monthlyROI: 2.0, totalReturn: 112.0 },
-                { name: "Diamond Whale Pool", description: "365 Days Max Yield Vault", lockDays: 365, monthlyROI: 2.5, totalReturn: 130.0 }
-              ]).map((plan, index) => (
-                <div key={index} className="neon-glow-card p-5 border border-amber-500/40 hover:border-sky-400 transition-all duration-300 flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <h3 className="text-sm font-black text-white uppercase tracking-wider">{plan.name}</h3>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">
-                        {plan.lockDays} DAYS
-                      </span>
-                    </div>
-                    <div className="text-xs text-slate-300 mb-4">{plan.description}</div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="bg-[#050c18] p-3 rounded-xl border border-sky-500/20">
-                        <div className="text-[10px] text-slate-400 uppercase font-semibold">Monthly ROI</div>
-                        <div className="font-mono font-black text-sm text-emerald-400">{plan.monthlyROI}%</div>
-                      </div>
-
-                      <div className="bg-[#050c18] p-3 rounded-xl border border-sky-500/20">
-                        <div className="text-[10px] text-slate-400 uppercase font-semibold">Total Return</div>
-                        <div className="font-mono font-black text-sm text-amber-400">~{plan.totalReturn}%</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => setSelectedPackage({ type: 'STAKING', data: plan })}
-                    className="w-full mt-5 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-sky-400 to-blue-600 text-white font-black text-xs uppercase tracking-wider hover:from-sky-400 hover:to-blue-500 shadow-[0_0_15px_rgba(14,165,233,0.3)] transition cursor-pointer"
-                  >
-                    Stake Now
+                    Activate Now
                   </button>
                 </div>
               ))}
@@ -281,7 +231,7 @@ const InvestmentPackages = () => {
                   <tr className="text-nowrap divide-x divide-white/10">
                     <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-blue">Package / Plan</th>
                     <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-blue">Amount</th>
-                    <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-blue">Monthly ROI</th>
+                    <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-blue">Pool Allocation</th>
                     <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold">Status</th>
                     <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold">Income Yield</th>
                     <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold">Created Date</th>
@@ -305,7 +255,7 @@ const InvestmentPackages = () => {
                           {formatCurrency(investment.amount)}
                         </td>
                         <td className="py-3.5 px-4 text-emerald-400 font-mono font-bold">
-                          {investment.roi}% / mo
+                          100% Ecosystem Pool
                         </td>
                         <td className="py-3.5 px-4">
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
@@ -356,49 +306,17 @@ const InvestmentPackages = () => {
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">
-                  Investment Amount (USD)
+                  Subscription Amount (USD)
                 </label>
                 <input
                   type="number"
                   value={investmentForm.amount}
                   onChange={(e) => setInvestmentForm({ ...investmentForm, amount: e.target.value })}
                   className="w-full bg-[#060e1e] border border-sky-500/40 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
-                  placeholder="Enter amount (min $50)"
-                  min="10"
+                  placeholder="Enter amount (min $25)"
+                  min="25"
                 />
               </div>
-
-              {selectedPackage.type === 'TRADING' && (
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">
-                    Applied ROI (%)
-                  </label>
-                  <input
-                    type="number"
-                    value={investmentForm.appliedROI}
-                    onChange={(e) => setInvestmentForm({ ...investmentForm, appliedROI: e.target.value })}
-                    className="w-full bg-[#060e1e] border border-sky-500/40 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
-                    placeholder={`${selectedPackage.data?.minROI || 1.0} - ${selectedPackage.data?.maxROI || 2.0}`}
-                    min={selectedPackage.data?.minROI}
-                    max={selectedPackage.data?.maxROI}
-                    step="0.1"
-                  />
-                </div>
-              )}
-
-              {selectedPackage.type === 'STAKING' && (
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">
-                    Lock Period
-                  </label>
-                  <input
-                    type="number"
-                    value={selectedPackage.data?.lockDays || 90}
-                    readOnly
-                    className="w-full bg-[#060e1e]/60 border border-sky-500/30 text-slate-400 rounded-xl px-4 py-2.5 text-sm"
-                  />
-                </div>
-              )}
             </div>
 
             <div className="flex gap-3 mt-6">

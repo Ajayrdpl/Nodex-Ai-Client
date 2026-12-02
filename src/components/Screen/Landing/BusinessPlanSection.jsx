@@ -21,20 +21,19 @@ import {
 
 const PLAN_TABS = [
   { id: "overview", label: "Plan Overview", icon: Globe, color: "text-cyan-400", bg: "bg-cyan-500/10", border: "border-cyan-500/30" },
-  { id: "booster", label: "2% Booster ROI", icon: Zap, color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30" },
-  { id: "direct", label: "5% Direct Income", icon: Users, color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/30" },
-  { id: "level", label: "15-Level ROI", icon: Network, color: "text-purple-400", bg: "bg-purple-500/10", border: "border-purple-500/30" },
-  { id: "salary", label: "15 Salary & Ranks", icon: Award, color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/30" },
+  { id: "booster", label: "20% Booster Pool", icon: Zap, color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30" },
+  { id: "direct", label: "5% Node Wonder Ref", icon: Users, color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/30" },
+  { id: "level", label: "10-Level Income", icon: Network, color: "text-purple-400", bg: "bg-purple-500/10", border: "border-purple-500/30" },
+  { id: "salary", label: "Binary Matching", icon: Award, color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/30" },
   { id: "withdrawal", label: "Withdrawal Rules", icon: Wallet, color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30" },
 ];
 
 const LEVEL_DATA = [
-  { levels: "Level 1 & Level 2", percentage: "10.0%", badge: "10% Daily ROI Dividend", directsNeeded: "1-2 Directs" },
-  { levels: "Level 3, Level 4, Level 5", percentage: "5.0%", badge: "5% Daily ROI Dividend", directsNeeded: "3-5 Directs" },
-  { levels: "Level 6 & Level 7", percentage: "4.0%", badge: "4% Daily ROI Dividend", directsNeeded: "6-7 Directs" },
-  { levels: "Level 8 & Level 9", percentage: "3.0%", badge: "3% Daily ROI Dividend", directsNeeded: "8-9 Directs" },
-  { levels: "Level 10, Level 11, Level 12", percentage: "2.0%", badge: "2% Daily ROI Dividend", directsNeeded: "10 Directs" },
-  { levels: "Level 13, Level 14, Level 15", percentage: "1.0%", badge: "1% Daily ROI Dividend", directsNeeded: "10 Directs" },
+  { levels: "Level 1", percentage: "10.0%", badge: "10% Level 1 Income ($2.50)", directsNeeded: "Active ID" },
+  { levels: "Level 2", percentage: "5.0%", badge: "5% Level 2 Income ($1.25)", directsNeeded: "Active ID" },
+  { levels: "Level 3", percentage: "3.0%", badge: "3% Level 3 Income ($0.75)", directsNeeded: "Active ID" },
+  { levels: "Level 4 - Level 8", percentage: "2.0%", badge: "2% Level Income ($0.50)", directsNeeded: "Active ID" },
+  { levels: "Level 9 - Level 10", percentage: "1.0%", badge: "1% Level Income ($0.25)", directsNeeded: "Active ID" },
 ];
 
 const RANK_SALARY_DATA = [
@@ -104,9 +103,9 @@ const BusinessPlanSection = () => {
         <div className="space-y-6 animate-fadeIn">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <FeatureCard
-              title="Minimum Start"
-              value="$10.00"
-              subtext="Daily 1.0% ROI per day"
+              title="Lifetime Node"
+              value="$25.00"
+              subtext="Compulsory ID Activation"
               icon={Coins}
               color="text-cyan-400"
             />
@@ -165,20 +164,20 @@ const BusinessPlanSection = () => {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          TAB 2: 2% BOOSTER ROI
+          TAB 2: 20% COMMUNITY BOOSTER POOL
       ───────────────────────────────────────────────────────────── */}
       {activeTab === "booster" && (
         <div className="bg-slate-900 border border-slate-800 p-6 md:p-8 rounded-3xl shadow-2xl space-y-6 animate-fadeIn">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-amber-400">Double Daily Yield</span>
-              <h3 className="text-2xl md:text-3xl font-black text-white mt-1">2.0% Daily Booster ROI</h3>
+              <span className="text-xs font-bold uppercase tracking-widest text-amber-400">Community Growth Bonus</span>
+              <h3 className="text-2xl md:text-3xl font-black text-white mt-1">20% Community Booster &amp; Bonanza</h3>
               <p className="text-slate-400 text-sm mt-1">
-                Boost your daily returns from <strong className="text-white">1.0% to 2.0% per day</strong> by completing the simple 1-week booster condition.
+                20% ($5.00 per $25 subscription) is dedicated to the Community Booster &amp; Bonanza reward pool.
               </p>
             </div>
             <div className="bg-amber-500/10 border border-amber-500/30 px-5 py-3 rounded-2xl text-amber-400 font-extrabold text-xl text-center">
-              ⚡ 2.0% Daily ROI
+              ⚡ 20% Booster Pool
             </div>
           </div>
 
@@ -271,17 +270,17 @@ const BusinessPlanSection = () => {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          TAB 4: 15-LEVEL GENERATION ROI INCOME
+          TAB 4: 10-LEVEL RESIDUAL INCOME
       ───────────────────────────────────────────────────────────── */}
       {activeTab === "level" && (
         <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl space-y-6 animate-fadeIn">
           <div className="p-6 md:p-8 pb-0">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-purple-400">Generation Yield</span>
-                <h3 className="text-2xl md:text-3xl font-black text-white mt-1">15-Level Generation ROI Income</h3>
+                <span className="text-xs font-bold uppercase tracking-widest text-purple-400">Residual Depth</span>
+                <h3 className="text-2xl md:text-3xl font-black text-white mt-1">30% 10-Level Income Distribution</h3>
                 <p className="text-slate-400 text-sm mt-1">
-                  Earn daily percentage on your downline's daily trading profit across 15 deep generations.
+                  Earn across 10 generation levels from every $25 Lifetime Node Subscription in your network.
                 </p>
               </div>
               <div className="bg-purple-500/10 border border-purple-500/30 px-4 py-2 rounded-2xl text-purple-300 text-xs font-bold">

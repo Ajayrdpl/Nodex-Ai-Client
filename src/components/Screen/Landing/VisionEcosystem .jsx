@@ -12,28 +12,28 @@ const ecosystemPillars = [
     color: "#00D2FF",
     tagline: "Blockchain-based processes designed for transparent and verifiable participation",
     description:
-      "All package interactions, daily ROI distributions, level commissions, and compounding bonuses are governed by immutable smart contract logic on BNB Smart Chain, ensuring trustless execution with zero manual manipulation.",
+      "All package interactions, 10-level income, 50% binary matching pools, and community booster bonuses are governed by verifiable smart contract logic on BNB Smart Chain, ensuring trustless execution with zero manual manipulation.",
     features: [
       "On-chain verifiable execution on BNB Smart Chain",
-      "Automated daily ROI calculation & accounting",
+      "Automated level, binary & Node Wonder accounting",
       "Instant wallet-to-contract direct interaction",
-      "Immutable ecosystem rules and capping enforcement",
+      "Immutable ecosystem rules and pool enforcement",
     ],
   },
   {
     id: "flexible-packages",
-    title: "Flexible Participation",
-    badge: "Starting From $10",
+    title: "Lifetime Node & Wonder",
+    badge: "Starting From $25",
     icon: <RiExchangeDollarLine className="w-6 h-6" />,
     color: "#D6A83A",
-    tagline: "Multiple package options tailored for every participation level",
+    tagline: "Structured subscription & loop programs tailored for every member",
     description:
-      "Choose from six structured package tiers ranging from $10 to $25,000, offering 4.5% to 7.5% daily yields up to a strict 220% maximum ROI limit.",
+      "Start with the $25 Lifetime Node Subscription (distributing 30% Level, 50% Binary 100-Day Pool, 20% Community Booster) and participate in the $100 Node Wonder Loop for $150 cycle payouts.",
     features: [
-      "Six package tiers: Nova, Vantage, Nexus, Prime, Titan, Infinity",
-      "Daily returns ranging from 4.5% up to 7.5%",
-      "Maximum ROI cap up to 220% across all tiers",
-      "Low barrier entry starting from only $10 USDT",
+      "Lifetime Node Subscription: $25 USDT (Compulsory ID Activation)",
+      "30% 10-Level Income + 50% Binary Matching (100 Days)",
+      "20% Community Booster Program & Bonanza Bonus",
+      "Node Wonder Loop: $100 entry for $150 cycle payout + 5% direct referral",
     ],
   },
   {
@@ -65,7 +65,7 @@ const ecosystemPillars = [
       "Compounding available 24/7 without lock-in delays",
       "Instant +0.5% bonus added to the compounded amount",
       "Compound amount immediately becomes active balance",
-      "Continuous daily ROI earnings on new active balance",
+      "Supports network & community pool participation",
     ],
   },
   {
@@ -87,10 +87,10 @@ const ecosystemPillars = [
 ];
 
 const platformMetrics = [
-  { label: "Daily ROI Yield", value: "4.5% - 7.5%", note: "6 Tier Packages" },
-  { label: "Maximum ROI Cap", value: "220%", note: "Sustainable Capping" },
-  { label: "Level Distribution", value: "24% (10 Levels)", note: "Generous Depth" },
-  { label: "Auto Compounding", value: "+0.5% Bonus", note: "Available 24/7" },
+  { label: "Node Subscription", value: "$25 USDT", note: "100% Distributed" },
+  { label: "Binary Pool", value: "50% (100D)", note: "1:1 Pair Matching" },
+  { label: "Level Distribution", value: "30% (10 Levels)", note: "Residual Depth" },
+  { label: "Node Wonder", value: "$100 → $150", note: "2-ID Queue Loop" },
 ];
 
 const VisionEcosystem = () => {
@@ -247,7 +247,7 @@ const VisionEcosystem = () => {
                     <span className="text-xs font-mono text-slate-400">BNB Smart Chain (BEP-20)</span>
                   </div>
                   <span className="text-[10px] font-mono uppercase tracking-widest text-amber-300/80 font-bold">
-                    Max ROI: 220%
+                    100% Community Pool
                   </span>
                 </div>
               </motion.div>

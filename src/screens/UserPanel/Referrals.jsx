@@ -56,7 +56,7 @@ const Referrals = () => {
   const [filterType, setFilterType] = useState(
     navData === "active" ? "active" : navData === "inactive" ? "inactive" : "all"
   );
-  const [sortBy, setSortBy] = useState("newest"); // "newest" | "oldest" | "investment-high" | "investment-low" | "roi-high" | "name-asc"
+  const [sortBy, setSortBy] = useState("newest"); // "newest" | "oldest" | "investment-high" | "investment-low" | "name-asc"
   const [viewMode, setViewMode] = useState("grid"); // "grid" | "table"
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(viewMode === "grid" ? 9 : 10);
@@ -214,7 +214,7 @@ const Referrals = () => {
       "Mobile",
       "Wallet Address",
       "Self Investment ($)",
-      "Total ROI Earned ($)",
+      "Network Earnings ($)",
       "Matrix Slot",
       "Status",
       "Booster Active",
@@ -233,7 +233,7 @@ const Referrals = () => {
         p.mobile || "N/A",
         p.account || p.walletAddress || "N/A",
         inv.toFixed(2),
-        Number(p.earnings?.totalRoi || 0).toFixed(2),
+        Number(p.earnings?.totalWorking || 0).toFixed(2),
         p.matrixLevel ? `L${p.matrixLevel}-P${p.matrixPosition || 1}` : "N/A",
         isAct ? "ACTIVE" : "INACTIVE",
         p.boosterActive ? "YES" : "NO",
@@ -287,8 +287,6 @@ const Referrals = () => {
     result.sort((a, b) => {
       const invA = Number(a.investment || a.activeInvestment || 0);
       const invB = Number(b.investment || b.activeInvestment || 0);
-      const roiA = Number(a.earnings?.totalRoi || 0);
-      const roiB = Number(b.earnings?.totalRoi || 0);
       const dateA = new Date(a.createdAt || 0).getTime();
       const dateB = new Date(b.createdAt || 0).getTime();
 
@@ -301,8 +299,6 @@ const Referrals = () => {
           return invB - invA;
         case "investment-low":
           return invA - invB;
-        case "roi-high":
-          return roiB - roiA;
         case "name-asc":
           return String(a.username || "").localeCompare(String(b.username || ""));
         default:
@@ -331,11 +327,6 @@ const Referrals = () => {
     0
   );
 
-  const totalDirectRoi = partners.reduce(
-    (acc, curr) => acc + Number(curr.earnings?.totalRoi || 0),
-    0
-  );
-
   const cardData = [
     {
       title: "Total Direct Partners",
@@ -343,13 +334,13 @@ const Referrals = () => {
       icon: "https://img.icons8.com/3d-fluency/94/group.png",
     },
     {
-      title: "Active Partners ($50+)",
+      title: "Active Partners ($25+)",
       value: `${totalActive}`,
       icon: "https://img.icons8.com/3d-fluency/94/ok.png",
       highlight: true,
     },
     {
-      title: "Inactive Partners (<$50)",
+      title: "Inactive Partners (<$25)",
       value: `${totalInactive}`,
       icon: "https://img.icons8.com/3d-fluency/94/group--v3.png",
     },
@@ -357,11 +348,6 @@ const Referrals = () => {
       title: "Direct Team Business",
       value: `$ ${totalDirectBusiness.toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/receive-cash.png",
-    },
-    {
-      title: "Direct ROI Distributed",
-      value: `$ ${totalDirectRoi.toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/money-bag.png",
     },
   ];
 
@@ -511,7 +497,6 @@ const Referrals = () => {
               <option value="oldest">Oldest First</option>
               <option value="investment-high">Investment: High to Low</option>
               <option value="investment-low">Investment: Low to High</option>
-              <option value="roi-high">ROI: High to Low</option>
               <option value="name-asc">Username: A to Z</option>
             </select>
             <ArrowUpDown
@@ -614,7 +599,7 @@ const Referrals = () => {
                   <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-blue">Member ID</th>
                   <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-blue">Wallet Address</th>
                   <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold text-right">Investment</th>
-                  <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold text-right">Total ROI</th>
+                  <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold text-right">Network Earnings</th>
                   <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold text-center">Matrix Slot</th>
                   <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold text-center">Status</th>
                   <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold">Joined / Activated</th>
@@ -629,7 +614,7 @@ const Referrals = () => {
                       partner.isActive === true ||
                       investment >= 50
                     );
-                    const totalRoi = Number(partner.earnings?.totalRoi ?? 0);
+                    const totalWorking = Number(partner.earnings?.totalWorking ?? 0);
                     const wallet = partner.account || partner.walletAddress || "";
                     const partnerId = partner.id || partner._id || "N/A";
                     const joinedDate = partner.active?.activeDate || partner.createdAt;
@@ -705,7 +690,7 @@ const Referrals = () => {
                         </td>
                         <td className="py-3.5 px-4 text-right">
                           <span className="font-bold text-amber-300 font-mono">
-                            ${totalRoi.toFixed(2)}
+                            ${totalWorking.toFixed(2)}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-center">

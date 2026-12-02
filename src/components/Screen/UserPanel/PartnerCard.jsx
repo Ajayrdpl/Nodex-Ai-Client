@@ -53,7 +53,6 @@ const PartnerCard = ({ partner, index }) => {
 
   const finalWallet = account || walletAddress || "";
   const finalInvestment = Number(investment || activeInvestment || 0);
-  const totalRoi = Number(earnings?.totalRoi ?? 0);
   const totalWorking = Number(earnings?.totalWorking ?? 0);
 
   const isActive = Boolean(
@@ -170,11 +169,11 @@ const PartnerCard = ({ partner, index }) => {
           />
           <StatItem
             icon={TrendingUp}
-            label="Total ROI"
+            label="Network Earnings"
             valueColor="text-amber-300"
             value={
               <span>
-                $<NumberFormatCommas value={totalRoi} decimalScale={2} />
+                $<NumberFormatCommas value={totalWorking} decimalScale={2} />
               </span>
             }
           />

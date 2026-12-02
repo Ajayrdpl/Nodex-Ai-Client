@@ -28,87 +28,31 @@ import {
 } from "lucide-react";
 
 const PLAN_PRESETS = {
-  NOVA: {
-    planType: "NOVA",
-    title: "NOVA",
+  LIFETIME_NODE: {
+    planType: "LIFETIME_NODE",
+    title: "LIFETIME NODE SUBSCRIPTION $25",
     category: "GLOBAL PACKAGE PLAN",
-    minAmount: 10,
-    maxAmount: 200,
-    dailyRoi: 4.5,
-    thirtyDaysRoi: 135,
-    totalRoi: 220,
-    duration: 49,
-    lockPeriod: 30,
+    minAmount: 25,
+    maxAmount: 25,
+    dailyRoi: 0,
+    thirtyDaysRoi: 0,
+    totalRoi: 100,
+    duration: 100,
+    lockPeriod: 100,
     isStaked: false,
     status: true,
   },
-  VANTAGE: {
-    planType: "VANTAGE",
-    title: "VANTAGE",
-    category: "GLOBAL PACKAGE PLAN",
-    minAmount: 250,
-    maxAmount: 500,
-    dailyRoi: 5.0,
-    thirtyDaysRoi: 150,
-    totalRoi: 220,
-    duration: 44,
-    lockPeriod: 30,
-    isStaked: false,
-    status: true,
-  },
-  NEXUS: {
-    planType: "NEXUS",
-    title: "NEXUS",
-    category: "GLOBAL PACKAGE PLAN",
-    minAmount: 550,
-    maxAmount: 2000,
-    dailyRoi: 5.5,
-    thirtyDaysRoi: 165,
-    totalRoi: 220,
-    duration: 40,
-    lockPeriod: 30,
-    isStaked: false,
-    status: true,
-  },
-  PRIME: {
-    planType: "PRIME",
-    title: "PRIME",
+  NODE_WONDER: {
+    planType: "NODE_WONDER",
+    title: "NODE WONDER $100",
     category: "ADVANCED PACKAGE OPTIONS",
-    minAmount: 2500,
-    maxAmount: 5000,
-    dailyRoi: 6.0,
-    thirtyDaysRoi: 180,
-    totalRoi: 220,
-    duration: 37,
-    lockPeriod: 30,
-    isStaked: false,
-    status: true,
-  },
-  TITAN: {
-    planType: "TITAN",
-    title: "TITAN",
-    category: "ADVANCED PACKAGE OPTIONS",
-    minAmount: 5500,
-    maxAmount: 10000,
-    dailyRoi: 6.5,
-    thirtyDaysRoi: 195,
-    totalRoi: 220,
-    duration: 34,
-    lockPeriod: 30,
-    isStaked: false,
-    status: true,
-  },
-  INFINITY: {
-    planType: "INFINITY",
-    title: "INFINITY",
-    category: "ADVANCED PACKAGE OPTIONS",
-    minAmount: 10500,
-    maxAmount: 25000,
-    dailyRoi: 7.5,
-    thirtyDaysRoi: 220,
-    totalRoi: 220,
-    duration: 30,
-    lockPeriod: 30,
+    minAmount: 100,
+    maxAmount: 100,
+    dailyRoi: 0,
+    thirtyDaysRoi: 0,
+    totalRoi: 150,
+    duration: 1,
+    lockPeriod: 1,
     isStaked: false,
     status: true,
   },
@@ -116,13 +60,13 @@ const PLAN_PRESETS = {
     planType: "CUSTOM",
     title: "",
     category: "GLOBAL PACKAGE PLAN",
-    minAmount: 10,
-    maxAmount: 1000,
-    dailyRoi: 5.0,
-    thirtyDaysRoi: 150,
-    totalRoi: 220,
-    duration: 30,
-    lockPeriod: 30,
+    minAmount: 25,
+    maxAmount: 100,
+    dailyRoi: 0,
+    thirtyDaysRoi: 0,
+    totalRoi: 100,
+    duration: 100,
+    lockPeriod: 100,
     isStaked: false,
     status: true,
   },
@@ -138,17 +82,17 @@ const ManagePlans = () => {
   const [activeTab, setActiveTab] = useState("ALL"); // ALL, GLOBAL, ADVANCED
 
   const [formData, setFormData] = useState({
-    planType: "NOVA",
-    title: "NOVA",
+    planType: "LIFETIME_NODE",
+    title: "LIFETIME NODE SUBSCRIPTION $25",
     category: "GLOBAL PACKAGE PLAN",
-    duration: 49,
-    minAmount: 10,
-    maxAmount: 200,
-    dailyRoi: 4.5,
-    thirtyDaysRoi: 135,
-    totalRoi: 220,
+    duration: 100,
+    minAmount: 25,
+    maxAmount: 25,
+    dailyRoi: 0,
+    thirtyDaysRoi: 0,
+    totalRoi: 100,
     isStaked: false,
-    lockPeriod: 30,
+    lockPeriod: 100,
     status: true,
   });
 
@@ -194,22 +138,14 @@ const ManagePlans = () => {
             minAmount: plan.minAmount,
             maxAmount: plan.maxAmount,
             duration: plan.duration,
-            dailyRoi: plan.dailyRoi,
-            thirtyDaysRoi,
-            monthlyRoi: thirtyDaysRoi,
-            totalRoi: plan.totalRoi || 220,
-            maxRoiCap: 220,
             isStaked: plan.isStaked || false,
-            lockPeriod: plan.lockPeriod || 30,
+            lockPeriod: plan.lockPeriod || 100,
             status: plan.status !== false,
             features: [
-              `Daily ROI: ${plan.dailyRoi}%`,
-              `Investment: $${plan.minAmount} – $${plan.maxAmount || "Above"}`,
-              `30 Days ROI: ${thirtyDaysRoi}%`,
-              `Maximum ROI Cap: 220%`,
-              plan.minAmount >= 500
-                ? "⭐ All 10 Levels Auto-Unlocked"
-                : "Eligible for 10-Level Community Income",
+              `Package Price: $${plan.minAmount}${plan.maxAmount && plan.maxAmount !== plan.minAmount ? ` – $${plan.maxAmount}` : ""}`,
+              "30% 10-Level Income Distribution",
+              "50% Binary Matching Pool (100 Days)",
+              "20% Community Booster & Bonanza",
             ],
           };
         });
@@ -247,14 +183,14 @@ const ManagePlans = () => {
       planType: plan.planType || "NOVA",
       title: plan.title || "NOVA",
       category: plan.category || "GLOBAL PACKAGE PLAN",
-      duration: plan.duration || 30,
-      minAmount: plan.min || plan.minAmount || 10,
-      maxAmount: plan.max || plan.maxAmount || 200,
-      dailyRoi: plan.dailyRoi || 4.5,
-      thirtyDaysRoi: plan.thirtyDaysRoi || 135,
-      totalRoi: plan.totalRoi || 220,
+      duration: plan.duration || 100,
+      minAmount: plan.min || plan.minAmount || 25,
+      maxAmount: plan.max || plan.maxAmount || 25,
+      dailyRoi: 0,
+      thirtyDaysRoi: 0,
+      totalRoi: 100,
       isStaked: plan.isStaked || false,
-      lockPeriod: plan.lockPeriod || 30,
+      lockPeriod: plan.lockPeriod || 100,
       status: plan.status !== false,
     });
   };
@@ -281,25 +217,16 @@ const ManagePlans = () => {
 
   const handleFormChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => {
-      const updated = {
-        ...prev,
-        [name]: type === "checkbox" ? checked : value,
-      };
-
-      // Auto recalculate 30 days ROI if dailyRoi changes
-      if (name === "dailyRoi") {
-        const dRoi = parseFloat(value) || 0;
-        updated.thirtyDaysRoi = parseFloat((dRoi * 30).toFixed(2));
-      }
-      return updated;
-    });
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.title || formData.minAmount === "" || formData.dailyRoi === "") {
+    if (!formData.title || formData.minAmount === "") {
       toast.error("Please fill all required fields");
       return;
     }
@@ -310,11 +237,11 @@ const ManagePlans = () => {
       category: formData.category,
       minAmount: parseFloat(formData.minAmount),
       maxAmount: formData.maxAmount ? parseFloat(formData.maxAmount) : null,
-      dailyRoi: parseFloat(formData.dailyRoi),
-      thirtyDaysRoi: parseFloat(formData.thirtyDaysRoi) || parseFloat(formData.dailyRoi) * 30,
-      totalRoi: 220,
-      duration: parseInt(formData.duration) || 30,
-      lockPeriod: parseInt(formData.lockPeriod) || 30,
+      dailyRoi: 0,
+      thirtyDaysRoi: 0,
+      totalRoi: 100,
+      duration: parseInt(formData.duration) || 100,
+      lockPeriod: parseInt(formData.lockPeriod) || 100,
       isStaked: Boolean(formData.isStaked),
       status: Boolean(formData.status),
     };
@@ -447,29 +374,29 @@ const ManagePlans = () => {
       ),
     },
     {
-      header: "Daily ROI",
-      accessor: "dailyRoi",
-      cell: (row) => (
+      header: "Level Pool",
+      accessor: "levelPool",
+      cell: () => (
         <span className="font-mono font-black text-cyan-300 text-sm">
-          {row.dailyRoi}% / day
+          30% (10 Levels)
         </span>
       ),
     },
     {
-      header: "30 Days ROI",
-      accessor: "thirtyDaysRoi",
-      cell: (row) => (
+      header: "Binary Matching",
+      accessor: "binaryPool",
+      cell: () => (
         <span className="font-mono font-black text-amber-300 text-sm">
-          {row.thirtyDaysRoi}%
+          50% (100 Days)
         </span>
       ),
     },
     {
-      header: "Max Cap",
-      accessor: "totalRoi",
+      header: "Booster Pool",
+      accessor: "boosterPool",
       cell: () => (
         <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-mono font-bold text-xs border border-emerald-500/30">
-          220% Max
+          20% Bonus
         </span>
       ),
     },
@@ -680,13 +607,9 @@ const ManagePlans = () => {
                   }}
                   className="w-full p-3 rounded-xl bg-[#020817] text-white border border-cyan-500/30 focus:border-cyan-400 outline-none text-xs sm:text-sm font-mono cursor-pointer"
                 >
-                  <option value="NOVA">NOVA (Global: $10 – $200 @ 4.5% Daily ROI, 135% 30 Days)</option>
-                  <option value="VANTAGE">VANTAGE (Global: $250 – $500 @ 5.0% Daily ROI, 150% 30 Days)</option>
-                  <option value="NEXUS">NEXUS (Global: $550 – $2,000 @ 5.5% Daily ROI, 165% 30 Days)</option>
-                  <option value="PRIME">PRIME (Advanced: $2,500 – $5,000 @ 6.0% Daily ROI, 180% 30 Days)</option>
-                  <option value="TITAN">TITAN (Advanced: $5,500 – $10,000 @ 6.5% Daily ROI, 195% 30 Days)</option>
-                  <option value="INFINITY">INFINITY (Advanced: $10,500 – $25,000 @ 7.5% Daily ROI, 220% Max)</option>
-                  <option value="CUSTOM">CUSTOM (Custom Investment Package)</option>
+                  <option value="LIFETIME_NODE">Lifetime Node Subscription ($25 • 30% Level + 50% Binary + 20% Booster)</option>
+                  <option value="NODE_WONDER">Node Wonder Loop Program ($100 Entry → $150 Payout + 5% Direct Ref)</option>
+                  <option value="CUSTOM">CUSTOM (Custom Ecosystem Package)</option>
                 </select>
               </div>
 
@@ -743,44 +666,8 @@ const ManagePlans = () => {
                 </div>
               </div>
 
-              {/* Daily ROI (%) & 30 Days ROI (%) */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-300">Daily ROI (%)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    name="dailyRoi"
-                    value={formData.dailyRoi}
-                    onChange={handleFormChange}
-                    className="w-full p-3 rounded-xl bg-[#020817] text-cyan-300 border border-cyan-500/30 focus:border-cyan-400 outline-none text-sm font-mono font-black"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-300">30 Days ROI (%)</label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    name="thirtyDaysRoi"
-                    value={formData.thirtyDaysRoi}
-                    onChange={handleFormChange}
-                    className="w-full p-3 rounded-xl bg-[#020817] text-amber-300 border border-cyan-500/30 focus:border-cyan-400 outline-none text-sm font-mono font-black"
-                  />
-                </div>
-              </div>
-
-              {/* Total ROI Cap & Duration */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-300">Max ROI Cap (%)</label>
-                  <input
-                    type="number"
-                    name="totalRoi"
-                    value={formData.totalRoi || 220}
-                    onChange={handleFormChange}
-                    className="w-full p-3 rounded-xl bg-[#020817] text-emerald-400 border border-cyan-500/30 focus:border-cyan-400 outline-none text-sm font-mono font-black"
-                  />
-                </div>
+              {/* Duration */}
+              <div className="grid grid-cols-1 gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-300">Duration (Days)</label>
                   <input

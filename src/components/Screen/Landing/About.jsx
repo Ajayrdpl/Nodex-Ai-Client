@@ -43,10 +43,10 @@ const coreValues = [
     number: "05",
     title: "SUSTAINABILITY",
     subtitle: "Long-Term Viability",
-    desc: "Disciplined mathematical caps with 220% maximum ROI limits ensuring responsible long-term growth.",
+    desc: "Disciplined smart-contract community distribution ensuring responsible long-term ecosystem growth.",
     icon: <FiShield className="text-xl" />,
     color: "#10b981",
-    stats: "220% Max Cap",
+    stats: "100% On-Chain",
   },
 ];
 
@@ -218,12 +218,12 @@ const AboutSafealtCoin = () => {
 
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <div className="px-5 py-3 rounded-2xl bg-amber-950/60 border border-amber-400/40 text-center">
-              <div className="text-[10px] text-slate-400 uppercase font-mono">Starting Slabs</div>
-              <div className="text-xl font-black font-['Orbitron',sans-serif] text-amber-300">From $10</div>
+              <div className="text-[10px] text-slate-400 uppercase font-mono">Lifetime Node</div>
+              <div className="text-xl font-black font-['Orbitron',sans-serif] text-amber-300">$25 USDT</div>
             </div>
             <div className="px-5 py-3 rounded-2xl bg-cyan-950/60 border border-cyan-400/40 text-center">
-              <div className="text-[10px] text-slate-400 uppercase font-mono">Max ROI Capping</div>
-              <div className="text-xl font-black font-['Orbitron',sans-serif] text-cyan-300">Up to 220%</div>
+              <div className="text-[10px] text-slate-400 uppercase font-mono">Node Wonder</div>
+              <div className="text-xl font-black font-['Orbitron',sans-serif] text-cyan-300">$100 → $150</div>
             </div>
           </div>
         </motion.div>

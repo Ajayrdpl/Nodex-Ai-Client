@@ -313,11 +313,10 @@ const UserIncomeHistory = () => {
     0
   );
 
-  // 220% Max ROI Cap calculation
-  const maxRoiCap = activeInvestment * 2.2;
-  const roiEarned = totalDailyRoi;
-  const roiProgress = maxRoiCap > 0 ? Math.min((roiEarned / maxRoiCap) * 100, 100) : 0;
-  const roiRemaining = Math.max(0, maxRoiCap - roiEarned);
+  // Level & Pool Progress
+  const levelShareAmount = activeInvestment * 0.3;
+  const binaryShareAmount = activeInvestment * 0.5;
+  const boosterShareAmount = activeInvestment * 0.2;
 
   // Unlocked levels
   const isAllLevelsUnlocked = activeInvestment >= 500 || Boolean(stats?.isAllLevelsUnlocked);
@@ -400,8 +399,6 @@ const UserIncomeHistory = () => {
         return referralHistory;
       case "direct-booster":
         return directBoosterHistory;
-      case "roi":
-        return roiHistory;
       case "level":
         return levelHistory;
       case "team-booster":
@@ -415,7 +412,6 @@ const UserIncomeHistory = () => {
           : [
               ...referralHistory,
               ...directBoosterHistory,
-              ...roiHistory,
               ...levelHistory,
               ...teamBoosterHistory,
               ...compoundingHistory,
@@ -558,7 +554,7 @@ const UserIncomeHistory = () => {
                 <span className="gold-metallic-text">Income Report & Balance Overview</span>
               </h1>
               <p className="text-xs text-slate-300 font-semibold uppercase tracking-wider">
-                Comprehensive real-time ledger of all 5 income streams, 15-level dividend pools, and rank royalties.
+                Real-time ledger of 30% 10-Level Income, 50% Binary Matching, 20% Community Booster &amp; Node Wonder rewards.
               </p>
             </div>
           </div>
@@ -610,9 +606,9 @@ const UserIncomeHistory = () => {
         </div>
       </div>
 
-      {/* ── 2. OFFICIAL NODEXAI PLAN METRICS (220% MAX ROI CAP & 7-DAYS BOOSTER) ── */}
+      {/* ── 2. OFFICIAL NODEXAI PLAN ALLOCATION & COMMUNITY BOOSTER ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Card 1: 220% Max ROI Structure (Images 1 & 9) */}
+        {/* Card 1: $25 Lifetime Node Allocation (30% / 50% / 20%) */}
         <div className="neon-glow-card p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between border-b border-sky-500/20 pb-2.5">
             <div className="flex items-center gap-2.5">
@@ -621,43 +617,30 @@ const UserIncomeHistory = () => {
               </div>
               <div>
                 <h3 className="text-xs sm:text-sm font-black uppercase tracking-wide">
-                  <span className="gold-metallic-text">Maximum ROI Up to 220%</span>
+                  <span className="gold-metallic-text">100% Subscription Allocation</span>
                 </h3>
                 <p className="text-[10px] text-slate-300">
-                  Applicable ROI continues according to the selected package up to 220% cap
+                  Every active package allocates 100% across Level, Binary Matching &amp; Community Booster
                 </p>
               </div>
             </div>
             <span className="px-2.5 py-1 rounded-xl bg-[#060e1e] border border-amber-400/30 text-amber-300 font-mono text-[11px] font-bold">
-              220% MAX CAP
+              100% ECOSYSTEM POOL
             </span>
           </div>
 
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-400">Total ROI Yields Earned:</span>
-              <span className="font-mono font-bold text-emerald-400">${roiEarned.toFixed(2)}</span>
+              <span className="text-slate-400">30% 10-Level Income Pool:</span>
+              <span className="font-mono font-bold text-emerald-400">${levelShareAmount.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-400">220% Maximum Cap Ceiling:</span>
-              <span className="font-mono font-bold text-amber-300">${maxRoiCap.toFixed(2)}</span>
+              <span className="text-slate-400">50% Binary Matching Pool (100 Days):</span>
+              <span className="font-mono font-bold text-amber-300">${binaryShareAmount.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-400">Remaining ROI Cap:</span>
-              <span className="font-mono font-bold text-sky-300">${roiRemaining.toFixed(2)}</span>
-            </div>
-
-            <div className="space-y-1 pt-1">
-              <div className="flex justify-between text-[10px] text-slate-400 font-mono">
-                <span>Progress to Cap</span>
-                <span className="text-amber-300 font-bold">{roiProgress.toFixed(1)}%</span>
-              </div>
-              <div className="w-full bg-[#060e1e] rounded-full h-2 overflow-hidden border border-sky-500/30">
-                <div
-                  className="bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 h-full rounded-full transition-all duration-500"
-                  style={{ width: `${roiProgress}%` }}
-                />
-              </div>
+              <span className="text-slate-400">20% Community Booster &amp; Bonanza:</span>
+              <span className="font-mono font-bold text-sky-300">${boosterShareAmount.toFixed(2)}</span>
             </div>
           </div>
         </div>

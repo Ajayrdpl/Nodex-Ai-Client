@@ -626,31 +626,6 @@ const AllUsers = () => {
     //   },
     // },
     {
-      header: "User ROI Status",
-      accessor: "active.isRoiBlocked",
-      exportable: false,
-      cell: (row) => {
-        return row?.active?.isRoiBlocked === true ? (
-          <span
-            className="font-semibold text-green-400 text-xl flex items-center justify-center w-full"
-            onClick={() => handleRoiGenerate(row?._id)}
-          >
-            <i class="fa-solid fa-toggle-on"></i>
-          </span>
-        ) : (
-          <span
-            className="font-semibold text-white text-xl flex items-center justify-center w-full"
-            onClick={() => handleRoiGenerate(row?._id)}
-          >
-            <i class="fa-solid fa-toggle-off"></i>
-          </span>
-        );
-      },
-      searchValue: (row) =>
-        row?.active?.isRoiBlocked === true ? "true" : "false",
-    },
-
-    {
       header: "Date",
       accessor: "createdAt",
       cell: (row) => (
@@ -734,14 +709,6 @@ const AllUsers = () => {
             options: [
               { value: "active", label: "Active" },
               { value: "inactive", label: "Inactive" },
-            ],
-          },
-          {
-            accessor: "active.isRoiBlocked",
-            label: "ROI Status",
-            options: [
-              { value: true, label: "Blocked" },
-              { value: false, label: "Unblocked" },
             ],
           },
         ]}

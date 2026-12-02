@@ -287,13 +287,12 @@ const UserComprehensiveIncomePage = () => {
       ───────────────────────────────────────────────────────────── */}
       {activeTab === "incomes" && (
         <div className="space-y-6">
-          {/* Sub-tabs for 5 Incomes */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800">
+          {/* Sub-tabs for Incomes */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800">
             {[
-              { id: "referral", label: "Referral Income", icon: Users, color: "text-blue-400" },
-              { id: "roi", label: "Trading Daily ROI", icon: TrendingUp, color: "text-emerald-400" },
-              { id: "level", label: "15-Level Income", icon: Network, color: "text-purple-400" },
-              { id: "salary", label: "Salary & Rank", icon: Award, color: "text-rose-400" },
+              { id: "referral", label: "Node Wonder Ref", icon: Users, color: "text-blue-400" },
+              { id: "level", label: "10-Level Income", icon: Network, color: "text-purple-400" },
+              { id: "salary", label: "Binary & Bonanza", icon: Award, color: "text-rose-400" },
             ].map((st) => {
               const Icon = st.icon;
               const isSelected = incomeSubTab === st.id;
@@ -336,29 +335,7 @@ const UserComprehensiveIncomePage = () => {
             </div>
           )}
 
-          {/* Sub 2: Daily ROI */}
-          {incomeSubTab === "roi" && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <StatBox title="Total Trading ROI Earned" value={`$${Number(roiIncome.total || 0).toFixed(2)}`} icon={TrendingUp} color="text-emerald-400" />
-                <StatBox title="Today's ROI Yield" value={`+$${Number(roiIncome.today || 0).toFixed(2)}`} icon={Zap} color="text-amber-400" />
-              </div>
-              <TableRenderer
-                title="Daily Trading Yield History"
-                data={roiIncome.history}
-                columns={["S/N", "Package Base", "Daily Rate (%)", "Yield Credited ($)", "Date"]}
-                renderRow={(item, idx) => (
-                  <tr key={item._id || idx} className="border-b border-slate-800 text-sm hover:bg-slate-800/30">
-                    <td className="p-3.5 text-slate-400">{idx + 1}</td>
-                    <td className="p-3.5 text-slate-300">${Number(item?.investmentAmount || item?.packageAmount || 0).toFixed(2)}</td>
-                    <td className="p-3.5 text-emerald-400 font-medium">{item?.roiPercent || "1.0"}%</td>
-                    <td className="p-3.5 text-emerald-400 font-bold">+${Number(item?.amount || 0).toFixed(2)}</td>
-                    <td className="p-3.5 text-slate-400 text-xs">{new Date(item?.createdAt || Date.now()).toLocaleDateString()}</td>
-                  </tr>
-                )}
-              />
-            </div>
-          )}
+          {/* Sub 2: Level Income */}
 
           {/* Sub 3: Level Income */}
           {incomeSubTab === "level" && (

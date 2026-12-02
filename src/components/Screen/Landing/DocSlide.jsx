@@ -14,7 +14,7 @@ const slides = [
   {
     title: "Documentation",
     description:
-      "Detailed guides and resources explaining platform rules, smart contracts, ROI structure, and participation flow with full transparency.",
+      "Detailed guides and resources explaining platform rules, smart contracts, reward pools, and participation flow with full transparency.",
     buttonText: "Start Learning",
     buttonLink: "/",
     image: documentation,

@@ -253,12 +253,6 @@ const AdminComprehensiveControlPage = () => {
 
         <div className="flex flex-wrap gap-2.5">
           <button
-            onClick={handleTriggerRoi}
-            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/20 transition"
-          >
-            <PlayCircle className="w-4 h-4" /> Trigger Daily ROI
-          </button>
-          <button
             onClick={handleTriggerSalary}
             className="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-amber-600/20 transition"
           >
@@ -338,7 +332,6 @@ const AdminComprehensiveControlPage = () => {
                   <th className="p-3.5">User</th>
                   <th className="p-3.5">Email</th>
                   <th className="p-3.5">Active Package</th>
-                  <th className="p-3.5">ROI Status</th>
                   <th className="p-3.5">Account Status</th>
                   <th className="p-3.5 text-right">Actions</th>
                 </tr>
@@ -350,11 +343,6 @@ const AdminComprehensiveControlPage = () => {
                     <td className="p-3.5 text-slate-400">{u.email}</td>
                     <td className="p-3.5 text-emerald-400 font-bold">${Number(u.activePackage || u.investment || 0).toFixed(2)}</td>
                     <td className="p-3.5">
-                      <span className={`px-2.5 py-0.5 rounded text-xs font-bold ${u.isRoiBlocked ? "bg-rose-500/20 text-rose-400" : "bg-emerald-500/20 text-emerald-400"}`}>
-                        {u.isRoiBlocked ? "ROI Blocked" : "ROI Active"}
-                      </span>
-                    </td>
-                    <td className="p-3.5">
                       <span className={`px-2.5 py-0.5 rounded text-xs font-bold ${u.isBlocked ? "bg-rose-500/20 text-rose-400" : "bg-emerald-500/20 text-emerald-400"}`}>
                         {u.isBlocked ? "Account Blocked" : "Active"}
                       </span>
@@ -365,12 +353,6 @@ const AdminComprehensiveControlPage = () => {
                         className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs font-medium"
                       >
                         <Eye className="w-3.5 h-3.5 inline mr-1" /> View
-                      </button>
-                      <button
-                        onClick={() => handleToggleRoi(u._id || u.id)}
-                        className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs"
-                      >
-                        {u.isRoiBlocked ? "Unblock ROI" : "Block ROI"}
                       </button>
                       <button
                         onClick={() => handleToggleBlock(u._id || u.id)}
@@ -395,7 +377,7 @@ const AdminComprehensiveControlPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <StatBox title="Referral Records" value={allReferralIncomes.length} icon={Users} color="text-blue-400" />
             <StatBox title="Level Records" value={allLevelIncomes.length} icon={Network} color="text-purple-400" />
-            <StatBox title="Trading ROI Records" value={allTradingIncomes.length} icon={TrendingUp} color="text-emerald-400" />
+            <StatBox title="Community Pool Records" value={allTradingIncomes.length} icon={TrendingUp} color="text-emerald-400" />
           </div>
 
           <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">

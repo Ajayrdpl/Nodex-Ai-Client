@@ -99,12 +99,12 @@ const PlanHistory = () => {
             ),
         },
         {
-            header: "ROI Status",
+            header: "Status",
             accessor: "status",
             className: "text-right",
             cell: (row) => (
                 <span className="px-3 py-1 bg-green-500/10 text-green-400 border border-green-500/20 rounded-full text-[10px] font-bold">
-                    EARNING
+                    ACTIVE
                 </span>
             ),
         },

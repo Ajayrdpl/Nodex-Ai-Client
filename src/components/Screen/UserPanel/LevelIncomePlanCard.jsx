@@ -90,7 +90,7 @@ const LevelIncomePlanCard = ({ levelInfo, directCount, showFooterBranding = true
               Level Depth
             </div>
             <div className="bg-[#1f1705] py-3 px-4 text-amber-300">
-              Income % (ROI on ROI)
+              Level Income % (10 Levels)
             </div>
           </div>
 

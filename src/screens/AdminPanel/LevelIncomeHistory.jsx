@@ -39,7 +39,7 @@ const LevelIncomeHistory = () => {
         setAllLevelIncomeHistory([]);
       }
     } catch (err) {
-      toast.error("Failed to fetch 10-Level ROI Dividend history");
+      toast.error("Failed to fetch 10-Level Income history");
       setAllLevelIncomeHistory([]);
     } finally {
       if (!isManual) dispatch(setLoading(false));
@@ -55,7 +55,7 @@ const LevelIncomeHistory = () => {
       toast.info("No records to export");
       return;
     }
-    const headers = ["#", "Transaction ID", "User ID", "From Downline", "Depth Level", "Downline ROI ($)", "Rate (%)", "Level Income ($)", "Status", "Date"];
+    const headers = ["#", "Transaction ID", "User ID", "From Downline", "Depth Level", "Downline Package ($)", "Rate (%)", "Level Income ($)", "Status", "Date"];
     const rows = filteredIncomeHistory.map((item, idx) => [
       idx + 1,
       item.id || item._id || "",
@@ -147,7 +147,7 @@ const LevelIncomeHistory = () => {
       ),
     },
     {
-      header: "Downline ROI",
+      header: "Downline Package",
       accessor: "amount",
       cell: (row) => (
         <span className="font-medium text-white text-nowrap">
@@ -238,11 +238,11 @@ const LevelIncomeHistory = () => {
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-xs font-bold mb-2">
             <Layers size={13} className="text-indigo-400" />
-            03. 10-Level ROI Generation Engine
+            03. 10-Level Community Income Engine
           </div>
-          <h1 className="text-2xl md:text-3xl font-black text-white">10-Level ROI Dividend Reports</h1>
+          <h1 className="text-2xl md:text-3xl font-black text-white">10-Level Income Reports</h1>
           <p className="text-slate-400 text-xs sm:text-sm mt-1">
-            Real-time platform distribution audit for 10-level generation dividends across all active downlines.
+            Real-time platform distribution audit for 10-level subscription income across all active downlines.
           </p>
         </div>
 
@@ -318,7 +318,7 @@ const LevelIncomeHistory = () => {
 
       {/* Data Table */}
       <DataTable
-        title={`10-Level ROI Dividend Income History ${selectedLevel !== "all" ? `(Level ${selectedLevel})` : "(All Users)"}`}
+        title={`10-Level Community Income History ${selectedLevel !== "all" ? `(Level ${selectedLevel})` : "(All Users)"}`}
         columns={columns}
         data={filteredIncomeHistory}
         pageSize={10}

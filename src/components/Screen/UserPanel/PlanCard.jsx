@@ -157,32 +157,28 @@ const PlanCard = ({ plan, onSelect, isAdmin = false }) => {
           </div>
         </div>
 
-        {/* Row 2: Daily ROI */}
+        {/* Row 2: Level Income */}
         <div className="flex items-center justify-between gap-2 border-b border-white/5 pb-2.5">
           <div className="flex items-center gap-2 text-slate-300 text-xs font-semibold">
             <TrendingUp className="w-4 h-4 text-cyan-400 shrink-0" />
-            <span>Daily ROI</span>
+            <span>Level Income</span>
           </div>
           <div className="text-right">
-            <span className="text-lg sm:text-xl font-black text-cyan-300 font-mono drop-shadow-[0_0_8px_rgba(0,210,255,0.4)]">
-              {dailyRoi}%
+            <span className="text-base sm:text-lg font-black text-cyan-300 font-mono drop-shadow-[0_0_8px_rgba(0,210,255,0.4)]">
+              30% (10 Levels)
             </span>
           </div>
         </div>
 
-        {/* Row 3: 30 Days ROI / Maximum ROI */}
+        {/* Row 3: Binary & Booster */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-slate-300 text-xs font-semibold">
-            {isInfinity ? (
-              <Trophy className="w-4 h-4 text-purple-400 shrink-0" />
-            ) : (
-              <Calendar className="w-4 h-4 text-amber-400 shrink-0" />
-            )}
-            <span>{isInfinity ? "Maximum ROI" : "30 Days ROI"}</span>
+            <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>Binary Matching</span>
           </div>
           <div className="text-right">
-            <span className="text-lg sm:text-xl font-black text-amber-300 font-mono drop-shadow-[0_0_8px_rgba(251,191,36,0.4)]">
-              {isInfinity ? "220%" : `${thirtyDaysRoi}%`}
+            <span className="text-base sm:text-lg font-black text-amber-300 font-mono drop-shadow-[0_0_8px_rgba(251,191,36,0.4)]">
+              50% (100 Days)
             </span>
           </div>
         </div>
@@ -192,21 +188,15 @@ const PlanCard = ({ plan, onSelect, isAdmin = false }) => {
       <div className="space-y-2 mb-6 flex-grow text-xs pt-2">
         <div className="flex items-center gap-2 text-slate-300">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          <span>Maximum ROI Cap: <strong className="text-emerald-300 font-mono">220%</strong></span>
+          <span>Community Booster &amp; Bonanza: <strong className="text-emerald-300 font-mono">20%</strong></span>
         </div>
         <div className="flex items-center gap-2 text-slate-300">
           <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-          <span>
-            {minAmt >= 500 ? (
-              <strong className="text-amber-300">All 10 Levels Auto-Unlocked</strong>
-            ) : (
-              <span>Eligible for 10-Level Community Income</span>
-            )}
-          </span>
+          <span>1:1 Binary Matching Distributed Daily (11:58 PM)</span>
         </div>
         <div className="flex items-center gap-2 text-slate-300">
           <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-          <span>Principal withdrawal: 0% fee after 30 days</span>
+          <span>100% Instant Community Distribution</span>
         </div>
       </div>
 

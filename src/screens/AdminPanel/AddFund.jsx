@@ -323,7 +323,6 @@ const AddFund = () => {
         amount: numberAmount,
         packageId: selectedPackage?.id || selectedPackage?._id,
         packageTitle: selectedPackage?.title,
-        dailyRoi: selectedPackage?.dailyRoi,
         remark: remark.trim() || undefined,
       });
 
@@ -348,12 +347,10 @@ const AddFund = () => {
     }
   };
 
-  const dailyRoi = selectedPackage?.dailyRoi || 4.5;
-  const thirtyDaysRoi = selectedPackage?.thirtyDaysRoi || (dailyRoi * 30);
   const numberAmount = Number(amount) || 0;
-  const dailyEarning = ((numberAmount * dailyRoi) / 100).toFixed(2);
-  const thirtyDayEarning = ((numberAmount * thirtyDaysRoi) / 100).toFixed(2);
-  const maxRoiCap = (numberAmount * 2.2).toFixed(2);
+  const levelShare = ((numberAmount * 30) / 100).toFixed(2);
+  const binaryShare = ((numberAmount * 50) / 100).toFixed(2);
+  const boosterShare = ((numberAmount * 20) / 100).toFixed(2);
   const selectedTheme = getPackageTheme(selectedPackage?.title);
 
   // Dynamic presets for selected package
@@ -385,7 +382,7 @@ const AddFund = () => {
               Admin Package Investment / Add Fund
             </h2>
             <p className="text-slate-400 text-xs sm:text-sm mt-0.5">
-              Select user & package tier. Saves package link in database & activates 220% Max ROI Cap.
+              Select user &amp; package tier. Saves package link in database &amp; activates 30% Level, 50% Binary, and 20% Booster pools.
             </p>
           </div>
         </div>
@@ -630,34 +627,30 @@ const AddFund = () => {
                 {/* Selected Package Key Metrics */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3.5 font-mono">
                   <div className="bg-[#020817]/80 rounded-xl p-2.5 border border-white/5">
-                    <span className="text-[10px] text-slate-400 uppercase block">Investment Range</span>
+                    <span className="text-[10px] text-slate-400 uppercase block">Package Cost</span>
                     <span className="text-xs sm:text-sm font-black text-white">
-                      ${selectedPackage.min?.toLocaleString()} – ${selectedPackage.max?.toLocaleString()}
+                      ${selectedPackage.min?.toLocaleString()}{selectedPackage.max && selectedPackage.max !== selectedPackage.min ? ` – $${selectedPackage.max?.toLocaleString()}` : ""}
                     </span>
                   </div>
 
                   <div className="bg-[#020817]/80 rounded-xl p-2.5 border border-white/5">
-                    <span className="text-[10px] text-slate-400 uppercase block">Daily ROI</span>
+                    <span className="text-[10px] text-slate-400 uppercase block">Level Pool</span>
                     <span className="text-xs sm:text-sm font-black text-cyan-300">
-                      {selectedPackage.dailyRoi}% / day
+                      30% (10 Levels)
                     </span>
                   </div>
 
                   <div className="bg-[#020817]/80 rounded-xl p-2.5 border border-white/5">
-                    <span className="text-[10px] text-slate-400 uppercase block">
-                      {selectedPackage.title === "INFINITY" ? "ROI Yield" : "30 Days ROI"}
-                    </span>
+                    <span className="text-[10px] text-slate-400 uppercase block">Binary Pool</span>
                     <span className="text-xs sm:text-sm font-black text-amber-300">
-                      {selectedPackage.title === "INFINITY"
-                        ? "220% Max"
-                        : `${selectedPackage.thirtyDaysRoi}%`}
+                      50% (100 Days)
                     </span>
                   </div>
 
                   <div className="bg-[#020817]/80 rounded-xl p-2.5 border border-white/5">
-                    <span className="text-[10px] text-slate-400 uppercase block">Max ROI Cap</span>
+                    <span className="text-[10px] text-slate-400 uppercase block">Booster Pool</span>
                     <span className="text-xs sm:text-sm font-black text-emerald-400">
-                      220%
+                      20%
                     </span>
                   </div>
                 </div>
@@ -758,27 +751,25 @@ const AddFund = () => {
               </div>
 
               <div className="flex justify-between items-center text-slate-300">
-                <span>Daily Trading ROI ({dailyRoi}% / day):</span>
+                <span>10-Level Income Pool (30%):</span>
                 <span className="font-bold text-cyan-300 font-mono text-sm">
-                  +${dailyEarning} / day
+                  +${levelShare} USDT
                 </span>
               </div>
 
               <div className="flex justify-between items-center text-slate-300">
-                <span>
-                  {selectedPackage?.title === "INFINITY" ? "Maximum ROI Yield:" : `30 Days Estimated Yield (${thirtyDaysRoi}%):`}
-                </span>
+                <span>Binary Matching Pool (50% • 100 Days):</span>
                 <span className="font-bold text-amber-300 font-mono text-sm">
-                  +${thirtyDayEarning} USDT
+                  +${binaryShare} USDT
                 </span>
               </div>
 
               <div className="flex justify-between items-center text-slate-300">
                 <span className="flex items-center gap-1.5">
-                  <Rocket className="w-3.5 h-3.5 text-emerald-400" /> Maximum ROI Cap (220%):
+                  <Rocket className="w-3.5 h-3.5 text-emerald-400" /> Community Booster &amp; Bonanza (20%):
                 </span>
                 <span className="font-bold text-emerald-400 font-mono text-sm">
-                  +${maxRoiCap} USDT
+                  +${boosterShare} USDT
                 </span>
               </div>
 
@@ -804,7 +795,7 @@ const AddFund = () => {
 
           <p className="text-[11px] text-slate-500 text-center flex items-center justify-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Assigns package ID in DB, links transaction, activates daily ROI cron & capping</span>
+            <span>Assigns package ID in DB, links transaction, activates ID &amp; distributes pool shares</span>
           </p>
         </form>
       </div>

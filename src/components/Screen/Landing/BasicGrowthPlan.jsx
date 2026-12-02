@@ -2,10 +2,8 @@ import { TrendingUp, Calendar, DollarSign, Target } from "lucide-react";
 
 export default function BasicGrowthPlan() {
   const rows = [
-    { investment: "$10 – $1,000", roi: "5% – 7%", days: "30", total: "150% – 210%", badge: "Starter" },
-    { investment: "$1,100 – $5,000", roi: "7% – 9%", days: "30", total: "210% – 270%", badge: "Bronze" },
-    { investment: "$5,100 – $10,000", roi: "9% – 11%", days: "30", total: "270% – 330%", badge: "Silver" },
-    { investment: "$10,100+", roi: "10% – 13%", days: "30", total: "300% – 390%", badge: "Gold" },
+    { investment: "$25 USDT", allocation: "30% (10 Levels)", duration: "Lifetime", total: "50% Binary + 20% Booster", badge: "Lifetime Node" },
+    { investment: "$100 USDT", allocation: "5% Direct Ref", duration: "Loop Cycle", total: "$150 Cycle Payout", badge: "Node Wonder" },
   ];
 
   return (
@@ -18,14 +16,14 @@ export default function BasicGrowthPlan() {
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/10 to-blue-400/10 border border-blue-400/30 text-sm text-blue-300 mb-6">
             <TrendingUp size={16} />
-            <span>Investment Plans</span>
+            <span>Official Programs</span>
           </div>
           <h1 className="text-4xl md:text-6xl font-bold mb-4">
             <span className="bg-gradient-to-r from-primary-blue via-neutral-white to-accent-purple bg-clip-text text-transparent">
-              Basic Growth Plan
+              NODEXAI Package Plan
             </span>
           </h1>
-          <p className="text-gray-300 text-lg">Monthly Trading Income Returns</p>
+          <p className="text-gray-300 text-lg">100% Community-Distributed Architecture</p>
         </div>
 
         {/* Stats Cards */}
@@ -35,27 +33,27 @@ export default function BasicGrowthPlan() {
               <div className="p-2 rounded-lg bg-blue-500/20">
                 <Calendar className="text-blue-400" size={20} />
               </div>
-              <span className="text-sm text-gray-400">Duration</span>
+              <span className="text-sm text-gray-400">Binary Duration</span>
             </div>
-            <p className="text-2xl font-bold text-white">30 Days</p>
+            <p className="text-2xl font-bold text-white">Up to 100 Days</p>
           </div>
           <div className="p-6 rounded-2xl bg-gradient-to-br from-blue-900/30 to-black/30 border border-blue-500/30 backdrop-blur-xl">
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2 rounded-lg bg-blue-500/20">
                 <DollarSign className="text-blue-400" size={20} />
               </div>
-              <span className="text-sm text-gray-400">Min Investment</span>
+              <span className="text-sm text-gray-400">ID Activation</span>
             </div>
-            <p className="text-2xl font-bold text-white">$1 USDT</p>
+            <p className="text-2xl font-bold text-white">$25 USDT</p>
           </div>
           <div className="p-6 rounded-2xl bg-gradient-to-br from-blue-900/30 to-black/30 border border-blue-500/30 backdrop-blur-xl">
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2 rounded-lg bg-blue-500/20">
                 <Target className="text-blue-400" size={20} />
               </div>
-              <span className="text-sm text-gray-400">Max ROI</span>
+              <span className="text-sm text-gray-400">Pool Allocation</span>
             </div>
-            <p className="text-2xl font-bold text-white">13% Monthly</p>
+            <p className="text-2xl font-bold text-white">100% On-Chain</p>
           </div>
         </div>
 
@@ -63,11 +61,11 @@ export default function BasicGrowthPlan() {
         <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-br from-blue-900/20 to-black/40 backdrop-blur-2xl overflow-hidden shadow-2xl">
           {/* Header */}
           <div className="grid grid-cols-5 bg-gradient-to-r from-blue-600/20 to-blue-600/20 border-b border-blue-400/30">
-            <div className="p-6 font-bold text-blue-200">Tier</div>
-            <div className="p-6 font-bold text-blue-200">Investment Range</div>
-            <div className="p-6 text-center font-bold text-blue-200">Monthly Trading Income</div>
-            <div className="p-6 text-center font-bold text-blue-200">Duration</div>
-            <div className="p-6 text-right font-bold text-blue-200">Total Return</div>
+            <div className="p-6 font-bold text-blue-200">Program</div>
+            <div className="p-6 font-bold text-blue-200">Entry Cost</div>
+            <div className="p-6 text-center font-bold text-blue-200">Level / Referral</div>
+            <div className="p-6 text-center font-bold text-blue-200">Cycle</div>
+            <div className="p-6 text-right font-bold text-blue-200">Reward Pool</div>
           </div>
 
           {/* Rows */}
@@ -86,14 +84,14 @@ export default function BasicGrowthPlan() {
               </div>
               <div className="p-6 flex items-center justify-center">
                 <span className="px-4 py-2 rounded-lg bg-blue-500/20 text-blue-300 font-bold border border-blue-500/30">
-                  {row.roi}
+                  {row.allocation}
                 </span>
               </div>
               <div className="p-6 flex items-center justify-center text-gray-300">
-                {row.days} Days
+                {row.duration}
               </div>
               <div className="p-6 flex items-center justify-end">
-                <span className="px-4 py-2 rounded-lg bg-blue-500/20 text-blue-300 font-bold text-lg border border-blue-500/30 group-hover:scale-110 transition-transform">
+                <span className="px-4 py-2 rounded-lg bg-blue-500/20 text-blue-300 font-bold text-sm border border-blue-500/30 group-hover:scale-105 transition-transform">
                   {row.total}
                 </span>
               </div>
@@ -104,7 +102,7 @@ export default function BasicGrowthPlan() {
         {/* Footer Note */}
         <div className="mt-8 p-6 rounded-2xl bg-gradient-to-r from-blue-900/20 to-blue-900/20 border border-blue-500/30 backdrop-blur-xl">
           <p className="text-sm text-gray-300 text-center">
-            💡 <span className="font-semibold text-white">Note:</span> All returns are calculated daily and can be withdrawn anytime. Roi returns with capital up to 30 days.
+            <span className="font-semibold text-white">Note:</span> Every $25 subscription is distributed 100% across Level Income (30%), Binary Matching Pool (50%), and Community Booster &amp; Bonanza (20%).
           </p>
         </div>
       </div>

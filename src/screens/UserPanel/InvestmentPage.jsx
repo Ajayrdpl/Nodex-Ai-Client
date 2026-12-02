@@ -34,7 +34,6 @@ export const NODEXAI_PACKAGES = [
     minAmount: 25,
     maxAmount: 25,
     percentage: 100,
-    dailyRoi: 0,
     iconType: "gem",
     color: "#D6A83A",
     badgeText: "COMPULSORY TO ACTIVATE ID",

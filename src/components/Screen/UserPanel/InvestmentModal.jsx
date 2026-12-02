@@ -12,12 +12,8 @@ const InvestmentModal = ({ plan, onClose }) => {
   const dispatch = useDispatch();
   const userInfo = useSelector((state) => state?.isLoggedUser?.data);
 
-  const actualMinimum = Number(plan?.minAmount || plan?.min || 10);
+  const actualMinimum = Number(plan?.minAmount || plan?.min || 25);
   const actualMaximum = plan?.maxAmount && plan.maxAmount !== Infinity ? Number(plan.maxAmount) : (plan?.max && plan.max !== Infinity ? Number(plan.max) : 25000);
-
-  const dailyRoiPercent = Number(plan?.dailyRoi || plan?.percentage || 4.5);
-  const thirtyDaysRoiPercent = Number(plan?.thirtyDaysRoi || plan?.monthlyRoi || (dailyRoiPercent * 30));
-  const maxRoiCapPercent = 220;
 
   const [amount, setAmount] = useState(actualMinimum);
   const [isLoading, setIsLoading] = useState(false);
@@ -43,9 +39,9 @@ const InvestmentModal = ({ plan, onClose }) => {
   const isAmountValid = numberAmount >= actualMinimum && numberAmount <= actualMaximum;
 
   // Live Calculations matching image & PDF
-  const dailyRoiAmount = ((numberAmount * dailyRoiPercent) / 100).toFixed(2);
-  const thirtyDaysRoiAmount = ((numberAmount * thirtyDaysRoiPercent) / 100).toFixed(2);
-  const maxRoiCapAmount = (numberAmount * (maxRoiCapPercent / 100)).toFixed(2);
+  const levelIncomeShare = ((numberAmount * 30) / 100).toFixed(2);
+  const binaryPoolShare = ((numberAmount * 50) / 100).toFixed(2);
+  const boosterShare = ((numberAmount * 20) / 100).toFixed(2);
 
   // Dynamic presets
   const presets = plan?.presetAmounts || [
@@ -275,28 +271,28 @@ const InvestmentModal = ({ plan, onClose }) => {
           </div>
         </div>
 
-        {/* Live Calculation Card */}
+        {/* Live Allocation Breakdown Card */}
         <div className="bg-[#020817]/90 border border-cyan-500/20 p-4 rounded-2xl space-y-2.5 text-xs">
           <div className="flex justify-between items-center pb-2 border-b border-cyan-500/15">
             <span className="text-slate-400 flex items-center gap-1.5 font-semibold">
-              <TrendingUp className="w-4 h-4 text-cyan-400" /> Daily ROI ({dailyRoiPercent}% / Day):
+              <TrendingUp className="w-4 h-4 text-cyan-400" /> 10-Level Income Pool (30%):
             </span>
             <strong className="text-cyan-300 text-sm font-black font-mono">
-              +${dailyRoiAmount} / day
+              ${levelIncomeShare}
             </strong>
           </div>
 
           <div className="flex justify-between items-center text-slate-300">
-            <span className="text-slate-400">30 Days ROI ({thirtyDaysRoiPercent}%):</span>
-            <strong className="text-amber-300 font-bold font-mono">${thirtyDaysRoiAmount}</strong>
+            <span className="text-slate-400">Binary Matching Pool (50% • 100 Days):</span>
+            <strong className="text-amber-300 font-bold font-mono">${binaryPoolShare}</strong>
           </div>
 
           <div className="flex justify-between items-center text-slate-300">
             <span className="text-slate-400 flex items-center gap-1.5">
               <Rocket className="w-3.5 h-3.5 text-emerald-400" />
-              Maximum ROI Cap ({maxRoiCapPercent}%):
+              Community Booster &amp; Bonanza (20%):
             </span>
-            <strong className="text-emerald-400 font-bold font-mono">${maxRoiCapAmount}</strong>
+            <strong className="text-emerald-400 font-bold font-mono">${boosterShare}</strong>
           </div>
 
           {numberAmount >= 500 && (

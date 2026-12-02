@@ -158,13 +158,13 @@ const DepositCardPage = () => {
 
         <div className="neon-glow-card p-5 border border-amber-400/30">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-amber-300 text-xs font-black uppercase tracking-wider">ROI & Profit Wallet</span>
+            <span className="text-amber-300 text-xs font-black uppercase tracking-wider">Income &amp; Profit Wallet</span>
             <div className="w-8 h-8 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
           <p className="text-2xl md:text-3xl font-black text-amber-300 font-mono drop-shadow-[0_0_10px_rgba(251,191,36,0.3)]">{getMoneySymbol()}{Number(walletBalance.roiWallet).toFixed(2)}</p>
-          <span className="text-[11px] text-slate-400 mt-1 block">Available trading profit balance</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">Available income balance</span>
         </div>
 
         <div className="neon-glow-card p-5 border border-emerald-400/30">
@@ -314,7 +314,7 @@ const DepositCardPage = () => {
                 required
               />
               <span className="text-[11px] text-slate-400 mt-1 block">
-                Minimum: $10 (Activates 1.0% Daily ROI & 3X / 5X Capping) | Available: <strong className="text-amber-300">${Number(p2pBalance).toFixed(2)}</strong>
+                Minimum: $25 (Activates Member ID &amp; NODEXAI Plan Benefits) | Available: <strong className="text-amber-300">${Number(p2pBalance).toFixed(2)}</strong>
               </span>
             </div>
 

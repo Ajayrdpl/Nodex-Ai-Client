@@ -30,8 +30,8 @@ const faqs = [
     a: "NODEXAI is a community-focused decentralized finance ecosystem built around blockchain and smart contract technology on BNB Smart Chain.",
   },
   {
-    q: "What packages are available and what is the Daily ROI?",
-    a: "There are six packages: Nova ($10-$200 | 4.5% daily), Vantage ($250-$500 | 5.0% daily), Nexus ($550-$2,000 | 5.5% daily), Prime ($2,500-$5,000 | 6.0% daily), Titan ($5,500-$10,000 | 6.5% daily), and Infinity ($10,500-$25,000 | 7.5% daily). All packages have a Maximum ROI Cap of 220%.",
+    q: "What packages are available in NODEXAI?",
+    a: "NODEXAI offers the official $25 Lifetime Node Subscription (distributing 30% across 10 Levels, 50% Binary Matching up to 100 Days, and 20% Community Booster & Bonanza) plus the optional $100 Node Wonder Loop Program ($150 cycle payout + 5% referral bonus).",
   },
   {
     q: "How does the 12% Direct Booster work?",

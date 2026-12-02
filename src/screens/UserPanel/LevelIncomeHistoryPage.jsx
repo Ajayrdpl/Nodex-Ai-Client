@@ -129,7 +129,7 @@ const LevelIncomeHistoryPage = () => {
       "Transaction ID",
       "Level",
       "From User",
-      "Downline ROI Amount ($)",
+      "Downline Package ($)",
       "Commission (%)",
       "Level Income ($)",
       "Status",
@@ -279,7 +279,7 @@ const LevelIncomeHistoryPage = () => {
       ),
     },
     {
-      header: "Downline ROI ($)",
+      header: "Downline Package ($)",
       accessor: "amount",
       cell: (row) => (
         <span className="font-mono text-slate-200 font-bold">

@@ -250,28 +250,6 @@ const ActiveUsers = () => {
       },
     },
     {
-      header: "User ROI Status",
-      accessor: "roi",
-      cell: (row) => {
-        return row?.roiGenerate === true ? (
-          <span
-            className="font-semibold text-green-400"
-            onClick={() => handleRoiGenerate(row?._id)}
-          >
-            <i class="fa-solid fa-toggle-on"></i>
-          </span>
-        ) : (
-          <span
-            className="font-semibold text-red-400"
-            onClick={() => handleRoiGenerate(row?._id)}
-          >
-            <i class="fa-solid fa-toggle-off"></i>
-          </span>
-        );
-      },
-    },
-
-    {
       header: "Date",
       accessor: "date",
       cell: (row) => (

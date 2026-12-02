@@ -164,7 +164,7 @@ const PlanReinvestment = () => {
                                 className="w-full bg-slate-800/60 border border-slate-700 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                             >
                                 {plans.map(p => (
-                                    <option key={p._id} value={p._id}>{p.title} ({p.dailyRoi}% ROI)</option>
+                                    <option key={p._id} value={p._id}>{p.title} (${p.minAmount || 25})</option>
                                 ))}
                             </select>
                         </div>
@@ -224,7 +224,7 @@ const PlanReinvestment = () => {
                         <div className="mt-6 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
                             <p className="text-xs text-blue-300">
                                 <i className="fa-solid fa-info-circle mr-2"></i>
-                                Reinvesting into a plan will add to your total investment and start generating ROI based on the selected plan's individual percentage.
+                                Reinvesting into a package upgrades your active node subscription and unlocks network level, binary matching, and community booster rewards.
                             </p>
                         </div>
                     </div>

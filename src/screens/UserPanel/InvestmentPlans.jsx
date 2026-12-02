@@ -90,46 +90,46 @@ const InvestmentPlans = () => {
       ),
     },
     {
-      header: "Daily Yield",
-      accessor: "dailyRoi",
-      cell: (row) => (
+      header: "Level Income",
+      accessor: "levelShare",
+      cell: () => (
         <div className="flex flex-col">
           <span className="text-cyan-300 font-black text-base font-mono">
-            {row.dailyRoi}% / day
+            30% (10 Levels)
           </span>
-          <span className="text-[10px] text-slate-400">Credited every 24h</span>
+          <span className="text-[10px] text-slate-400">L1 10% • L2 5% • L3 3%</span>
         </div>
       ),
     },
     {
-      header: "Investment Range",
+      header: "Subscription Amount",
       accessor: "min",
       cell: (row) => (
         <div className="flex flex-col">
           <span className="text-white font-bold text-sm font-mono">
-            ${row.min?.toLocaleString()} – ${row.max?.toLocaleString()}
+            ${row.min?.toLocaleString()}{row.max && row.max !== row.min ? ` – $${row.max?.toLocaleString()}` : ""}
           </span>
           <span className="text-[10px] text-amber-300 font-medium">USDT (BEP-20)</span>
         </div>
       ),
     },
     {
-      header: "30 Days ROI",
-      accessor: "thirtyDaysRoi",
-      cell: (row) => (
+      header: "Binary Matching",
+      accessor: "binaryShare",
+      cell: () => (
         <span className="text-amber-400 font-black text-base font-mono">
-          {row.thirtyDaysRoi}%
+          50% • 100 Days
         </span>
       ),
     },
     {
-      header: "Return Cap",
-      accessor: "totalRoi",
+      header: "Booster Pool",
+      accessor: "boosterShare",
       cell: () => (
         <div className="flex items-center gap-1.5">
           <Rocket className="w-3.5 h-3.5 text-emerald-400" />
           <span className="text-emerald-400 font-black text-sm font-mono">
-            220% Max
+            20% Bonus
           </span>
         </div>
       ),
@@ -161,14 +161,14 @@ const InvestmentPlans = () => {
               <Sparkles className="w-3 h-3 text-amber-400" /> NODEXAI
             </span>
             <span className="px-3 py-1 bg-amber-500/10 text-amber-300 rounded-full text-[10px] font-black uppercase tracking-widest border border-amber-500/30 font-mono">
-              4.5% – 7.5% DAILY ROI • 220% CAP
+              30% LEVEL • 50% BINARY • 20% BOOSTER
             </span>
           </div>
           <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-wider font-['Orbitron',monospace]">
-            Investment Packages
+            Subscription Packages
           </h1>
           <p className="text-slate-400 text-sm max-w-xl">
-            Choose your trading package to receive automated daily USDT yields. Overall returns capped at 220% with instant settlements on BNB Smart Chain.
+            Activate your Lifetime Node Subscription with USDT (BEP-20) to unlock 10-Level Income, Binary Pair Matching, and Community Booster rewards.
           </p>
         </div>
 
@@ -246,15 +246,15 @@ const InvestmentPlans = () => {
         </div>
       )}
 
-      {/* Bottom Floating Rocket Badge matching Image 2 */}
+      {/* Bottom Floating Badge */}
       <div className="pt-4 flex justify-center">
         <div className="inline-flex items-center gap-4 px-6 sm:px-10 py-3.5 rounded-full bg-gradient-to-r from-[#031533] via-[#05214d] to-[#031533] border-2 border-cyan-400/50 shadow-[0_0_35px_rgba(0,210,255,0.35)]">
           <Rocket className="w-6 h-6 text-amber-300 animate-bounce" />
           <span className="font-['Orbitron',monospace] font-black text-sm sm:text-base tracking-widest text-white uppercase">
-            MAXIMUM ROI CAP
+            COMMUNITY ALLOCATION
           </span>
           <span className="text-xl sm:text-2xl font-mono font-black text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.6)]">
-            220%
+            100%
           </span>
         </div>
       </div>

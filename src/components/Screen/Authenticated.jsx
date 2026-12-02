@@ -210,7 +210,7 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedUserRouters.TRADING_INCOME_HISTORY}
-              element={<TradingIncomeHistory />}
+              element={<Navigate to={AuthenticatedUserRouters.INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedUserRouters.RANK_REWARD_HISTORY}
@@ -266,11 +266,11 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedUserRouters.ROI_HISTORY}
-              element={<UserRoiHistory />}
+              element={<Navigate to={AuthenticatedUserRouters.INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedUserRouters.GENERATION_ROI_HISTORY}
-              element={<GenerationRoiHistory />}
+              element={<Navigate to={AuthenticatedUserRouters.LEVEL_INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedUserRouters.REQUEST_DEPOSIT}
@@ -318,7 +318,7 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedUserRouters.ROI_INCOME}
-              element={<UserROIIncome />}
+              element={<Navigate to={AuthenticatedUserRouters.INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedUserRouters.SINGLE_LEG_INCOME}
@@ -326,7 +326,7 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedUserRouters.FIXED_STAKING_YIELD}
-              element={<FixedStakingYield />}
+              element={<Navigate to={AuthenticatedUserRouters.INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedUserRouters.AWARD_REWARDS}
@@ -338,7 +338,7 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedUserRouters.TOKEN_POCKET_STAKING}
-              element={<TokenPocketStaking />}
+              element={<Navigate to={AuthenticatedUserRouters.DASHBOARD} replace />}
             />
             <Route
               path={AuthenticatedUserRouters.MANUAL_PAYMENT}
@@ -346,7 +346,7 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedUserRouters.STAKING_HISTORY}
-              element={<StakingHistory />}
+              element={<Navigate to={AuthenticatedUserRouters.INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedUserRouters.ROYALTY_CLUB_INCOME}
@@ -451,7 +451,7 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedAdminRouters.ROI_INCOME}
-              element={<ROIIncome />}
+              element={<Navigate to={AuthenticatedAdminRouters.INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedAdminRouters.SINGLE_LEG_INCOME}
@@ -532,11 +532,11 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedAdminRouters.TRADING_INCOME_HISTORY}
-              element={<TradingList />}
+              element={<Navigate to={AuthenticatedAdminRouters.INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedAdminRouters.FIXED_STAKING_YIELD}
-              element={<FixedStakingYield />}
+              element={<Navigate to={AuthenticatedAdminRouters.INCOME_HISTORY} replace />}
             />
             <Route
               path={AuthenticatedAdminRouters.MANUAL_PAYMENT_REQUESTS}

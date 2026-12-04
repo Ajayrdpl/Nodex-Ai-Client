@@ -1118,3 +1118,12 @@ export const getAdminNodeWonderQueueApi = async (params = {}) => {
     return error?.response?.data || error;
   }
 };
+
+export const adminActivateNodeWonderApi = async (payload) => {
+  try {
+    const response = await Axios.post(`${adminApi}/node-wonder/activate`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Node Wonder activation failed" };
+  }
+};

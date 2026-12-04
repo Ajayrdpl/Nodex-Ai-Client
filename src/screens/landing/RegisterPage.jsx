@@ -14,7 +14,17 @@ import {
   LandingRouters,
 } from "../../constants/routes";
 import { MainContent } from "../../constants/mainContent";
-import { User, Mail, Wallet, UserPlus, CheckCircle2, ShieldCheck, ArrowRight } from "lucide-react";
+import { User, Mail, Wallet, UserPlus, CheckCircle2, ShieldCheck, ArrowRight, Lock, Eye, EyeOff, Phone, Sparkles } from "lucide-react";
+
+const generateDummyWallet = () => {
+  const bytes = new Uint8Array(20);
+  if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 20; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  return "0x" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+};
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -25,6 +35,8 @@ const RegisterPage = () => {
   const [sponsorError, setSponsorError] = useState("");
   const [sponsorLoading, setSponsorLoading] = useState(false);
   const [isLegLocked, setIsLegLocked] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [formData, setFormData] = useState({
     referral: "",
@@ -32,6 +44,9 @@ const RegisterPage = () => {
     walletAddress: "",
     username: "",
     email: "",
+    mobile: "",
+    password: "",
+    confirmPassword: "",
   });
 
   const [errors, setErrors] = useState({});
@@ -151,11 +166,26 @@ const RegisterPage = () => {
       isValid = false;
     }
 
-    if (!formData.walletAddress.trim()) {
-      validationErrors.walletAddress = "Please connect your Web3 wallet";
+    if (formData.mobile.trim() && !/^[0-9]{7,15}$/.test(formData.mobile.trim())) {
+      validationErrors.mobile = "Enter a valid 7-15 digit phone number";
       isValid = false;
-    } else {
-      const walletErr = validateWalletAddress(formData.walletAddress);
+    }
+
+    if (!formData.password.trim()) {
+      validationErrors.password = "Password is required";
+      isValid = false;
+    } else if (formData.password.trim().length < 6) {
+      validationErrors.password = "Password must be at least 6 characters";
+      isValid = false;
+    }
+
+    if (formData.confirmPassword !== formData.password) {
+      validationErrors.confirmPassword = "Passwords do not match";
+      isValid = false;
+    }
+
+    if (formData.walletAddress.trim()) {
+      const walletErr = validateWalletAddress(formData.walletAddress.trim());
       if (walletErr) {
         validationErrors.walletAddress = walletErr;
         isValid = false;
@@ -167,7 +197,7 @@ const RegisterPage = () => {
   };
 
   const handleRegisterClick = async (connectedWallet) => {
-    const walletToUse = connectedWallet || formData.walletAddress;
+    const walletToUse = (connectedWallet || formData.walletAddress || "").trim();
     try {
       dispatch(setLoading(true));
       const response = await createUserApi({
@@ -176,8 +206,9 @@ const RegisterPage = () => {
         leg: formData.position || "LEFT",
         username: formData.username.trim(),
         email: formData.email.trim(),
-        walletAddress: walletToUse,
-        password: walletToUse,
+        mobile: formData.mobile.trim() || undefined,
+        walletAddress: walletToUse || undefined,
+        password: formData.password.trim(),
       });
 
       if (response?.success) {
@@ -412,28 +443,113 @@ const RegisterPage = () => {
               </div>
             </div>
 
-            {/* Wallet Address (Web3 Connect) */}
+            {/* Mobile (Optional) */}
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                <Wallet className="w-3.5 h-3.5 text-amber-400" />
-                BNB Smart Chain Wallet <span className="text-rose-400">*</span>
+                <Phone className="w-3.5 h-3.5 text-cyan-400" />
+                Mobile Number <span className="text-slate-500 text-[10px]">(Optional)</span>
               </label>
+              <input
+                type="tel"
+                placeholder="Enter mobile number (optional)"
+                className="w-full px-4 py-3 rounded-xl bg-[#06142a]/80 border border-cyan-500/25 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
+                value={formData.mobile}
+                onChange={(e) => handleChange(e, "mobile")}
+              />
+              {errors.mobile && <p className="text-rose-400 text-[11px] mt-1">{errors.mobile}</p>}
+            </div>
+
+            {/* Password & Confirm Password Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-cyan-400" />
+                  Password <span className="text-rose-400">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Min 6 characters"
+                    className="w-full px-4 py-3 pr-10 rounded-xl bg-[#06142a]/80 border border-cyan-500/25 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
+                    value={formData.password}
+                    onChange={(e) => handleChange(e, "password")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {errors.password && <p className="text-rose-400 text-[11px] mt-1">{errors.password}</p>}
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-cyan-400" />
+                  Confirm Password <span className="text-rose-400">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Re-enter password"
+                    className="w-full px-4 py-3 pr-10 rounded-xl bg-[#06142a]/80 border border-cyan-500/25 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
+                    value={formData.confirmPassword}
+                    onChange={(e) => handleChange(e, "confirmPassword")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 cursor-pointer"
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {errors.confirmPassword && <p className="text-rose-400 text-[11px] mt-1">{errors.confirmPassword}</p>}
+              </div>
+            </div>
+
+            {/* Wallet Address (Manual / Dummy OR Web3 DApp Connect) */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                  <Wallet className="w-3.5 h-3.5 text-amber-400" />
+                  BEP-20 Wallet Address <span className="text-slate-400 text-[10px]">(DApp / Manual / Dummy)</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const dummy = generateDummyWallet();
+                    setFormData((prev) => ({ ...prev, walletAddress: dummy }));
+                    if (errors.walletAddress) setErrors((prev) => ({ ...prev, walletAddress: "" }));
+                    toast.info("Dummy wallet address generated!");
+                  }}
+                  className="text-[11px] font-semibold text-amber-300 hover:text-amber-200 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  <span>Use Dummy Address</span>
+                </button>
+              </div>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Connect Web3 wallet to bind address"
-                  readOnly
-                  className="w-full px-4 py-3 pr-32 rounded-xl bg-[#06142a]/90 border border-cyan-500/25 text-cyan-300 font-mono text-xs sm:text-sm placeholder-slate-500 cursor-not-allowed truncate"
+                  placeholder="Enter 0x... address, leave blank for auto-dummy, or connect DApp"
+                  className="w-full px-4 py-3 pr-32 rounded-xl bg-[#06142a]/90 border border-cyan-500/25 text-cyan-300 font-mono text-xs sm:text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
                   value={formData.walletAddress}
+                  onChange={(e) => handleChange(e, "walletAddress")}
                 />
                 <button
                   type="button"
                   onClick={() => setShowWalletModal(true)}
                   className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 transition-all shadow-[0_0_12px_rgba(0,210,255,0.3)] cursor-pointer"
                 >
-                  {formData.walletAddress ? "Change" : "Connect"}
+                  {formData.walletAddress ? "DApp" : "Connect DApp"}
                 </button>
               </div>
+              <p className="text-[10px] text-slate-400">
+                Enter any 0x BEP-20 / dummy address, leave empty for auto-generated dummy wallet, or connect MetaMask / SafePal / TrustWallet.
+              </p>
               {errors.walletAddress && (
                 <p className="text-rose-400 text-[11px] mt-1">{errors.walletAddress}</p>
               )}

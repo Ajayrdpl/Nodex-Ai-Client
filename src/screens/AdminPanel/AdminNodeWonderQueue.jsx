@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
+import Swal from "sweetalert2";
 import {
   Layers,
   Sparkles,
@@ -15,12 +16,20 @@ import {
   ArrowRight,
   ShieldCheck,
   Zap,
+  ChevronDown,
+  X,
+  UserCheck,
+  Rocket,
 } from "lucide-react";
 
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 import StatCard from "../../components/Screen/UserPanel/StatCard";
 import { setLoading } from "../../redux/slices/loadingSlice";
-import { getAdminNodeWonderQueueApi } from "../../api/admin.api";
+import {
+  getAdminNodeWonderQueueApi,
+  adminActivateNodeWonderApi,
+  getAllUsersList,
+} from "../../api/admin.api";
 import Pagination from "../../components/Screen/UserPanel/Pagination";
 
 const AdminNodeWonderQueue = () => {
@@ -39,6 +48,14 @@ const AdminNodeWonderQueue = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [copiedId, setCopiedId] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Admin $100 Node Wonder Loop Investment / Activation states
+  const [usersList, setUsersList] = useState([]);
+  const [userSearch, setUserSearch] = useState("");
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [activating, setActivating] = useState(false);
+  const dropdownRef = useRef(null);
 
   const fetchData = useCallback(
     async (isManual = false) => {
@@ -80,6 +97,100 @@ const AdminNodeWonderQueue = () => {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  const fetchUsers = useCallback(async () => {
+    try {
+      const res = await getAllUsersList();
+      const rawUsers = Array.isArray(res?.data?.users)
+        ? res.data.users
+        : Array.isArray(res?.data)
+        ? res.data
+        : [];
+      setUsersList(rawUsers);
+    } catch (err) {
+      console.error("Failed to fetch users list:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsUserDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  const filteredUsers = usersList.filter((u) => {
+    const q = userSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (u?.username || "").toLowerCase().includes(q) ||
+      (u?.id || "").toLowerCase().includes(q) ||
+      (u?.email || "").toLowerCase().includes(q) ||
+      (u?.account || "").toLowerCase().includes(q)
+    );
+  });
+
+  const handleAdminNodeWonderActivate = async () => {
+    if (!selectedUser?._id) {
+      toast.warning("Please select a user first.");
+      return;
+    }
+
+    const confirm = await Swal.fire({
+      title: "Invest / Activate $100 Node Wonder Loop?",
+      html: `
+        <div style="text-align:left;font-size:13px;line-height:1.6;">
+          <p><strong>User:</strong> ${selectedUser.username || "—"} (${selectedUser.id || "—"})</p>
+          <p><strong>Package:</strong> $100 Node Wonder Loop</p>
+          <hr style="margin:8px 0;border-color:#334155;" />
+          <p style="color:#c084fc;">• Enters the EXACT same global 2:1 FIFO queue ($150 cycle payout).</p>
+          <p style="color:#34d399;">• Pays 5% ($5.00) referral bonus to sponsor &amp; enforces all 72h / 24h / Cycle 5 rules.</p>
+        </div>
+      `,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#9333EA",
+      cancelButtonColor: "#475569",
+      confirmButtonText: "Activate $100 Entry",
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    try {
+      setActivating(true);
+      dispatch(setLoading(true));
+      const res = await adminActivateNodeWonderApi({ userId: selectedUser._id });
+      if (res?.success) {
+        await Swal.fire({
+          icon: "success",
+          title: "Node Wonder Loop $100 Activated!",
+          text: res.message,
+          confirmButtonColor: "#10B981",
+        });
+        setSelectedUser(null);
+        setUserSearch("");
+        await Promise.all([fetchData(true), fetchUsers()]);
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Condition Check Failed",
+          text: res?.message || "User is not eligible for Node Wonder Loop entry.",
+        });
+      }
+    } catch (err) {
+      toast.error(err?.message || "Failed to activate Node Wonder Loop");
+    } finally {
+      setActivating(false);
+      dispatch(setLoading(false));
+    }
+  };
 
   const handleCopy = (text, id) => {
     navigator.clipboard.writeText(text);
@@ -251,12 +362,159 @@ const AdminNodeWonderQueue = () => {
         ))}
       </div>
 
+      {/* Admin $100 Node Wonder Loop Activation Panel (Same Global Rules & $150 Payout Engine) */}
+      <div className="p-6 rounded-3xl bg-gradient-to-r from-[#140a2b] via-[#0d051f] to-[#080314] border border-purple-500/40 shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-purple-500/20 pb-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-purple-300">
+              <Rocket className="w-3.5 h-3.5 text-amber-400" />
+              <span>Admin $100 Node Wonder Loop Investment</span>
+            </div>
+            <h2 className="text-lg font-extrabold text-white mt-0.5 font-['Orbitron',monospace]">
+              Activate / Reinvest $100 From Admin (Same Global $150 Queue)
+            </h2>
+          </div>
+          <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono font-bold self-start">
+            All User Conditions Enforced
+          </span>
+        </div>
+
+        <p className="text-xs text-slate-300 font-mono leading-relaxed">
+          Runs identical business rules to User Panel investment: requires <strong>$25 Active ID</strong>, validates <strong>72h entry window</strong> &amp; <strong>24h reinvest window</strong>, enforces <strong>Cycle 1–4 / Cycle 5 (1 Direct)</strong> condition, pays <strong>5% ($5.00)</strong> sponsor referral bonus, and triggers global <strong>2:1 ($150)</strong> queue progression.
+        </p>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <div className="lg:col-span-7 space-y-1.5" ref={dropdownRef}>
+            <label className="text-xs font-mono font-bold text-slate-300 block">
+              Select Active User / Member
+            </label>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsUserDropdownOpen((prev) => !prev)}
+                className="w-full px-4 py-3 rounded-xl bg-[#070210] border border-purple-500/35 hover:border-purple-400 text-left flex items-center justify-between gap-2 text-xs font-mono cursor-pointer transition"
+              >
+                {selectedUser ? (
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 font-bold">
+                      {selectedUser.id}
+                    </span>
+                    <span className="text-white font-bold truncate">{selectedUser.username}</span>
+                    <span className="text-slate-400 truncate">
+                      • {selectedUser.active?.isActive ? "$25 Active" : "Inactive ID"} •{" "}
+                      {selectedUser.nodeWonderInfo?.status || "NONE"} (Cycles:{" "}
+                      {selectedUser.nodeWonderInfo?.totalCyclesCompleted || 0})
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-slate-400">
+                    Search user by username, ID, email or wallet...
+                  </span>
+                )}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {selectedUser && (
+                    <span
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedUser(null);
+                      }}
+                      className="text-slate-400 hover:text-rose-400 p-0.5"
+                    >
+                      <X className="w-4 h-4" />
+                    </span>
+                  )}
+                  <ChevronDown className="w-4 h-4 text-purple-300" />
+                </div>
+              </button>
+
+              {isUserDropdownOpen && (
+                <div className="absolute z-40 mt-2 w-full rounded-xl bg-[#080214] border border-purple-500/40 shadow-2xl overflow-hidden">
+                  <div className="p-2.5 border-b border-slate-800 flex items-center gap-2">
+                    <Search className="w-4 h-4 text-slate-400" />
+                    <input
+                      type="text"
+                      value={userSearch}
+                      onChange={(e) => setUserSearch(e.target.value)}
+                      placeholder="Search username, VLT ID, email, wallet..."
+                      className="w-full bg-transparent text-xs font-mono text-white placeholder-slate-500 outline-none"
+                      autoFocus
+                    />
+                  </div>
+                  <div className="max-h-60 overflow-y-auto divide-y divide-slate-800/70">
+                    {filteredUsers.length === 0 ? (
+                      <div className="p-4 text-center text-xs text-slate-500 font-mono">
+                        No users found.
+                      </div>
+                    ) : (
+                      filteredUsers.slice(0, 50).map((u) => {
+                        const isIdAct = Boolean(u?.active?.isActive);
+                        const nwSt = u?.nodeWonderInfo?.status || "NONE";
+                        return (
+                          <button
+                            key={u._id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedUser(u);
+                              setIsUserDropdownOpen(false);
+                            }}
+                            className="w-full px-3.5 py-2.5 text-left hover:bg-purple-950/50 flex items-center justify-between gap-2 transition cursor-pointer"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-white truncate font-mono">
+                                {u.username}{" "}
+                                <span className="text-purple-300">({u.id})</span>
+                              </p>
+                              <p className="text-[11px] text-slate-400 truncate font-mono">
+                                {u.email || u.account || "—"} • Cycles:{" "}
+                                {u?.nodeWonderInfo?.totalCyclesCompleted || 0}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0 font-mono text-[10px]">
+                              <span
+                                className={`px-2 py-0.5 rounded border ${
+                                  isIdAct
+                                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                                    : "bg-rose-500/15 text-rose-300 border-rose-500/40"
+                                }`}
+                              >
+                                {isIdAct ? "$25 Active" : "Inactive"}
+                              </span>
+                              <span className="px-2 py-0.5 rounded bg-purple-500/15 text-purple-200 border border-purple-500/30">
+                                {nwSt}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <button
+              type="button"
+              onClick={handleAdminNodeWonderActivate}
+              disabled={activating || !selectedUser}
+              className="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-amber-500 hover:brightness-110 disabled:opacity-50 text-white font-['Orbitron',monospace] font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
+            >
+              <Zap className="w-4 h-4" />
+              <span>
+                {activating ? "Processing $100 Entry..." : "Activate / Reinvest $100 Loop"}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Filter / Search Bar & Table */}
       <div className="p-6 rounded-3xl bg-[#090312] border border-purple-500/20 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Status Tabs */}
           <div className="inline-flex rounded-xl bg-[#120624] p-1 border border-slate-800 font-mono text-xs">
-            {["ALL", "QUEUED", "COMPLETED"].map((st) => (
+            {["ALL", "QUEUED", "PENDING_DIRECT", "COMPLETED"].map((st) => (
               <button
                 key={st}
                 onClick={() => {

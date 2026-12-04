@@ -123,7 +123,7 @@ const UserGlobalAchievers = () => {
       path: AuthenticatedUserRouters.INCOME_HISTORY,
     },
     {
-      title: "Today's 20% Pool ($5/ID)",
+      title: "Today's 20% Matching ($5/ID)",
       value: `$ ${Number(poolStats?.todayCommunityPool ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/receive-cash.png",
       path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,
@@ -147,7 +147,7 @@ const UserGlobalAchievers = () => {
       path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
     },
     {
-      title: "Cumulative 20% Pool",
+      title: "Cumulative 20% Matching",
       value: `$ ${Number(poolStats?.cumulativeCommunityPool ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/group.png",
       path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,

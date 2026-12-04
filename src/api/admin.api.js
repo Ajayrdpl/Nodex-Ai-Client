@@ -106,6 +106,24 @@ export async function lockUnlockCapitalInvestment(id) {
   }
 }
 
+export async function adminActivateLeaderIdApi(payload) {
+  try {
+    const response = await Axios.post(`${adminApi}/activate-leader-id`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to activate leader ID" };
+  }
+}
+
+export async function getAdminActivatedLeadersApi() {
+  try {
+    const response = await Axios.get(`${adminApi}/leader-activations`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, data: [], message: error.message || "Failed to fetch activated leaders" };
+  }
+}
+
 export async function RoiGenerate(id) {
   try {
     const response = await Axios.get(`${adminApi}/user-roi-block/${id}`);

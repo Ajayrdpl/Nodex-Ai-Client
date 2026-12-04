@@ -4,7 +4,9 @@ import {
   getAllUsers,
   getUserDashboardAccess,
   RoiGenerate,
+  adminActivateLeaderIdApi,
 } from "../../api/admin.api";
+import { toast } from "react-toastify";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 import Swal from "sweetalert2";
@@ -28,7 +30,7 @@ const InactiveUsers = () => {
         : [];
 
       const inactiveList = rawList.filter(
-        (u) => !u?.active?.isActive && !u?.isActive && Number(u?.investment || 0) < 50
+        (u) => !u?.active?.isActive && !u?.isActive
       );
       setAllUsers(inactiveList);
     } catch (err) {
@@ -261,9 +263,36 @@ const InactiveUsers = () => {
     {
       header: "Action",
       cell: (row) => (
-        <button className="px-4 py-1 text-xs font-semibold text-white bg-blue-500 rounded-md hover:bg-blue-600" onClick={() => handleAccess(row?._id)}>
-          Access User
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <button className="px-3 py-1 text-xs font-semibold text-white bg-blue-500 rounded-md hover:bg-blue-600 cursor-pointer" onClick={() => handleAccess(row?._id)}>
+            Access User
+          </button>
+          <button
+            className="px-3 py-1 text-xs font-semibold text-slate-950 bg-amber-400 rounded-md hover:bg-amber-300 cursor-pointer"
+            onClick={async () => {
+              const confirm = await Swal.fire({
+                title: "Activate Leader ID ($25)?",
+                text: `${row.username || row.id} will show as $25 Active without counting business for their sponsor/upline.`,
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonColor: "#10B981",
+                confirmButtonText: "Activate ($25)",
+              });
+              if (!confirm.isConfirmed) return;
+              dispatch(setLoading(true));
+              const res = await adminActivateLeaderIdApi({ userId: row._id });
+              dispatch(setLoading(false));
+              if (res?.success) {
+                toast.success(res.message || "Leader ID activated ($25)");
+                fetchAllUsers();
+              } else {
+                toast.error(res?.message || "Failed to activate leader ID");
+              }
+            }}
+          >
+            Leader Active ($25)
+          </button>
+        </div>
       ),
     },
   ];

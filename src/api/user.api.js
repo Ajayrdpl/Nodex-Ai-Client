@@ -1370,3 +1370,35 @@ export const getGlobalNodeWonderQueueApi = async () => {
     return error?.response?.data || error;
   }
 };
+
+export const getPaymentConfigApi = async () => {
+  try {
+    const response = await Axios.get(`${userApi}/payment-config`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false };
+  }
+};
+
+export const resolveInvestmentPaymentConfig = async () => {
+  const envWallet = (import.meta.env.VITE_WALLET_ADDRESS || "").trim();
+  const envUsdt = (import.meta.env.VITE_USDT_ADDRESS || "").trim();
+  let backendWallet = "";
+  let backendUsdt = "";
+
+  try {
+    const res = await getPaymentConfigApi();
+    if (res?.success && res?.data) {
+      backendWallet = (res.data.walletAddress || "").trim();
+      backendUsdt = (res.data.usdtAddress || "").trim();
+    }
+  } catch {
+    // Fallback to frontend env configuration
+  }
+
+  return {
+    recipientAddress: backendWallet || envWallet,
+    usdtAddress:
+      envUsdt || backendUsdt || "0x55d398326f99059fF775485246999027B3197955",
+  };
+};

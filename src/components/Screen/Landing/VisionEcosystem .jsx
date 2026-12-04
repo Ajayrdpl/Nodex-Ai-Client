@@ -12,23 +12,23 @@ const ecosystemPillars = [
     color: "#00D2FF",
     tagline: "Blockchain-based processes designed for transparent and verifiable participation",
     description:
-      "All package interactions, 10-level income, 50% binary matching pools, and community booster bonuses are governed by verifiable smart contract logic on BNB Smart Chain, ensuring trustless execution with zero manual manipulation.",
+      "All package interactions, 10-level income, 50% binary matching (Low $0.12 – Highest $0.30), and community booster bonuses are governed by verifiable smart contract logic on BNB Smart Chain, ensuring trustless execution with zero manual manipulation.",
     features: [
       "On-chain verifiable execution on BNB Smart Chain",
-      "Automated level, binary & Node Wonder accounting",
+      "Automated level, binary matching & Node Wonder Loop accounting",
       "Instant wallet-to-contract direct interaction",
-      "Immutable ecosystem rules and pool enforcement",
+      "Immutable ecosystem rules and distribution enforcement",
     ],
   },
   {
     id: "flexible-packages",
-    title: "Lifetime Node & Wonder",
+    title: "Lifetime Node & Wonder Loop",
     badge: "Starting From $25",
     icon: <RiExchangeDollarLine className="w-6 h-6" />,
     color: "#D6A83A",
     tagline: "Structured subscription & loop programs tailored for every member",
     description:
-      "Start with the $25 Lifetime Node Subscription (distributing 30% Level, 50% Binary 100-Day Pool, 20% Community Booster) and participate in the $100 Node Wonder Loop for $150 cycle payouts.",
+      "Start with the $25 Lifetime Node Subscription (distributing 30% Level, 50% Binary Matching 100 Days, 20% Community Booster) and participate in the $100 Node Wonder Loop for $150 cycle payouts.",
     features: [
       "Lifetime Node Subscription: $25 USDT (Compulsory ID Activation)",
       "30% 10-Level Income + 50% Binary Matching (100 Days)",
@@ -65,7 +65,7 @@ const ecosystemPillars = [
       "Compounding available 24/7 without lock-in delays",
       "Instant +0.5% bonus added to the compounded amount",
       "Compound amount immediately becomes active balance",
-      "Supports network & community pool participation",
+      "Supports network & community matching participation",
     ],
   },
   {
@@ -88,9 +88,9 @@ const ecosystemPillars = [
 
 const platformMetrics = [
   { label: "Node Subscription", value: "$25 USDT", note: "100% Distributed" },
-  { label: "Binary Pool", value: "50% (100D)", note: "1:1 Pair Matching" },
+  { label: "Binary Matching", value: "50% (100D)", note: "Low $0.12 – High $0.30" },
   { label: "Level Distribution", value: "30% (10 Levels)", note: "Residual Depth" },
-  { label: "Node Wonder", value: "$100 → $150", note: "2-ID Queue Loop" },
+  { label: "Node Wonder Loop", value: "$100 → $150", note: "2-ID Global Loop" },
 ];
 
 const VisionEcosystem = () => {
@@ -247,7 +247,7 @@ const VisionEcosystem = () => {
                     <span className="text-xs font-mono text-slate-400">BNB Smart Chain (BEP-20)</span>
                   </div>
                   <span className="text-[10px] font-mono uppercase tracking-widest text-amber-300/80 font-bold">
-                    100% Community Pool
+                    100% Community Distribution
                   </span>
                 </div>
               </motion.div>

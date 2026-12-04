@@ -40,7 +40,7 @@ export const NODEXAI_PACKAGES = [
     presetAmounts: [25],
     features: [
       "30% 10-Level Residual Income ($7.50: L1 10%, L2 5%, L3 3%, L4-8 2%, L9-10 1%)",
-      "50% Binary Matching Bonus Pool ($12.50 • 1:1 Matching • 100 Days Payout)",
+      "50% Binary Matching Bonus ($12.50 • Low $0.12 – High $0.30 • 100 Days)",
       "1:1 Pair Matching Distributed Daily at 11:58 PM Night",
       "20% Community Booster Program & Bonanza Bonus ($5.00)",
       "Compulsory Subscription to Activate Member ID",
@@ -106,7 +106,7 @@ const InvestmentPage = () => {
             NODEXAI Node Subscriptions
           </h1>
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-            Activate the official <strong>$25 Lifetime Node Subscription</strong> to unlock 30% Level Income, 50% Binary Matching Pool (100 Days Payout at 11:58 PM), 20% Community Booster &amp; Bonanza, and the <strong>Node Wonder</strong> universal 2-ID queue ($150 cycle payout).
+            Activate the official <strong>$25 Lifetime Node Subscription</strong> to unlock 30% Level Income, 50% Binary Matching (100 Days Payout at 11:58 PM), 20% Community Booster &amp; Bonanza, and the <strong>Node Wonder Loop</strong> global 2-ID cycle ($150 payout).
           </p>
         </div>
       </div>
@@ -176,23 +176,23 @@ const InvestmentPage = () => {
         </div>
       </div>
 
-      {/* Package 2 Showcase: Node Wonder ($100 / $150 Universal Queue) */}
+      {/* Package 2 Showcase: Node Wonder Loop ($100 / $150 Global 2-ID Cycle) */}
       <div className="max-w-5xl mx-auto">
         <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-b from-[#180a2b] via-[#0e041c] to-[#06020c] border-2 border-purple-500/40 shadow-[0_0_50px_rgba(139,92,246,0.25)] flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-4 flex-1">
             <div className="flex items-center gap-3">
               <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                UNIVERSAL 2-ID QUEUE
+                GLOBAL 2-ID LOOP
               </span>
               <span className="text-xs font-mono text-amber-400 font-bold">5% UNCONDITIONAL DIRECT REF</span>
             </div>
 
             <h3 className="text-2xl sm:text-3xl font-black font-['Orbitron',monospace] text-white">
-              NODE WONDER — <span className="text-purple-400">$100 USDT</span>
+              NODE WONDER LOOP — <span className="text-purple-400">$100 USDT</span>
             </h3>
 
             <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
-              Buy for fixed <strong>$100</strong>. When <strong>any 2 IDs</strong> join globally across the entire company after your position, you receive <strong>$150</strong> cycle payout and your slot disables. Reinvest $100 to cycle again!
+              Buy for fixed <strong>$100</strong>. When <strong>any 2 IDs</strong> join globally after your position, you receive <strong>$150</strong> cycle payout and reinvest $100 to loop again!
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-mono text-slate-300">
@@ -229,7 +229,7 @@ const InvestmentPage = () => {
               className="w-full py-4 rounded-xl text-center text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-500 hover:brightness-110 shadow-lg shadow-purple-500/30 flex items-center justify-center gap-2 cursor-pointer transition-all duration-300 font-['Orbitron',monospace]"
             >
               <Zap className="w-4 h-4" />
-              <span>Go To Node Wonder Hub</span>
+              <span>Go To Node Wonder Loop</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

@@ -224,10 +224,10 @@ const AdminNodeWonderQueue = () => {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs font-mono font-bold mb-2">
             <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-            <span>ADMIN CONSOLE • UNIVERSAL MATRIX</span>
+            <span>ADMIN CONSOLE • NODE WONDER LOOP</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-['Orbitron',monospace] tracking-wider">
-            Node Wonder Queue Monitor
+            Node Wonder Loop Monitor
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl font-mono">
             Company-wide sequential queue tracking. Every 2 subsequent IDs pay $150.00 and auto-disable the queued slot.

@@ -16,19 +16,19 @@ const BoosterIncome = () => {
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/40 border border-amber-400/25 mb-4">
             <FiAward className="text-amber-400 text-sm" />
             <span className="text-xs font-mono font-bold tracking-[0.2em] text-amber-300 uppercase">
-              COMMUNITY BOOSTER & BINARY 100-DAY POOL
+              COMMUNITY BOOSTER &amp; BINARY 100-DAY MATCHING
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-['Orbitron',sans-serif] tracking-tight">
-            Community Booster &{" "}
+            Community Booster &amp;{" "}
             <span className="bg-gradient-to-r from-amber-400 via-yellow-200 to-cyan-300 bg-clip-text text-transparent">
-              Binary Matching Pool
+              50% Binary Matching
             </span>
           </h2>
 
           <p className="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
-            Accelerate your network&apos;s growth with our 20% Community Booster and Bonanza rewards program, coupled with our 50% Daily Binary Matching Pool distributed every night at 11:58 PM for up to 100 days!
+            Accelerate your network&apos;s growth with our 20% Community Booster and Bonanza rewards program, coupled with our 50% Daily Binary Matching (Low $0.12 – Highest $0.30) distributed every night at 11:58 PM for up to 100 days!
           </p>
         </div>
 
@@ -101,7 +101,7 @@ const BoosterIncome = () => {
             </div>
           </motion.div>
 
-          {/* Card 2: 50% Binary Matching Pool (100 Days Payout at 11:58 PM) */}
+          {/* Card 2: 50% Binary Matching (100 Days Payout at 11:58 PM) */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -112,7 +112,7 @@ const BoosterIncome = () => {
             <div>
               <div className="flex items-center justify-between mb-6">
                 <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/40 uppercase tracking-widest">
-                  50% DAILY MATCHING POOL
+                  50% DAILY MATCHING (LOW $0.12 – HIGH $0.30)
                 </span>
                 <span className="text-cyan-400 font-mono font-bold text-xs flex items-center gap-1.5">
                   <FiClock /> Daily 11:58 PM IST
@@ -124,35 +124,35 @@ const BoosterIncome = () => {
               </h3>
 
               <p className="text-sm text-slate-300 leading-relaxed mb-6">
-                50% of that day's total qualifying subscriptions form the daily pool, distributed every night at 11:58 PM. Each matched pair receives daily allocations for up to 100 DAYS!
+                50% of that day's total qualifying subscriptions allocate to daily matching (Low $0.12 – Highest $0.30 per pair), distributed every night at 11:58 PM for up to 100 DAYS!
               </p>
 
-              {/* Exact Calculation Box from Slide 3 */}
+              {/* Official Matching Summary Box */}
               <div className="p-4 sm:p-5 rounded-2xl bg-[#040e22] border border-cyan-400/30 mb-6">
                 <span className="text-[10px] font-mono font-bold text-cyan-300 uppercase tracking-wider block mb-2">
-                  OFFICIAL CALCULATION EXAMPLE (SLIDE 3)
+                  DAILY BINARY MATCHING METRICS
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                   <div className="p-2 rounded-xl bg-slate-900/60 border border-slate-800">
-                    <span className="text-[10px] text-slate-400 block font-mono">Today's Joinings</span>
-                    <strong className="text-sm font-black font-mono text-white">100 IDs</strong>
+                    <span className="text-[10px] text-slate-400 block font-mono">Matching Ratio</span>
+                    <strong className="text-sm font-black font-mono text-white">1 : 1 Pair</strong>
                   </div>
                   <div className="p-2 rounded-xl bg-slate-900/60 border border-slate-800">
-                    <span className="text-[10px] text-slate-400 block font-mono">Total Volume</span>
-                    <strong className="text-sm font-black font-mono text-amber-300">$2,500</strong>
+                    <span className="text-[10px] text-slate-400 block font-mono">Allocation</span>
+                    <strong className="text-sm font-black font-mono text-amber-300">50% Daily</strong>
                   </div>
                   <div className="p-2 rounded-xl bg-slate-900/60 border border-slate-800">
-                    <span className="text-[10px] text-slate-400 block font-mono">50% Daily Pool</span>
-                    <strong className="text-sm font-black font-mono text-cyan-300">$1,250</strong>
+                    <span className="text-[10px] text-slate-400 block font-mono">Lowest Payout</span>
+                    <strong className="text-sm font-black font-mono text-cyan-300">$0.12</strong>
                   </div>
                   <div className="p-2 rounded-xl bg-slate-900/60 border border-slate-800">
-                    <span className="text-[10px] text-slate-400 block font-mono">Eligible Pairs</span>
-                    <strong className="text-sm font-black font-mono text-emerald-400">80 Pairs</strong>
+                    <span className="text-[10px] text-slate-400 block font-mono">Highest Payout</span>
+                    <strong className="text-sm font-black font-mono text-emerald-400">$0.30</strong>
                   </div>
                 </div>
                 <div className="mt-3 p-2.5 rounded-xl bg-gradient-to-r from-cyan-950/70 to-blue-950/70 border border-cyan-400/40 text-center">
                   <span className="text-xs font-mono text-cyan-200">
-                    $1,250 ÷ 80 Pairs = <strong className="text-amber-400 text-sm">$15.625</strong> per matched pair today!
+                    50% Daily Matching Payout Range: <strong className="text-amber-400 text-sm">Low $0.12 – Highest $0.30</strong> per matched pair!
                   </span>
                 </div>
               </div>

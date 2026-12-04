@@ -188,10 +188,10 @@ const UserNodeWonderIncomeHistory = () => {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs font-mono font-bold mb-2">
             <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-            <span>UNIVERSAL 2-ID QUEUE MATRIX</span>
+            <span>GLOBAL 2-ID LOOP MATRIX</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-['Orbitron',monospace] tracking-wider">
-            Node Wonder Cycle Income ($150 Payouts)
+            Node Wonder Loop Income ($150 Payouts)
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl font-mono">
             Every time 2 global IDs join anywhere in the company after your position, $150.00 is paid directly into your wallet.
@@ -230,7 +230,7 @@ const UserNodeWonderIncomeHistory = () => {
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold font-['Orbitron',monospace] text-white flex items-center gap-2">
             <Layers className="w-4 h-4 text-purple-400" />
-            <span>Node Wonder Payout Transactions ({historyList.length})</span>
+            <span>Node Wonder Loop Payout Transactions ({historyList.length})</span>
           </h2>
           <span className="text-xs text-purple-300 font-mono">
             $150.00 per completed cycle
@@ -240,7 +240,7 @@ const UserNodeWonderIncomeHistory = () => {
         <DataTable
           columns={columns}
           data={historyList}
-          emptyText="No Node Wonder payouts yet. Activate your $100 package in the Queue Hub to start earning!"
+          emptyText="No Node Wonder Loop payouts yet. Activate your $100 package in the Loop Hub to start earning!"
         />
       </div>
     </div>

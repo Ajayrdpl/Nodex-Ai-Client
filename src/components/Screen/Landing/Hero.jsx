@@ -250,7 +250,7 @@ const Hero = () => {
                   Lifetime Node Subscription $25
                 </span>
                 , 100% transparent distribution across:{" "}
-                <span className="text-cyan-300 font-semibold">30% Level Income (L1 10% – L10 1%), 50% Binary Matching Pool (100 Days Payout at 11:58 PM) & 10% Community Booster and Bonanza</span>.
+                <span className="text-cyan-300 font-semibold">30% Level Income (L1 10% – L10 1%), 50% Binary Matching (100 Days Payout at 11:58 PM) &amp; 20% Community Booster and Bonanza</span>.
               </motion.p>
 
               {/* Key Metric Highlights */}
@@ -275,9 +275,9 @@ const Hero = () => {
                     <span className="text-[9px] font-mono text-amber-400/70 uppercase">Binary</span>
                   </div>
                   <div className="text-lg sm:text-2xl font-black font-['Orbitron',sans-serif] text-amber-300">
-                    50% Pool
+                    50% Matching
                   </div>
-                  <div className="text-[10px] sm:text-xs text-slate-400 mt-0.5">100 Days • 11:58 PM</div>
+                  <div className="text-[10px] sm:text-xs text-slate-400 mt-0.5">Low $0.12 – High $0.30</div>
                 </div>
 
                 <div className="p-3.5 sm:p-4 rounded-2xl bg-[#08152c]/70 border border-emerald-500/20 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.4)] group hover:border-emerald-400/40 transition-all duration-300">

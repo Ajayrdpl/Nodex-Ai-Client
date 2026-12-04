@@ -44,7 +44,7 @@ const PLAN_PRESETS = {
   },
   NODE_WONDER: {
     planType: "NODE_WONDER",
-    title: "NODE WONDER $100",
+    title: "NODE WONDER LOOP $100",
     category: "ADVANCED PACKAGE OPTIONS",
     minAmount: 100,
     maxAmount: 100,
@@ -144,7 +144,7 @@ const ManagePlans = () => {
             features: [
               `Package Price: $${plan.minAmount}${plan.maxAmount && plan.maxAmount !== plan.minAmount ? ` – $${plan.maxAmount}` : ""}`,
               "30% 10-Level Income Distribution",
-              "50% Binary Matching Pool (100 Days)",
+              "50% Binary Matching (100 Days)",
               "20% Community Booster & Bonanza",
             ],
           };
@@ -374,7 +374,7 @@ const ManagePlans = () => {
       ),
     },
     {
-      header: "Level Pool",
+      header: "Level Income",
       accessor: "levelPool",
       cell: () => (
         <span className="font-mono font-black text-cyan-300 text-sm">
@@ -392,7 +392,7 @@ const ManagePlans = () => {
       ),
     },
     {
-      header: "Booster Pool",
+      header: "Community Booster",
       accessor: "boosterPool",
       cell: () => (
         <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-mono font-bold text-xs border border-emerald-500/30">

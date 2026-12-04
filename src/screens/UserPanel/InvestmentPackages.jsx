@@ -231,7 +231,7 @@ const InvestmentPackages = () => {
                   <tr className="text-nowrap divide-x divide-white/10">
                     <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-blue">Package / Plan</th>
                     <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-blue">Amount</th>
-                    <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-blue">Pool Allocation</th>
+                    <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-blue">Plan Allocation</th>
                     <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold">Status</th>
                     <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold">Income Yield</th>
                     <th className="py-3.5 px-4 text-xs font-black tracking-wider uppercase split-header-gold">Created Date</th>
@@ -255,7 +255,7 @@ const InvestmentPackages = () => {
                           {formatCurrency(investment.amount)}
                         </td>
                         <td className="py-3.5 px-4 text-emerald-400 font-mono font-bold">
-                          100% Ecosystem Pool
+                          100% Ecosystem Matching
                         </td>
                         <td className="py-3.5 px-4">
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${

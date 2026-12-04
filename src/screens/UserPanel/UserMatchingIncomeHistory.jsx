@@ -162,14 +162,14 @@ const UserMatchingIncomeHistory = () => {
       ),
     },
     {
-      header: "Pool %",
+      header: "Matching %",
       accessor: "percentage",
       cell: (row) => <span className="font-mono text-white">{row?.percentage || 50}%</span>,
     },
     {
       header: "Remark",
       accessor: "remark",
-      cell: (row) => <span className="text-xs text-slate-300">{row?.remark || "50% Binary Pool Allocation"}</span>,
+      cell: (row) => <span className="text-xs text-slate-300">{row?.remark || "50% Binary Matching Allocation"}</span>,
     },
     {
       header: "Status",
@@ -301,17 +301,17 @@ const UserMatchingIncomeHistory = () => {
         </div>
       </div>
 
-      {/* Binary Pool Rule & 100-Day Pair Batches */}
+      {/* Binary Matching Rule & 100-Day Pair Batches */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="rounded-2xl bg-[#111622] border border-slate-800 p-4 space-y-1">
           <div className="flex items-center gap-2 text-xs text-slate-400">
             <Layers className="w-4 h-4 text-emerald-400" />
-            <span>1:1 Matching Pool (50% Daily)</span>
+            <span>1:1 Binary Matching (50% Daily)</span>
           </div>
           <div className="text-lg font-bold font-mono text-white">
-            Today&apos;s Pool: ${Number(binaryStatus?.todayBinaryPool || 0).toFixed(2)}
+            Today&apos;s Matching: ${Number(binaryStatus?.todayBinaryPool || 0).toFixed(2)}
           </div>
-          <p className="text-[11px] text-slate-400">Distributed nightly at 11:58 PM IST for up to 100 days per matched pair.</p>
+          <p className="text-[11px] text-slate-400">Low $0.12 – Highest $0.30 • Distributed nightly at 11:58 PM IST for up to 100 days.</p>
         </div>
 
         <div className="rounded-2xl bg-[#111622] border border-slate-800 p-4 space-y-1">

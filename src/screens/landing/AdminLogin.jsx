@@ -167,7 +167,7 @@ const AdminLogin = () => {
                   <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-slate-400 mt-2">
                     <span className="text-amber-400">NODEXAI</span>
                     <span>•</span>
-                    <span className="text-[#00D2FF]">INVEST • GROW • EARN</span>
+                    <span className="text-[#00D2FF]">LET'S TUNED WITH AI</span>
                   </div>
                 </div>
 

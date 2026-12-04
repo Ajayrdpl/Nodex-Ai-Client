@@ -377,7 +377,7 @@ const AdminComprehensiveControlPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <StatBox title="Referral Records" value={allReferralIncomes.length} icon={Users} color="text-blue-400" />
             <StatBox title="Level Records" value={allLevelIncomes.length} icon={Network} color="text-purple-400" />
-            <StatBox title="Community Pool Records" value={allTradingIncomes.length} icon={TrendingUp} color="text-emerald-400" />
+            <StatBox title="Community Matching Records" value={allTradingIncomes.length} icon={TrendingUp} color="text-emerald-400" />
           </div>
 
           <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">

@@ -18,8 +18,8 @@ export const MainContent = {
 };
 
 export const backendConfig = {
-  origin: import.meta.env.VITE_API_ORIGIN || "https://api.nodexai.io",
-  base: import.meta.env.VITE_API_BASE_URL || "https://api.nodexai.io/api",
+  origin: import.meta.env.VITE_API_ORIGIN || "http://localhost:1013",
+  base: import.meta.env.VITE_API_BASE_URL || "http://localhost:1013/api",
 };
 
 export const Axios = axios.create({

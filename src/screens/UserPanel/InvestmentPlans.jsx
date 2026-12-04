@@ -123,7 +123,7 @@ const InvestmentPlans = () => {
       ),
     },
     {
-      header: "Booster Pool",
+      header: "Community Booster",
       accessor: "boosterShare",
       cell: () => (
         <div className="flex items-center gap-1.5">

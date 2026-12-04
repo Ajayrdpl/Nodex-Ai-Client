@@ -19,7 +19,7 @@ const faqData = [
       "Activation starts with the official $25 Lifetime Node Subscription in USDT (BEP-20).",
       "100% of every $25 subscription is allocated across 30% Level Income, 50% Binary Matching (100 Days), and 20% Community Booster & Bonanza.",
       "Members can also participate in the Node Wonder Loop Program ($100 entry for $150 cycle payout + 5% direct referral).",
-      "All income distributions are automated transparently on-chain through community allocation pools.",
+      "All income distributions are automated transparently on-chain across Level, Matching, Booster, and Node Wonder Loop.",
     ],
     icon: "📈",
     color: "from-green-500 to-emerald-500",
@@ -47,7 +47,7 @@ const faqData = [
   {
     question: "How does 50% Binary Matching Income work?",
     answer: [
-      "50% of today's total qualifying subscription volume forms the daily Binary Matching Pool.",
+      "50% of today's total qualifying subscription volume forms the daily Binary Matching (Low $0.12 – Highest $0.30).",
       "1:1 Pair Matching accumulates strong leg vs weak leg volume across multiple downline legs.",
       "Distributed every night at 11:58 PM IST, and each matched pair receives payouts for up to 100 days.",
     ],

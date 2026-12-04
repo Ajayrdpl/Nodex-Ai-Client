@@ -206,13 +206,13 @@ const AdminNodeWonderReferralHistory = () => {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold mb-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>ADMIN CONSOLE • NODE WONDER</span>
+            <span>ADMIN CONSOLE • NODE WONDER LOOP</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-['Orbitron',monospace] tracking-wider">
-            Node Wonder Referral Reports (5% Commission)
+            Node Wonder Loop Referral Reports (5% Commission)
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl font-mono">
-            Audit log of all 5% ($5.00) unconditional direct referral commissions distributed on Node Wonder $100 package purchases.
+            Audit log of all 5% ($5.00) unconditional direct referral commissions distributed on Node Wonder Loop $100 package purchases.
           </p>
         </div>
 

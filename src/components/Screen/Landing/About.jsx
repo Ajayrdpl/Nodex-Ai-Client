@@ -34,10 +34,10 @@ const coreValues = [
     number: "04",
     title: "ACCESSIBILITY",
     subtitle: "Low-Barrier Entry",
-    desc: "Flexible participation options starting from only $10 USDT, making financial freedom accessible to everyone.",
+    desc: "Lifetime Node participation starting from only $25 USDT, making decentralized community growth accessible to everyone.",
     icon: <FiDollarSign className="text-xl" />,
     color: "#D6A83A",
-    stats: "Starting $10",
+    stats: "Starting $25",
   },
   {
     number: "05",
@@ -222,7 +222,7 @@ const AboutSafealtCoin = () => {
               <div className="text-xl font-black font-['Orbitron',sans-serif] text-amber-300">$25 USDT</div>
             </div>
             <div className="px-5 py-3 rounded-2xl bg-cyan-950/60 border border-cyan-400/40 text-center">
-              <div className="text-[10px] text-slate-400 uppercase font-mono">Node Wonder</div>
+              <div className="text-[10px] text-slate-400 uppercase font-mono">Node Wonder Loop</div>
               <div className="text-xl font-black font-['Orbitron',sans-serif] text-cyan-300">$100 → $150</div>
             </div>
           </div>

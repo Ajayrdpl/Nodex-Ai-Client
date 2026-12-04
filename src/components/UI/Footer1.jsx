@@ -23,9 +23,9 @@ const Footer1 = () => {
       title: "Official Incomes",
       links: [
         { name: "Level Income (30%)", href: "#income" },
-        { name: "Binary Matching (50% Pool)", href: "#income" },
+        { name: "Binary Matching (50%)", href: "#income" },
         { name: "Community & Bonanza (20%)", href: "#booster" },
-        { name: "Node Wonder ($100 / $150)", href: "#node-wonder" },
+        { name: "Node Wonder Loop ($100 / $150)", href: "#node-wonder" },
       ],
     },
     {
@@ -126,13 +126,13 @@ const Footer1 = () => {
                   NODEXAI
                 </span>
                 <span className="text-[9px] tracking-[0.25em] uppercase text-cyan-300/80 font-mono font-semibold">
-                  INVEST • GROW • EARN
+                  LET'S TUNED WITH AI
                 </span>
               </div>
             </div>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm mx-auto sm:mx-0">
-              Next-generation decentralized autonomous trading ecosystem engineered for consistent daily returns (4.5% - 7.5%), BNB Smart Chain USDT settlements, and multi-tier network compensation.
+              Next-generation decentralized AI community ecosystem featuring the $25 Lifetime Node Subscription, BNB Smart Chain USDT settlements, 50% Binary Matching (100 Days), and Node Wonder Loop.
             </p>
 
             {/* Social Icons Strip */}

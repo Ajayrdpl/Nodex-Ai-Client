@@ -36,7 +36,7 @@ const PackageSection = () => {
           </h2>
 
           <p className="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
-            Get lifetime access to NODEXAI's high-end automated AI platform. Taking this $25 Lifetime Node Subscription is compulsory to activate your ID, unlocking 30% Level Income, 50% Binary Matching Pool (100 Days Payout), and Community Booster.
+            Get lifetime access to NODEXAI's high-end automated AI platform. Taking this $25 Lifetime Node Subscription is compulsory to activate your ID, unlocking 30% Level Income, 50% Binary Matching (100 Days Payout), and 20% Community Booster.
           </p>
         </div>
 
@@ -59,7 +59,7 @@ const PackageSection = () => {
                 LIFE TIME NODE SUBSCRIPTION — <span className="text-amber-400">$25</span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
-                Unlock your financial future with artificial intelligence. 1:1 Binary Matching Pool distributed every night at 11:58 PM for up to 100 days, plus 30% 10-level residual income!
+                Unlock your financial future with artificial intelligence. 1:1 Binary Matching distributed every night at 11:58 PM for up to 100 days (Low $0.12 – High $0.30), plus 30% 10-level residual income!
               </p>
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-2">
                 <div className="flex items-center gap-1.5 text-xs text-slate-300 font-mono">
@@ -72,7 +72,7 @@ const PackageSection = () => {
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-amber-300 font-mono font-bold">
                   <FiClock className="text-amber-400" />
-                  <span>11:58 PM Daily Pool</span>
+                  <span>11:58 PM Daily Matching</span>
                 </div>
               </div>
             </div>

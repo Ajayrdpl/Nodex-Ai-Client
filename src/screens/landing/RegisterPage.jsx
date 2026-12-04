@@ -80,11 +80,14 @@ const RegisterPage = () => {
               setSponsorName(res.data.username);
               setSponsorError("");
             } else {
-              setSponsorName("");
-              setSponsorError(
+              const errMsg =
                 res?.message ||
-                  "Invalid or inactive referral code. Sponsor ID must be active."
-              );
+                "Sponsor ID is inactive. First activate ID ($25), then this referral link will work.";
+              setSponsorName("");
+              setSponsorError(errMsg);
+              if (res?.isInactiveSponsor) {
+                toast.error(errMsg);
+              }
             }
           }
         } catch {
@@ -334,7 +337,9 @@ const RegisterPage = () => {
                 onChange={(e) => handleChange(e, "referral")}
               />
               {(errors.referral || sponsorError) && (
-                <p className="text-rose-400 text-[11px] mt-1">{errors.referral || sponsorError}</p>
+                <div className="mt-1.5 px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-semibold">
+                  {errors.referral || sponsorError}
+                </div>
               )}
             </div>
 

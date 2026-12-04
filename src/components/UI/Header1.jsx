@@ -31,7 +31,7 @@ const Header1 = () => {
     { name: "About", href: "#about" },
     { name: "Official Plan", href: "#packages" },
     { name: "Income Streams", href: "#income" },
-    { name: "Node Wonder", href: "#node-wonder" },
+    { name: "Node Wonder Loop", href: "#node-wonder" },
     { name: "Community Booster", href: "#booster" },
     { name: "Why Us", href: "#why-choose-us" },
     { name: "Terms & Rules", href: "#terms" },
@@ -99,7 +99,7 @@ const Header1 = () => {
               </span>
               <span className="text-[10px] tracking-[0.25em] uppercase text-cyan-300/80 font-mono font-semibold flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                INVEST • GROW • EARN
+                LET'S TUNED WITH AI
               </span>
             </div>
           </div>
@@ -177,7 +177,7 @@ const Header1 = () => {
                   NODEXAI
                 </span>
                 <span className="text-[9px] tracking-widest uppercase text-cyan-300/80 font-mono">
-                  INVEST • GROW • EARN
+                  LET'S TUNED WITH AI
                 </span>
               </div>
             </div>

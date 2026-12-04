@@ -21,8 +21,8 @@ import {
 
 const PLAN_TABS = [
   { id: "overview", label: "Plan Overview", icon: Globe, color: "text-cyan-400", bg: "bg-cyan-500/10", border: "border-cyan-500/30" },
-  { id: "booster", label: "20% Booster Pool", icon: Zap, color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30" },
-  { id: "direct", label: "5% Node Wonder Ref", icon: Users, color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/30" },
+  { id: "booster", label: "20% Booster", icon: Zap, color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30" },
+  { id: "direct", label: "5% Node Wonder Loop Ref", icon: Users, color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/30" },
   { id: "level", label: "10-Level Income", icon: Network, color: "text-purple-400", bg: "bg-purple-500/10", border: "border-purple-500/30" },
   { id: "salary", label: "Binary Matching", icon: Award, color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/30" },
   { id: "withdrawal", label: "Withdrawal Rules", icon: Wallet, color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30" },
@@ -164,7 +164,7 @@ const BusinessPlanSection = () => {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          TAB 2: 20% COMMUNITY BOOSTER POOL
+          TAB 2: 20% COMMUNITY BOOSTER
       ───────────────────────────────────────────────────────────── */}
       {activeTab === "booster" && (
         <div className="bg-slate-900 border border-slate-800 p-6 md:p-8 rounded-3xl shadow-2xl space-y-6 animate-fadeIn">
@@ -173,11 +173,11 @@ const BusinessPlanSection = () => {
               <span className="text-xs font-bold uppercase tracking-widest text-amber-400">Community Growth Bonus</span>
               <h3 className="text-2xl md:text-3xl font-black text-white mt-1">20% Community Booster &amp; Bonanza</h3>
               <p className="text-slate-400 text-sm mt-1">
-                20% ($5.00 per $25 subscription) is dedicated to the Community Booster &amp; Bonanza reward pool.
+                20% ($5.00 per $25 subscription) is dedicated to the Community Booster &amp; Bonanza rewards program.
               </p>
             </div>
             <div className="bg-amber-500/10 border border-amber-500/30 px-5 py-3 rounded-2xl text-amber-400 font-extrabold text-xl text-center">
-              ⚡ 20% Booster Pool
+              ⚡ 20% Booster
             </div>
           </div>
 

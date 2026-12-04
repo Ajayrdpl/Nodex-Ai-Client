@@ -24,17 +24,17 @@ const INCOME_STREAMS = [
   {
     key: "binary",
     num: "02",
-    title: "Binary Income (50% Daily Pool)",
-    tag: "1:1 Matching • 100 Days Payout",
+    title: "Binary Income (50% Daily Matching)",
+    tag: "Low $0.12 – High $0.30 • 100 Days",
     highlight: "50%",
-    highlightLabel: "Daily Payout at 11:58 PM",
-    desc: "50% of today's total subscription volume goes into daily pool, distributed every night at 11:58 PM IST for up to 100 days per matched pair.",
+    highlightLabel: "Daily Matching at 11:58 PM",
+    desc: "50% of today's total subscription volume goes into daily binary matching, distributed every night at 11:58 PM IST (Low $0.12 – Highest $0.30) for up to 100 days per matched pair.",
     color: "#10b981",
     icon: <FiActivity className="w-6 h-6" />,
     points: [
       "1:1 Pair Matching (Strong Leg vs Weak Leg volume)",
-      "Supports multiple downline legs accumulating pair volume",
-      "50% of daily total subscriptions form the daily pool",
+      "Daily Payout Range: Low $0.12 – Highest $0.30 per pair",
+      "50% of daily total subscriptions allocated to matching",
       "Each matched pair receives daily dividend for up to 100 Days",
       "Unmatched stronger leg volume carries forward",
     ],
@@ -59,17 +59,17 @@ const INCOME_STREAMS = [
   {
     key: "node-wonder",
     num: "04",
-    title: "Node Wonder Queue & Referral",
-    tag: "150% Yield • FIFO Queue",
+    title: "Node Wonder Loop & Referral",
+    tag: "$150 Payout • Global 2-ID Loop",
     highlight: "$150",
     highlightLabel: "$150 Payout / $100 Entry",
-    desc: "Autonomous FIFO global queue system. Every 2 new entries push the top position to cycle out for $150. Plus 5% ($5.00) unconditional direct sponsor bonus with zero requirements.",
+    desc: "Simple global loop program: whenever any 2 new IDs join after your position, you receive $150 payout. Plus 5% ($5.00) unconditional direct sponsor bonus with zero requirements.",
     color: "#a855f7",
     icon: <FiZap className="w-6 h-6" />,
     points: [
-      "$100 Node Wonder Global Queue Entry",
-      "$150.00 Payout per completed cycle (150% Return)",
-      "Automated FIFO 2:1 global push mechanism",
+      "$100 Node Wonder Loop Global Entry",
+      "$150.00 Payout when 2 new IDs join globally",
+      "Simple sequential global line (2 IDs = $150 cycle payout)",
       "5% ($5.00) unconditional direct referral bonus",
       "Unlimited re-entries and continuous cycling",
     ],
@@ -102,7 +102,7 @@ const IncomeTypes = () => {
           </h2>
 
           <p className="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
-            Every $25 Lifetime Node Subscription in NODEXAI is transparently distributed: 30% Level Income, 50% Daily Binary Matching Pool (100 Days Payout at 11:58 PM), and 20% Community Booster &amp; Bonanza!
+            Every $25 Lifetime Node Subscription in NODEXAI is transparently distributed: 30% Level Income, 50% Daily Binary Matching (100 Days Payout at 11:58 PM), and 20% Community Booster &amp; Bonanza!
           </p>
         </div>
 

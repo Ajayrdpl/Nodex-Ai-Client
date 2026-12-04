@@ -19,15 +19,19 @@ const ProfileCard = ({ user: propUser }) => {
   );
   const location = window.location.origin;
   const userRefId = user?.referralLink || user?.id || user?.username || reduxUser?.referralLink || reduxUser?.id || reduxUser?.username || "";
-  const leftReferCode = isActiveId && userRefId ? `${location}/register?referral=${encodeURIComponent(userRefId)}&position=LEFT` : "";
-  const rightReferCode = isActiveId && userRefId ? `${location}/register?referral=${encodeURIComponent(userRefId)}&position=RIGHT` : "";
+  const leftReferCode = userRefId ? `${location}/register?referral=${encodeURIComponent(userRefId)}&position=LEFT` : "";
+  const rightReferCode = userRefId ? `${location}/register?referral=${encodeURIComponent(userRefId)}&position=RIGHT` : "";
   const referCode = leftReferCode;
   const handleCopy = (text, key = "LEFT") => {
     navigator.clipboard
       .writeText(text)
       .then(() => {
         setCopiedText1(key);
-        toast.success(`${key === "RIGHT" ? "Right" : "Left"} referral link copied!`);
+        if (!isActiveId) {
+          toast.warning(`${key === "RIGHT" ? "Right" : "Left"} link copied, but ID is inactive! First activate ID ($25), then this link will work.`);
+        } else {
+          toast.success(`${key === "RIGHT" ? "Right" : "Left"} referral link copied!`);
+        }
         setTimeout(() => setCopiedText1(null), 2000);
       })
       .catch((err) => {
@@ -95,13 +99,27 @@ const ProfileCard = ({ user: propUser }) => {
 
       <hr className="w-full border-slate-800 my-4" />
 
-      {/* Two Referral Links (Left & Right) - Only visible after ID activation */}
-      {isActiveId && referCode ? (
-        <div className="w-full rounded-2xl border border-green-500/50 bg-green-500/10 p-4 space-y-3">
-          <div className="flex items-center gap-2">
-            <i className="fa-solid fa-arrow-trend-up text-green-400"></i>
-            <p className="text-sm font-bold text-green-400">Left & Right Referral Links</p>
+      {/* Two Referral Links (Left & Right) - Shown to ALL users; throws inactive error until $25 ID activation */}
+      {referCode && (
+        <div className={`w-full rounded-2xl border p-4 space-y-3 ${isActiveId ? "border-green-500/50 bg-green-500/10" : "border-amber-500/50 bg-amber-500/10"}`}>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <i className={`fa-solid fa-arrow-trend-up ${isActiveId ? "text-green-400" : "text-amber-400"}`}></i>
+              <p className={`text-sm font-bold ${isActiveId ? "text-green-400" : "text-amber-300"}`}>
+                Left &amp; Right Referral Links
+              </p>
+            </div>
+            {!isActiveId && (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                Inactive Until $25 Activation
+              </span>
+            )}
           </div>
+          {!isActiveId && (
+            <p className="text-[11px] text-amber-200/90 leading-relaxed bg-slate-950/50 px-3 py-2 rounded-xl border border-amber-500/30">
+              First activate your ID ($25), then these referral links will work. Sharing while inactive will throw an inactive sponsor error.
+            </p>
+          )}
           {[
             { label: "LEFT", url: leftReferCode },
             { label: "RIGHT", url: rightReferCode },
@@ -135,15 +153,6 @@ const ProfileCard = ({ user: propUser }) => {
               </div>
             </div>
           ))}
-        </div>
-      ) : (
-        <div className="w-full rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-center space-y-1.5">
-          <p className="text-xs font-bold text-amber-300 uppercase tracking-wider">
-            🔒 Referral Code & Link Locked
-          </p>
-          <p className="text-[11px] text-slate-300 leading-relaxed">
-            Activate your ID ($25 Lifetime Subscription) to unlock and share your referral code & invite link.
-          </p>
         </div>
       )}
     </div>

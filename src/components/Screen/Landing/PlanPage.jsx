@@ -4,7 +4,7 @@ export default function PlanPage() {
       title: "Lifetime Node Subscription",
       duration: "Lifetime Access",
       rows: [
-        { range: "$25 USDT (Compulsory)", primary: "30% Level + 50% Binary", secondary: "20% Booster Pool" },
+        { range: "$25 USDT (Compulsory)", primary: "30% Level + 50% Binary Matching", secondary: "20% Booster & Bonanza" },
       ],
     },
     {

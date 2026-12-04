@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { ethers } from "ethers";
 import Swal from "sweetalert2";
 import { setLoading } from "../../redux/slices/loadingSlice";
-import { investInDollarBank, investInDollarBankFromWithdrawalWallet } from "../../api/user.api";
+import { investInDollarBank, investInDollarBankFromWithdrawalWallet, resolveInvestmentPaymentConfig } from "../../api/user.api";
 import { AuthenticatedUserRouters } from "../../constants/routes";
 
 const getMoneySymbol = () => "$";
@@ -128,9 +128,9 @@ const DollarBankPage = () => {
           throw new Error("Please connect to the registered wallet.");
         }
         
-        const recipientAddress = import.meta.env.VITE_WALLET_ADDRESS;
-        if (!recipientAddress) {
-          toast.error("Please enter a recipient address");
+        const { recipientAddress, usdtAddress } = await resolveInvestmentPaymentConfig();
+        if (!recipientAddress || !ethers.isAddress(recipientAddress)) {
+          toast.error("Company investment wallet address is not configured in .env.");
           return;
         }
 
@@ -142,7 +142,7 @@ const DollarBankPage = () => {
         }
 
         const usdtContract = new ethers.Contract(
-          USDT_ADDRESS,
+          usdtAddress || USDT_ADDRESS,
           USDT_ABI,
           signer
         );

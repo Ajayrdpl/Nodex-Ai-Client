@@ -5,7 +5,7 @@ import { ethers } from "ethers";
 import Swal from "sweetalert2";
 import { getMoneySymbol, getInjectedProvider } from "../../../utils/additionalFunc";
 import { setLoading } from "../../../redux/slices/loadingSlice";
-import { sendPaymentDetail, activateUserAccount } from "../../../api/user.api";
+import { sendPaymentDetail, activateUserAccount, resolveInvestmentPaymentConfig } from "../../../api/user.api";
 import { Zap, ShieldCheck, CheckCircle2, TrendingUp, Sparkles, X, Wallet, Award, Rocket } from "lucide-react";
 
 const InvestmentModal = ({ plan, onClose }) => {
@@ -22,7 +22,7 @@ const InvestmentModal = ({ plan, onClose }) => {
     setAmount(actualMinimum);
   }, [plan, actualMinimum]);
 
-  const USDT_ADDRESS = "0x55d398326f99059fF775485246999027B3197955";
+  const USDT_ADDRESS = import.meta.env.VITE_USDT_ADDRESS || "0x55d398326f99059fF775485246999027B3197955";
   const USDT_ABI = [
     "function allowance(address owner, address spender) view returns (uint256)",
     "function approve(address spender, uint256 amount) returns (bool)",
@@ -116,7 +116,11 @@ const InvestmentModal = ({ plan, onClose }) => {
       const signer = await browserProvider.getSigner();
       const userAddress = await signer.getAddress();
 
-      const recipientAddress = import.meta.env.VITE_WALLET_ADDRESS || "0x1ACC50Eba638E41cA9fBe74f9e71BD5934CD7f2a";
+      const { recipientAddress, usdtAddress } = await resolveInvestmentPaymentConfig();
+      if (!recipientAddress || !ethers.isAddress(recipientAddress)) {
+        throw new Error("Company investment wallet address is not configured in .env.");
+      }
+      const activeUsdtAddress = usdtAddress || USDT_ADDRESS;
       const decimals = 18;
       const amountInUSDT = ethers.parseUnits(numberAmount.toString(), decimals);
 
@@ -131,7 +135,7 @@ const InvestmentModal = ({ plan, onClose }) => {
       for (const rpcUrl of BSC_RPC_URLS) {
         try {
           const readProvider = new ethers.JsonRpcProvider(rpcUrl);
-          const readContract = new ethers.Contract(USDT_ADDRESS, USDT_ABI, readProvider);
+          const readContract = new ethers.Contract(activeUsdtAddress, USDT_ABI, readProvider);
           const balance = await readContract.balanceOf(userAddress);
           balanceNum = parseFloat(ethers.formatUnits(balance, decimals));
           break;
@@ -146,7 +150,7 @@ const InvestmentModal = ({ plan, onClose }) => {
 
       // Execute USDT Transfer
       toast.info("Please confirm the USDT transaction in your wallet...");
-      const usdtContract = new ethers.Contract(USDT_ADDRESS, USDT_ABI, signer);
+      const usdtContract = new ethers.Contract(activeUsdtAddress, USDT_ABI, signer);
       const tx = await usdtContract.transfer(recipientAddress, amountInUSDT);
 
       toast.info("Waiting for blockchain confirmation...");
@@ -275,7 +279,7 @@ const InvestmentModal = ({ plan, onClose }) => {
         <div className="bg-[#020817]/90 border border-cyan-500/20 p-4 rounded-2xl space-y-2.5 text-xs">
           <div className="flex justify-between items-center pb-2 border-b border-cyan-500/15">
             <span className="text-slate-400 flex items-center gap-1.5 font-semibold">
-              <TrendingUp className="w-4 h-4 text-cyan-400" /> 10-Level Income Pool (30%):
+              <TrendingUp className="w-4 h-4 text-cyan-400" /> 10-Level Income (30%):
             </span>
             <strong className="text-cyan-300 text-sm font-black font-mono">
               ${levelIncomeShare}
@@ -283,7 +287,7 @@ const InvestmentModal = ({ plan, onClose }) => {
           </div>
 
           <div className="flex justify-between items-center text-slate-300">
-            <span className="text-slate-400">Binary Matching Pool (50% • 100 Days):</span>
+            <span className="text-slate-400">Binary Matching (50% • Low $0.12–High $0.30):</span>
             <strong className="text-amber-300 font-bold font-mono">${binaryPoolShare}</strong>
           </div>
 

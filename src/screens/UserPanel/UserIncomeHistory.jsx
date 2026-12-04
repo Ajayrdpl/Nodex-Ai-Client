@@ -554,7 +554,7 @@ const UserIncomeHistory = () => {
                 <span className="gold-metallic-text">Income Report & Balance Overview</span>
               </h1>
               <p className="text-xs text-slate-300 font-semibold uppercase tracking-wider">
-                Real-time ledger of 30% 10-Level Income, 50% Binary Matching, 20% Community Booster &amp; Node Wonder rewards.
+                Real-time ledger of 30% 10-Level Income, 50% Binary Matching, 20% Community Booster &amp; Node Wonder Loop rewards.
               </p>
             </div>
           </div>
@@ -625,17 +625,17 @@ const UserIncomeHistory = () => {
               </div>
             </div>
             <span className="px-2.5 py-1 rounded-xl bg-[#060e1e] border border-amber-400/30 text-amber-300 font-mono text-[11px] font-bold">
-              100% ECOSYSTEM POOL
+              100% MATCHING &amp; REWARDS
             </span>
           </div>
 
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-400">30% 10-Level Income Pool:</span>
+              <span className="text-slate-400">30% 10-Level Income:</span>
               <span className="font-mono font-bold text-emerald-400">${levelShareAmount.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-400">50% Binary Matching Pool (100 Days):</span>
+              <span className="text-slate-400">50% Binary Matching (Low $0.12 – High $0.30 • 100D):</span>
               <span className="font-mono font-bold text-amber-300">${binaryShareAmount.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center text-xs">

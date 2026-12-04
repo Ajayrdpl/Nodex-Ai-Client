@@ -137,7 +137,7 @@ const UserNodeWonderReferralHistory = () => {
               {from.account && <span className="text-[10px] text-amber-300">({from.account})</span>}
             </span>
             <span className="text-[10.5px] text-slate-400 font-mono">
-              Activated $100 Node Wonder
+              Activated $100 Node Wonder Loop
             </span>
           </div>
         );
@@ -191,10 +191,10 @@ const UserNodeWonderReferralHistory = () => {
             <span>UNCONDITIONAL 5% DIRECT REFERRAL</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-['Orbitron',monospace] tracking-wider">
-            Node Wonder Referral Income (5%)
+            Node Wonder Loop Referral Income (5%)
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl font-mono">
-            Earn $5.00 (5%) instantly every time your direct referrals join the $100 Node Wonder package. You receive this commission unconditionally even if you do not have an active package or your package is currently disabled!
+            Earn $5.00 (5%) instantly every time your direct referrals join the $100 Node Wonder Loop package. You receive this commission unconditionally even if you do not have an active package or your package is currently disabled!
           </p>
         </div>
 
@@ -230,7 +230,7 @@ const UserNodeWonderReferralHistory = () => {
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold font-['Orbitron',monospace] text-white flex items-center gap-2">
             <Share2 className="w-4 h-4 text-amber-400" />
-            <span>Node Wonder Referral Commissions ({historyList.length})</span>
+            <span>Node Wonder Loop Referral Commissions ({historyList.length})</span>
           </h2>
           <span className="text-xs text-amber-300 font-mono">
             $5.00 per direct referral activation
@@ -240,7 +240,7 @@ const UserNodeWonderReferralHistory = () => {
         <DataTable
           columns={columns}
           data={historyList}
-          emptyText="No Node Wonder referral earnings yet. Invite direct members to activate the $100 package!"
+          emptyText="No Node Wonder Loop referral earnings yet. Invite direct members to activate the $100 package!"
         />
       </div>
     </div>

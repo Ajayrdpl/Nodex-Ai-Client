@@ -8,6 +8,7 @@ import {
   RoiGenerate,
   updateUserDetails,
   lockUnlockCapitalInvestment,
+  adminActivateLeaderIdApi,
 } from "../../api/admin.api";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
@@ -203,6 +204,34 @@ const AllUsers = () => {
         timer: 3000,
         timerProgressBar: true,
       });
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+  const handleLeaderActivate = async (row) => {
+    if (!row?._id) return;
+    const confirm = await Swal.fire({
+      title: "Activate Leader ID ($25)?",
+      text: `${row.username || row.id} will show as $25 ID Active without counting any business/commission for their sponsor or upline. Real team investments under them will pay normally.`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#10B981",
+      confirmButtonText: "Activate Leader ($25)",
+    });
+    if (!confirm.isConfirmed) return;
+
+    try {
+      dispatch(setLoading(true));
+      const res = await adminActivateLeaderIdApi({ userId: row._id });
+      if (res?.success) {
+        toast.success(res.message || "Leader ID activated ($25)");
+        fetchAllUsers();
+      } else {
+        toast.error(res?.message || "Activation failed");
+      }
+    } catch (err) {
+      toast.error(err?.message || "Activation failed");
     } finally {
       dispatch(setLoading(false));
     }
@@ -547,11 +576,19 @@ const AllUsers = () => {
       header: "Status",
       accessor: "active.isActive",
       cell: (row) => {
-        return row?.active?.isActive === true ? (
-          <span className="font-semibold text-green-400">Active</span>
-        ) : (
-          <span className="font-semibold text-red-400">Inactive</span>
-        );
+        if (row?.active?.isActive === true) {
+          return (
+            <div className="flex flex-col gap-1">
+              <span className="font-semibold text-green-400">Active</span>
+              {row?.active?.isAdminActivated && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 w-fit font-bold">
+                  Leader ($25)
+                </span>
+              )}
+            </div>
+          );
+        }
+        return <span className="font-semibold text-red-400">Inactive</span>;
       },
       searchValue: (row) => (row?.active?.isActive ? "active" : "inactive"),
     },
@@ -641,19 +678,28 @@ const AllUsers = () => {
       header: "Action",
       exportable: false,
       cell: (row) => (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
-            className="px-4 py-1 text-xs font-semibold text-white bg-blue-500 rounded-md hover:bg-blue-600"
+            className="px-3 py-1 text-xs font-semibold text-white bg-blue-500 rounded-md hover:bg-blue-600 cursor-pointer"
             onClick={() => handleAccess(row?._id)}
           >
             Access User
           </button>
           <button
-            className="px-4 py-1 text-xs font-semibold text-white bg-blue-500 rounded-md hover:bg-blue-600"
+            className="px-3 py-1 text-xs font-semibold text-white bg-blue-500 rounded-md hover:bg-blue-600 cursor-pointer"
             onClick={() => handleOpenEditModal(row)}
           >
             Edit
           </button>
+          {!row?.active?.isActive && (
+            <button
+              className="px-3 py-1 text-xs font-semibold text-slate-950 bg-amber-400 rounded-md hover:bg-amber-300 cursor-pointer"
+              onClick={() => handleLeaderActivate(row)}
+              title="Activate $25 ID as Leader without counting upline business"
+            >
+              Leader Active ($25)
+            </button>
+          )}
         </div>
       ),
     },

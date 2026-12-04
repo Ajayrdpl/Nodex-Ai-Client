@@ -131,9 +131,9 @@ const Header = ({ toggle }) => {
                 <span className="text-[#00D2FF] drop-shadow-[0_0_8px_rgba(0,210,255,0.6)]">AI</span>
               </div>
               <div className="flex items-center gap-1.5 text-[9px] font-bold tracking-widest text-slate-400 mt-1">
-                <span className="text-amber-400/90">INVEST • GROW • EARN</span>
+                <span className="text-amber-400/90">LET'S TUNED WITH AI</span>
                 <span className="text-slate-600">•</span>
-                <span className="text-[#00D2FF]/90">USDT YIELD</span>
+                <span className="text-[#00D2FF]/90">BEP-20</span>
               </div>
             </div>
           </Link>
@@ -211,7 +211,7 @@ const Header = ({ toggle }) => {
               <span className="text-amber-400">NODEX</span>
               <span className="text-[#00D2FF]">AI</span>
             </div>
-            <span className="text-[8px] font-bold tracking-widest text-amber-400/80">INVEST • GROW • EARN</span>
+            <span className="text-[8px] font-bold tracking-widest text-amber-400/80">LET'S TUNED WITH AI</span>
           </div>
         </Link>
         <div className="flex items-center gap-2">

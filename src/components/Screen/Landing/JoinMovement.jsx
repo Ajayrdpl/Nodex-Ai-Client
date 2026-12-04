@@ -247,7 +247,7 @@ const JoinMovement = () => {
               />
             </div>
             <span className="text-[11px] font-mono text-amber-300 font-bold mt-2">
-              INVEST • GROW • EARN
+              LET'S TUNED WITH AI
             </span>
           </div>
         </div>

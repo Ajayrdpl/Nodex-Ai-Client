@@ -290,7 +290,7 @@ const UserComprehensiveIncomePage = () => {
           {/* Sub-tabs for Incomes */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800">
             {[
-              { id: "referral", label: "Node Wonder Ref", icon: Users, color: "text-blue-400" },
+              { id: "referral", label: "Node Wonder Loop Ref", icon: Users, color: "text-blue-400" },
               { id: "level", label: "10-Level Income", icon: Network, color: "text-purple-400" },
               { id: "salary", label: "Binary & Bonanza", icon: Award, color: "text-rose-400" },
             ].map((st) => {

@@ -6,67 +6,51 @@ import { RiThumbUpLine } from "react-icons/ri";
 const highlights = [
   {
     number: "01",
-    title: "Smart Contract Based",
-    desc: "Built around blockchain and smart contract technology for transparent and verifiable on-chain execution.",
-    icon: <FiCpu className="w-6 h-6" />,
+    title: "NO ROI",
+    desc: "Zero artificial daily ROI promises. Earnings come purely from transparent $25 community subscriptions and Node Wonder Loop distributions.",
+    icon: <FiShield className="w-6 h-6" />,
     color: "#00D2FF",
-    tag: "BNB Smart Chain",
+    tag: "100% Real Flow",
   },
   {
     number: "02",
-    title: "Community Driven",
-    desc: "An ecosystem focused on fair participation, multi-tier network rewards, and global community growth.",
-    icon: <FiUsers className="w-6 h-6" />,
+    title: "NO CAPPING",
+    desc: "Earn without restrictive income ceilings or sudden payout freezes as your global network expands.",
+    icon: <FiZap className="w-6 h-6" />,
     color: "#D6A83A",
-    tag: "Total 24% Levels",
+    tag: "Zero Ceilings",
   },
   {
     number: "03",
-    title: "Flexible Packages",
-    desc: "Multiple participation options starting from only $10 up to $25,000 to match any portfolio size.",
+    title: "NO BIG INVESTMENT",
+    desc: "Activate your Lifetime Node ID for just $25 USDT (BEP-20) — accessible for every member worldwide.",
     icon: <FiDollarSign className="w-6 h-6" />,
     color: "#10b981",
-    tag: "From $10",
+    tag: "Only $25 Entry",
   },
   {
     number: "04",
-    title: "10-Level System",
-    desc: "Community-based Level Income across 10 levels distributing 24% total volume, with auto-unlock for $500+.",
+    title: "NO 2X, 3X COMMITMENT",
+    desc: "No forced 2X or 3X lock-in commitments. Participate transparently with clear subscription & loop rules.",
     icon: <FiLayers className="w-6 h-6" />,
     color: "#38bdf8",
-    tag: "10 Generations",
+    tag: "No Lock-In",
   },
   {
     number: "05",
-    title: "Direct Booster (12%)",
-    desc: "An additional 12% incentive for completing applicable direct qualification within the initial 24 hours.",
-    icon: <FiZap className="w-6 h-6" />,
+    title: "NO TRADING",
+    desc: "No risky market speculation or trading dependency. Smart-contract community distribution drives every reward.",
+    icon: <FiCpu className="w-6 h-6" />,
     color: "#f59e0b",
-    tag: "24h Fast Track",
+    tag: "Zero Trading Risk",
   },
   {
     number: "06",
-    title: "7-Day Business Booster",
-    desc: "Team business-based bonus opportunities up to $5,000 every 7-day cyclical milestone.",
-    icon: <FiClock className="w-6 h-6" />,
+    title: "UNLIMITED INCOME TILL LIFETIME",
+    desc: "Activate once for $25 and unlock continuous 10-Level Income, Binary Matching, Booster & Node Wonder Loop till lifetime.",
+    icon: <FiUsers className="w-6 h-6" />,
     color: "#ec4899",
-    tag: "Up to $5,000",
-  },
-  {
-    number: "07",
-    title: "Auto Compounding",
-    desc: "Compound eligible amounts anytime with an additional +0.5% bonus automatically added to your active balance.",
-    icon: <FiRepeat className="w-6 h-6" />,
-    color: "#00D2FF",
-    tag: "+0.5% Free",
-  },
-  {
-    number: "08",
-    title: "Maximum 220% Cap",
-    desc: "Disciplined mathematical risk controls ensuring total returns are capped at 220% for long-term sustainability.",
-    icon: <FiShield className="w-6 h-6" />,
-    color: "#D6A83A",
-    tag: "Sustainable Cap",
+    tag: "Lifetime Access",
   },
 ];
 
@@ -100,8 +84,8 @@ const ChooseUs = () => {
           </p>
         </div>
 
-        {/* 8 Feature Bento Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* 6 Feature Bento Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {highlights.map((item, idx) => (
             <motion.div
               key={item.number}
@@ -163,7 +147,7 @@ const ChooseUs = () => {
             <img src="/NodexAI.jpeg" alt="NODEXAI" className="h-10 w-auto object-contain rounded-xl shadow-md" />
             <div>
               <div className="text-sm font-bold font-['Orbitron',sans-serif] text-white">NODEXAI Ecosystem</div>
-              <div className="text-xs text-slate-400 font-mono">Invest • Grow • Earn — Powering Your Financial Freedom with USDT</div>
+              <div className="text-xs text-slate-400 font-mono">LET'S TUNED WITH AI — Powering Your Financial Freedom with USDT</div>
             </div>
           </div>
           <span className="text-xs font-mono font-bold text-amber-300 bg-amber-400/10 px-4 py-2 rounded-xl border border-amber-400/25">

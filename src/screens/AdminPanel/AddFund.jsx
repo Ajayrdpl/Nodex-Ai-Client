@@ -382,7 +382,7 @@ const AddFund = () => {
               Admin Package Investment / Add Fund
             </h2>
             <p className="text-slate-400 text-xs sm:text-sm mt-0.5">
-              Select user &amp; package tier. Saves package link in database &amp; activates 30% Level, 50% Binary, and 20% Booster pools.
+              Select user &amp; package tier. Saves package link in database &amp; activates 30% Level, 50% Binary Matching, and 20% Community Booster.
             </p>
           </div>
         </div>
@@ -634,21 +634,21 @@ const AddFund = () => {
                   </div>
 
                   <div className="bg-[#020817]/80 rounded-xl p-2.5 border border-white/5">
-                    <span className="text-[10px] text-slate-400 uppercase block">Level Pool</span>
+                    <span className="text-[10px] text-slate-400 uppercase block">Level Income</span>
                     <span className="text-xs sm:text-sm font-black text-cyan-300">
                       30% (10 Levels)
                     </span>
                   </div>
 
                   <div className="bg-[#020817]/80 rounded-xl p-2.5 border border-white/5">
-                    <span className="text-[10px] text-slate-400 uppercase block">Binary Pool</span>
+                    <span className="text-[10px] text-slate-400 uppercase block">Binary Matching</span>
                     <span className="text-xs sm:text-sm font-black text-amber-300">
                       50% (100 Days)
                     </span>
                   </div>
 
                   <div className="bg-[#020817]/80 rounded-xl p-2.5 border border-white/5">
-                    <span className="text-[10px] text-slate-400 uppercase block">Booster Pool</span>
+                    <span className="text-[10px] text-slate-400 uppercase block">Community Booster</span>
                     <span className="text-xs sm:text-sm font-black text-emerald-400">
                       20%
                     </span>
@@ -751,14 +751,14 @@ const AddFund = () => {
               </div>
 
               <div className="flex justify-between items-center text-slate-300">
-                <span>10-Level Income Pool (30%):</span>
+                <span>10-Level Income (30%):</span>
                 <span className="font-bold text-cyan-300 font-mono text-sm">
                   +${levelShare} USDT
                 </span>
               </div>
 
               <div className="flex justify-between items-center text-slate-300">
-                <span>Binary Matching Pool (50% • 100 Days):</span>
+                <span>Binary Matching (50% • 100 Days):</span>
                 <span className="font-bold text-amber-300 font-mono text-sm">
                   +${binaryShare} USDT
                 </span>
@@ -795,7 +795,7 @@ const AddFund = () => {
 
           <p className="text-[11px] text-slate-500 text-center flex items-center justify-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Assigns package ID in DB, links transaction, activates ID &amp; distributes pool shares</span>
+            <span>Assigns package ID in DB, links transaction, activates ID &amp; distributes matching shares</span>
           </p>
         </form>
       </div>

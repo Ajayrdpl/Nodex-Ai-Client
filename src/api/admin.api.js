@@ -1127,3 +1127,12 @@ export const adminActivateNodeWonderApi = async (payload) => {
     return error?.response?.data || { success: false, message: error.message || "Node Wonder activation failed" };
   }
 };
+
+export const getAdminManualNodeWonderHistoryApi = async (params = {}) => {
+  try {
+    const response = await Axios.get(`${adminApi}/node-wonder/manual-history`, { params });
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, data: [], message: error.message || "Failed to fetch manual Node Wonder history" };
+  }
+};

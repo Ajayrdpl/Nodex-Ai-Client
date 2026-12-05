@@ -115,6 +115,7 @@ import AdminNodeWonderIncomeHistory from "../../screens/AdminPanel/AdminNodeWond
 import AdminNodeWonderReferralHistory from "../../screens/AdminPanel/AdminNodeWonderReferralHistory";
 import AdminNodeWonderQueue from "../../screens/AdminPanel/AdminNodeWonderQueue";
 import AdminLeaderActivation from "../../screens/AdminPanel/AdminLeaderActivation";
+import AdminAddNodeWonder from "../../screens/AdminPanel/AdminAddNodeWonder";
 
 const Authenticated = () => {
   const role = useSelector((state) => state?.isLoggedUser?.role);
@@ -582,6 +583,10 @@ const Authenticated = () => {
             <Route
               path={AuthenticatedAdminRouters.ADMIN_LEADER_ACTIVATION}
               element={<AdminLeaderActivation />}
+            />
+            <Route
+              path={AuthenticatedAdminRouters.ADMIN_ADD_NODE_WONDER}
+              element={<AdminAddNodeWonder />}
             />
           </Route>
 

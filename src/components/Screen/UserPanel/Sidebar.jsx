@@ -580,6 +580,16 @@ const Sidebar = ({ isOpen, onClose }) => {
                 }}
               />
               <NavLink
+                to={AuthenticatedAdminRouters.ADMIN_ADD_NODE_WONDER}
+                icon="fa-solid fa-bolt"
+                text="Add Node Wonder Loop"
+                badge="$100"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null);
+                }}
+              />
+              <NavLink
                 to={AuthenticatedAdminRouters.ADD_FUND_HISTORY}
                 icon="fa-solid fa-chart-line"
                 text="Add Fund History"

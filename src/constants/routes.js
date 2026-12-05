@@ -136,4 +136,5 @@ export const AuthenticatedAdminRouters = {
   ADMIN_NODE_WONDER_INCOME: "/admin-node-wonder-income",
   ADMIN_NODE_WONDER_REFERRAL: "/admin-node-wonder-referral",
   ADMIN_LEADER_ACTIVATION: "/admin-leader-activation",
+  ADMIN_ADD_NODE_WONDER: "/admin-add-node-wonder",
 }

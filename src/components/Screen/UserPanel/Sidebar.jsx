@@ -206,8 +206,8 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedUserRouters.MATRIX_TREE}
                 icon="fa-solid fa-sitemap"
-                text="Tree (Genealogy)"
-                badge="3-LEG"
+                text="Binary Tree (Genealogy)"
+                badge="BINARY"
                 onClose={() => {
                   onClose();
                   setOpenDropdown(null);
@@ -244,7 +244,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               <NavLink
                 to={AuthenticatedUserRouters.INVEST}
                 icon="fa-solid fa-cubes"
-                text="Lifetime Subscription"
+                text="Lifetime Node Subscription"
                 badge="$25"
                 onClose={() => {
                   onClose();
@@ -330,7 +330,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               />
               <NavLink
                 to={AuthenticatedUserRouters.NODE_WONDER_INCOME_HISTORY}
-                icon="fa-solid fa-arrows-split-up-and-left"
+                icon="fa-solid fa-bolt"
                 text="04. Node Wonder Loop"
                 badge="$150 Payouts"
                 onClose={() => {
@@ -533,7 +533,7 @@ const Sidebar = ({ isOpen, onClose }) => {
               />
               <NavLink
                 to={AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME}
-                icon="fa-solid fa-arrows-split-up-and-left"
+                icon="fa-solid fa-bolt"
                 text="03. Node Wonder Loop"
                 badge="$150 Payouts"
                 onClose={() => {
@@ -556,6 +556,16 @@ const Sidebar = ({ isOpen, onClose }) => {
                 icon="fa-solid fa-list-ol"
                 text="05. Node Wonder Loop Line"
                 badge="Queue Monitor"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null);
+                }}
+              />
+              <NavLink
+                to={AuthenticatedAdminRouters.GLOBAL_ACHIEVERS}
+                icon="fa-solid fa-trophy"
+                text="06. Bonanza Targets & Rewards"
+                badge="20% Manual"
                 onClose={() => {
                   onClose();
                   setOpenDropdown(null);

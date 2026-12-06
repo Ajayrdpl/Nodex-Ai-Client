@@ -107,7 +107,7 @@ import UserSalaryIncome from "../../screens/UserPanel/UserSalaryIncome";
 import SalaryWithdrawal from "../../screens/UserPanel/SalaryWithdrawal";
 import AdminSalaryIncome from "../../screens/AdminPanel/AdminSalaryIncome";
 import AdminSalaryWithdrawal from "../../screens/AdminPanel/AdminSalaryWithdrawal";
-import User3MatrixGenealogy from "../../screens/UserPanel/User3MatrixGenealogy";
+import UserBinaryGenealogy from "../../screens/UserPanel/UserBinaryGenealogy";
 import NodeWonderPage from "../../screens/UserPanel/NodeWonderPage";
 import UserNodeWonderIncomeHistory from "../../screens/UserPanel/UserNodeWonderIncomeHistory";
 import UserNodeWonderReferralHistory from "../../screens/UserPanel/UserNodeWonderReferralHistory";
@@ -151,11 +151,11 @@ const Authenticated = () => {
             />
             <Route
               path={AuthenticatedUserRouters.MATRIX_TREE}
-              element={<User3MatrixGenealogy />}
+              element={<UserBinaryGenealogy />}
             />
             <Route
               path={AuthenticatedUserRouters.GENEALOGY}
-              element={<User3MatrixGenealogy />}
+              element={<UserBinaryGenealogy />}
             />
             <Route
               path={AuthenticatedUserRouters.PROFILE}

@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { useLocation } from "react-router-dom";
-import { Copy, Check, GitBranch, Users, Clock, Layers } from "lucide-react";
+import { Copy, Check, GitBranch, Users, Clock, Layers, Calendar, Calculator, TrendingUp } from "lucide-react";
 
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 import { setLoading } from "../../redux/slices/loadingSlice";
@@ -136,6 +136,10 @@ const UserMatchingIncomeHistory = () => {
       ? allMatchingIncomeHistory.filter((item) => isToday(new Date(item.createdAt)))
       : allMatchingIncomeHistory;
 
+  const [scheduleFilter, setScheduleFilter] = useState("ALL");
+  const [schedulePage, setSchedulePage] = useState(1);
+  const schedulePageSize = 10;
+
   const columns = [
     {
       header: "S/N",
@@ -199,7 +203,7 @@ const UserMatchingIncomeHistory = () => {
     {
       title: "Total Income",
       value: `$ ${Number(totalIncome?.totalIncome ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/sales-performance.png",
+      icon: "https://img.icons8.com/3d-fluency/94/stack-of-coins.png",
       path: AuthenticatedUserRouters.INCOME_HISTORY,
     },
     {
@@ -211,18 +215,46 @@ const UserMatchingIncomeHistory = () => {
     {
       title: "Total Binary Matching (50%)",
       value: `$ ${Number(binaryStatus?.totalBinaryEarned ?? totalIncome?.totalMatching ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/combo-chart.png",
+      icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
       path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
     },
     {
-      title: "Active 100-Day Pairs",
-      value: `${binaryStatus?.activePairsCount || 0} Pairs`,
+      title: "My Eligible Pairs (100-Day)",
+      value: `${binaryStatus?.myTotalPairs ?? binaryStatus?.activePairsCount ?? 0} Pairs`,
       icon: "https://img.icons8.com/3d-fluency/94/process.png",
       path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
     },
   ];
 
   const pairBatches = Array.isArray(binaryStatus?.pairBatches) ? binaryStatus.pairBatches : [];
+  const fullSchedule = Array.isArray(binaryStatus?.schedule100Days)
+    ? binaryStatus.schedule100Days
+    : [];
+
+  const filteredSchedule = fullSchedule.filter((row) => {
+    if (scheduleFilter === "PAID") return row.status === "PAID";
+    if (scheduleFilter === "UPCOMING") return row.status !== "PAID";
+    return true;
+  });
+
+  const totalSchedulePages = Math.max(1, Math.ceil(filteredSchedule.length / schedulePageSize));
+  const safeSchedulePage = Math.min(schedulePage, totalSchedulePages);
+  const paginatedSchedule = filteredSchedule.slice(
+    (safeSchedulePage - 1) * schedulePageSize,
+    safeSchedulePage * schedulePageSize
+  );
+
+  const myPairs = Number(binaryStatus?.myTotalPairs ?? binaryStatus?.activePairsCount ?? 0);
+  const companyPairs = Number(binaryStatus?.companyEligiblePairs || 0);
+  const todayIds = Number(binaryStatus?.todayActiveIdsCount || 0);
+  const totalCompanyIds = Number(binaryStatus?.totalCompanyActiveIds || 0);
+  const todayPoolVol = Number(binaryStatus?.todayPoolVolume || 0);
+  const todayPool50 = Number(binaryStatus?.todayBinaryPool || 0);
+  const poolPerPair = Number(binaryStatus?.poolAllocationPerPair || 0);
+  const dailyRatePerPair = Number(binaryStatus?.dailyPerPairRate || 0);
+  const estTodayPayout = Number(binaryStatus?.estimatedTodayPayout || 0);
+  const estTomorrowPayout = Number(binaryStatus?.estimatedTomorrowPayout || 0);
+  const est100DayTotal = Number(binaryStatus?.estimated100DayTotal || 0);
 
   return (
     <div className="space-y-5 mt-5">
@@ -301,44 +333,237 @@ const UserMatchingIncomeHistory = () => {
         </div>
       </div>
 
-      {/* Binary Matching Rule & 100-Day Pair Batches */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-[#111622] border border-slate-800 p-4 space-y-1">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Layers className="w-4 h-4 text-emerald-400" />
-            <span>1:1 Binary Matching (50% Daily)</span>
+      {/* Company-Wide 50% Binary Pool & 100-Day Per-Pair Calculation */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-2xl bg-[#111622] border border-cyan-500/25 p-4 space-y-1.5">
+          <div className="flex items-center gap-2 text-xs text-cyan-300 font-semibold">
+            <Clock className="w-4 h-4" />
+            <span>My Total Pairs (1:1)</span>
           </div>
-          <div className="text-lg font-bold font-mono text-white">
-            Today&apos;s Matching: ${Number(binaryStatus?.todayBinaryPool || 0).toFixed(2)}
-          </div>
-          <p className="text-[11px] text-slate-400">Low $0.12 – Highest $0.30 • Distributed nightly at 11:58 PM IST for up to 100 days.</p>
-        </div>
-
-        <div className="rounded-2xl bg-[#111622] border border-slate-800 p-4 space-y-1">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Clock className="w-4 h-4 text-cyan-400" />
-            <span>Total Pairs Matched</span>
-          </div>
-          <div className="text-lg font-bold font-mono text-white">
-            {binaryStatus?.totalPairsMatched || 0} Pairs (${binaryStatus?.matchedVolume || 0})
-          </div>
-          <p className="text-[11px] text-slate-400">Unmatched stronger leg volume carries forward automatically.</p>
-        </div>
-
-        <div className="rounded-2xl bg-[#111622] border border-slate-800 p-4 space-y-1">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <GitBranch className="w-4 h-4 text-amber-400" />
-            <span>100-Day Pair Batches</span>
-          </div>
-          <div className="text-lg font-bold font-mono text-white">
-            {pairBatches.length} Batches Tracked
+          <div className="text-xl font-bold font-mono text-white">
+            {myPairs} Pairs <span className="text-xs text-slate-400">(${myPairs * 25})</span>
           </div>
           <p className="text-[11px] text-slate-400">
-            {pairBatches.length > 0
-              ? `Latest: ${pairBatches[pairBatches.length - 1].pairsCount} pair(s) — Day ${pairBatches[pairBatches.length - 1].daysPaid || 0}/100`
-              : "Match 1 Left + 1 Right ($25 each) to start 100-day payouts."}
+            Active: <span className="text-emerald-400 font-semibold">{binaryStatus?.activePairsCount || 0}</span> • Pending Today:{" "}
+            <span className="text-amber-300 font-semibold">{binaryStatus?.potentialMatchingPairs || 0}</span> • Matched Total: {binaryStatus?.totalPairsMatched || 0}
           </p>
         </div>
+
+        <div className="rounded-2xl bg-[#111622] border border-purple-500/25 p-4 space-y-1.5">
+          <div className="flex items-center gap-2 text-xs text-purple-300 font-semibold">
+            <Users className="w-4 h-4" />
+            <span>Company Total Eligible Pairs</span>
+          </div>
+          <div className="text-xl font-bold font-mono text-white">
+            {companyPairs} Pairs
+          </div>
+          <p className="text-[11px] text-slate-400">
+            Active Batches: <span className="text-purple-300 font-semibold">{binaryStatus?.companyActiveBatchPairs || 0}</span> • Pending Today:{" "}
+            <span className="text-amber-300 font-semibold">{binaryStatus?.companyPendingPairs || 0}</span>
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-[#111622] border border-emerald-500/25 p-4 space-y-1.5">
+          <div className="flex items-center gap-2 text-xs text-emerald-300 font-semibold">
+            <Layers className="w-4 h-4" />
+            <span>Company Active IDs ($25)</span>
+          </div>
+          <div className="text-xl font-bold font-mono text-white">
+            {todayIds} Today <span className="text-xs text-emerald-400">(${todayPoolVol})</span>
+          </div>
+          <p className="text-[11px] text-slate-400">
+            50% Pool Today: <span className="text-emerald-400 font-bold">${todayPool50.toFixed(2)}</span> • Total Co. IDs:{" "}
+            <span className="text-white font-semibold">{totalCompanyIds}</span>
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-gradient-to-br from-emerald-950/50 via-[#111622] to-[#111622] border border-emerald-500/40 p-4 space-y-1.5">
+          <div className="flex items-center gap-2 text-xs text-emerald-300 font-semibold">
+            <TrendingUp className="w-4 h-4" />
+            <span>Today &amp; Tomorrow Payout</span>
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <div>
+              <div className="text-[10px] uppercase tracking-wider text-slate-400">Today (Est.)</div>
+              <div className="text-lg font-bold font-mono text-emerald-400">${estTodayPayout.toFixed(2)}</div>
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400">Tomorrow (Est.)</div>
+              <div className="text-lg font-bold font-mono text-cyan-300">${estTomorrowPayout.toFixed(2)}</div>
+            </div>
+          </div>
+          <p className="text-[11px] text-slate-400">
+            Rate: <span className="text-emerald-300 font-mono">${dailyRatePerPair.toFixed(4)}/day/pair</span> (÷ 100 days)
+          </p>
+        </div>
+      </div>
+
+      {/* Formula Breakdown Banner */}
+      <div className="rounded-2xl bg-[#0e1420] border border-cyan-500/20 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs font-bold text-cyan-300 uppercase tracking-wider">
+            <Calculator className="w-4 h-4" />
+            <span>Live 50% Binary Pool ÷ 100 Days Calculation Formula</span>
+          </div>
+          <p className="text-xs text-slate-300 font-mono leading-relaxed">
+            ({todayIds} IDs × $25 = ${todayPoolVol}) × 50% = <span className="text-emerald-400 font-bold">${todayPool50.toFixed(2)}</span> ÷{" "}
+            <span className="text-purple-300 font-bold">{companyPairs || 0} Co. Pairs</span> ={" "}
+            <span className="text-amber-300 font-bold">${poolPerPair.toFixed(4)}/pair</span> ÷ 100 Days ={" "}
+            <span className="text-cyan-300 font-bold">${dailyRatePerPair.toFixed(4)}/day/pair</span>
+          </p>
+          <p className="text-[11px] text-slate-400">
+            Your Daily Payout = {myPairs} Pairs × ${dailyRatePerPair.toFixed(4)} ={" "}
+            <span className="text-emerald-400 font-semibold">${estTodayPayout.toFixed(2)}/day</span> • Projected 100-Day Value:{" "}
+            <span className="text-white font-semibold">${est100DayTotal.toFixed(2)}</span> • Low $0.12 – Highest $0.30 benchmark
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="px-3 py-2 rounded-xl bg-[#111622] border border-slate-800 text-center">
+            <div className="text-[10px] text-slate-400 uppercase">Paid Days</div>
+            <div className="text-sm font-bold font-mono text-emerald-400">
+              {binaryStatus?.paidDaysCount || 0} / 100
+            </div>
+          </div>
+          <div className="px-3 py-2 rounded-xl bg-[#111622] border border-slate-800 text-center">
+            <div className="text-[10px] text-slate-400 uppercase">Pair Batches</div>
+            <div className="text-sm font-bold font-mono text-white">
+              {pairBatches.length} Active
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 100-Day Day-by-Day Payout Schedule (Today, Tomorrow & 100-Day Projection) */}
+      <div className="rounded-2xl bg-[#111622] border border-slate-800 p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-emerald-400" />
+              <span>100-Day Daily Payout Schedule (Today &amp; Upcoming Day-by-Day)</span>
+            </h3>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Nightly 11:58 PM IST payout per matched pair divided equally across 100 days. Future days update daily based on company joinings.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {[
+              { key: "ALL", label: `All (${fullSchedule.length})` },
+              { key: "PAID", label: `Paid (${binaryStatus?.paidDaysCount || 0})` },
+              { key: "UPCOMING", label: "Today & Upcoming" },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => {
+                  setScheduleFilter(tab.key);
+                  setSchedulePage(1);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                  scheduleFilter === tab.key
+                    ? "bg-emerald-500 text-slate-950"
+                    : "bg-[#0b0e14] text-slate-300 border border-slate-800 hover:border-slate-700"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {paginatedSchedule.length === 0 ? (
+          <div className="text-center py-6 text-xs text-slate-400 bg-[#0b0e14] rounded-xl border border-slate-800/80">
+            Match at least 1 Left ($25) + 1 Right ($25) pair to activate your 100-day daily payout schedule.
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                    <th className="py-2.5 px-3">Day</th>
+                    <th className="py-2.5 px-3">Date (IST)</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3">My Pairs</th>
+                    <th className="py-2.5 px-3">Co. Pairs</th>
+                    <th className="py-2.5 px-3">50% Pool</th>
+                    <th className="py-2.5 px-3">Rate / Pair (÷100)</th>
+                    <th className="py-2.5 px-3 text-right">Day Payout</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70">
+                  {paginatedSchedule.map((row) => {
+                    const badgeClass =
+                      row.status === "PAID"
+                        ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                        : row.status === "TODAY"
+                        ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/40"
+                        : row.status === "TOMORROW"
+                        ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                        : "bg-slate-800/70 text-slate-300 border-slate-700";
+
+                    const statusLabel =
+                      row.status === "PAID"
+                        ? "Paid"
+                        : row.status === "TODAY"
+                        ? "Today (11:58 PM)"
+                        : row.status === "TOMORROW"
+                        ? "Tomorrow (Est.)"
+                        : "Projected";
+
+                    return (
+                      <tr key={row.day} className="hover:bg-slate-900/50 transition">
+                        <td className="py-2.5 px-3 font-mono font-bold text-white">
+                          Day {row.day}/100
+                        </td>
+                        <td className="py-2.5 px-3 font-mono text-slate-300">{row.date}</td>
+                        <td className="py-2.5 px-3">
+                          <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${badgeClass}`}>
+                            {statusLabel}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 font-mono text-cyan-300">{row.myPairs}</td>
+                        <td className="py-2.5 px-3 font-mono text-purple-300">{row.companyPairs}</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-300">
+                          ${Number(row.poolAmount || 0).toFixed(2)}
+                        </td>
+                        <td className="py-2.5 px-3 font-mono text-amber-300">
+                          ${Number(row.dailyPerPairRate || 0).toFixed(4)}
+                        </td>
+                        <td className="py-2.5 px-3 font-mono font-bold text-right text-emerald-400">
+                          ${Number(row.payoutAmount || 0).toFixed(2)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {totalSchedulePages > 1 && (
+              <div className="flex items-center justify-between pt-2 text-xs text-slate-400">
+                <span>
+                  Page {safeSchedulePage} of {totalSchedulePages} ({filteredSchedule.length} days)
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    disabled={safeSchedulePage <= 1}
+                    onClick={() => setSchedulePage((p) => Math.max(1, p - 1))}
+                    className="px-3 py-1 rounded-lg bg-[#0b0e14] border border-slate-800 text-slate-300 disabled:opacity-40 cursor-pointer"
+                  >
+                    Prev
+                  </button>
+                  <button
+                    disabled={safeSchedulePage >= totalSchedulePages}
+                    onClick={() => setSchedulePage((p) => Math.min(totalSchedulePages, p + 1))}
+                    className="px-3 py-1 rounded-lg bg-[#0b0e14] border border-slate-800 text-slate-300 disabled:opacity-40 cursor-pointer"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       {/* Left / Right Binary Tree Visualization */}

@@ -9,7 +9,7 @@ const DashboardLayout2 = () => {
     const [isSidebarOpen, setSidebarOpen] = useState(false);
 
     return (
-        <div className="bg-[#020817] text-white flex h-screen overflow-hidden relative selection:bg-cyan-500 selection:text-black">
+        <div className="bg-[#020817] text-white flex h-screen w-full max-w-full overflow-hidden relative selection:bg-cyan-500 selection:text-black">
             {/* Ambient Cosmic Glow Blobs identical to Landing Page */}
             <div className="absolute top-0 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
             <div className="absolute bottom-0 right-1/4 w-[28rem] h-[28rem] bg-amber-500/10 rounded-full blur-[160px] pointer-events-none" />
@@ -47,7 +47,7 @@ const DashboardLayout2 = () => {
                     <Breadcrumb />
                 </div>
 
-                <div className="flex-1 overflow-y-auto px-3 sm:px-6 pb-6 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 sm:px-6 pb-6 custom-scrollbar">
                     <Outlet />
                 </div>
             </div>

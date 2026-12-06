@@ -181,64 +181,14 @@ export const getCurrencySymbol = (currency) => {
  * @param {string} apiUrl - optional full URL or path to call (defaults to '/sfp-price')
  */
 
-export const fetchRatesFromBackend = async (apiUrl = '/sfp-price', options = {}) => {
-    if (!apiUrl) throw new Error('apiUrl required');
-
-    // Use Axios so the request respects the app baseURL and credentials
-    const resp = await Axios.get(apiUrl, { params: { amount: 1 }, ...(options.params ? { params: { ...options.params, amount: 1 } } : {}), ...(options || {}) });
-    const data = resp?.data ?? resp;
-
-    // Log raw backend response for debugging
-    try {
-        console.debug('[currencyConversion] fetchRatesFromBackend response', data);
-    } catch (e) {
-        // ignore if console is not available
-    }
-
-    // Normalize and update
-    updateConversionRatesFromBackend(data);
-
-    const rates = getCurrentRates();
-    console.info('[currencyConversion] rates updated', rates);
-
-    // Dispatch a global event so UI components can listen and update
-    try {
-        if (typeof window !== 'undefined' && window && window.dispatchEvent) {
-            const ev = new CustomEvent('currencyRatesUpdated', { detail: rates });
-            window.dispatchEvent(ev);
-        }
-    } catch (e) {
-        // ignore
-    }
-
-    return rates;
+export const fetchRatesFromBackend = async () => {
+    return getCurrentRates();
 };
 
-/**
- * Start auto-refreshing rates from backend. Returns a stop function.
- */
-export const startAutoRefreshRates = (apiUrl = '/sfp-price', intervalMs = 60000, fetchOptions) => {
-    if (!apiUrl) throw new Error('apiUrl required');
-
-    // initial fire
-    fetchRatesFromBackend(apiUrl, fetchOptions).catch(() => {});
-
-    const id = setInterval(() => {
-        fetchRatesFromBackend(apiUrl, fetchOptions).catch(() => {});
-    }, intervalMs);
-
-    return () => clearInterval(id);
+export const startAutoRefreshRates = () => {
+    return () => {};
 };
 
-/**
- * Initialize conversion rates once (call on app startup)
- * @param {string} apiUrl - backend endpoint (defaults to '/sfp-price')
- */
-export const initConversionRates = async (apiUrl = '/sfp-price') => {
-    try {
-        await fetchRatesFromBackend(apiUrl);
-    } catch (err) {
-        // ignore - keep using static fallback rates
-        // console.warn('initConversionRates failed', err);
-    }
+export const initConversionRates = async () => {
+    return getCurrentRates();
 };

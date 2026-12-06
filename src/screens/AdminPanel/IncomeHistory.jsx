@@ -49,7 +49,7 @@ const IncomeHistory = () => {
     {
       title: "03. Node Wonder Loop Paid",
       value: `$ ${Number(totalIncome?.totalNodeWonderIncome ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/arrows-split-up-and-left.png",
+      icon: "https://img.icons8.com/3d-fluency/94/lightning-bolt.png",
       path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME,
     },
   ];

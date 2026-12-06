@@ -181,7 +181,7 @@ const UserIncomeHistory = () => {
   // Consolidate User & Stats Object
   const stats = totalIncome?.data || totalIncome || incomeSummary?.data || incomeSummary || {};
   const incomes = totalIncome?.incomes || incomeSummary?.incomes || {};
-  const salaryRank = totalIncome?.salaryRank || salaryRankData || {};
+  const salaryRank = totalIncome?.salaryRank || incomeSummary?.salaryRank || {};
 
   // Derived Financial Variables
   const activeInvestment = Number(

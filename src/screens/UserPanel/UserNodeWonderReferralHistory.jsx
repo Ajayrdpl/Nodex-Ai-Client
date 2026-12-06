@@ -48,12 +48,37 @@ const UserNodeWonderReferralHistory = () => {
         getMyNodeWonderStatusApi(),
       ]);
 
-      if (histRes.status === "fulfilled" && histRes.value?.success) {
-        setHistoryList(histRes.value.data || []);
-        if (histRes.value.summary) {
-          setSummary(histRes.value.summary);
-        }
-      }
+      const records =
+        histRes.status === "fulfilled" && histRes.value?.success
+          ? histRes.value.data || []
+          : [];
+      const apiSummary =
+        histRes.status === "fulfilled" && histRes.value?.success
+          ? histRes.value.summary || {}
+          : {};
+      const statusData =
+        statusRes.status === "fulfilled" && statusRes.value?.success
+          ? statusRes.value.data || {}
+          : {};
+
+      const listTotal = records.reduce((sum, item) => sum + Number(item?.income || 0), 0);
+      const startToday = new Date();
+      startToday.setHours(0, 0, 0, 0);
+      const listTodayTotal = records
+        .filter((item) => item?.createdAt && new Date(item.createdAt) >= startToday)
+        .reduce((sum, item) => sum + Number(item?.income || 0), 0);
+
+      setHistoryList(records);
+      setSummary({
+        totalReferralIncome:
+          Number(apiSummary.totalReferralIncome || 0) ||
+          Number(statusData.totalReferralIncome ?? statusData.totalReferralEarned ?? 0) ||
+          listTotal,
+        todayReferralIncome:
+          Number(apiSummary.todayReferralIncome || 0) || listTodayTotal,
+        totalReferralsRewarded:
+          Number(apiSummary.totalReferralsRewarded || 0) || records.length,
+      });
     } catch (error) {
       console.error("fetchNodeWonderReferralHistory error:", error);
       toast.error("Failed to load Node Wonder referral history");
@@ -78,26 +103,26 @@ const UserNodeWonderReferralHistory = () => {
     {
       title: "Total Referral Bonus",
       value: `$ ${Number(summary.totalReferralIncome || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
+      iconImage: "https://img.icons8.com/3d-fluency/94/stack-of-coins.png",
       subText: "5% per direct $100 package",
       highlight: true,
     },
     {
       title: "Today's Referral Bonus",
       value: `$ ${Number(summary.todayReferralIncome || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      icon: "https://img.icons8.com/3d-fluency/94/money-box.png",
+      iconImage: "https://img.icons8.com/3d-fluency/94/money-box.png",
       subText: "Credited Today",
     },
     {
       title: "Rewarded Directs",
       value: `${summary.totalReferralsRewarded || 0} Directs`,
-      icon: "https://img.icons8.com/3d-fluency/94/group.png",
+      iconImage: "https://img.icons8.com/3d-fluency/94/group.png",
       subText: "$5.00 credited per buyer",
     },
     {
       title: "Special Rule Status",
       value: "ACTIVE",
-      icon: "https://img.icons8.com/3d-fluency/94/approval.png",
+      iconImage: "https://img.icons8.com/3d-fluency/94/approval.png",
       subText: "Pays even if you are disabled!",
     },
   ];

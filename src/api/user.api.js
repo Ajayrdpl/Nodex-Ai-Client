@@ -1108,6 +1108,15 @@ export const getAllUserGlobalAchievers = async () => {
   }
 };
 
+export const submitBonanzaClaimApi = async (payload) => {
+  try {
+    const response = await Axios.post(`${userApi}/bonanza/claim`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Claim failed" };
+  }
+};
+
 export const getAllUserMatchingIncomeHistory = async () => {
   try {
     const response = await Axios.get(`${userApi}/get-matching-history`);

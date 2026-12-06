@@ -112,7 +112,7 @@ const InvestmentPage = () => {
       </div>
 
       {/* Package 1: Main $25 Package Card Showcase */}
-      <div className="max-w-5xl mx-auto p-8 sm:p-10 rounded-3xl bg-gradient-to-b from-[#0a1936] via-[#041026] to-[#020817] border-2 border-amber-400/50 shadow-[0_0_50px_rgba(245,158,11,0.25)] relative overflow-hidden">
+      <div className="max-w-5xl mx-auto p-5 sm:p-8 lg:p-10 rounded-3xl bg-gradient-to-b from-[#0a1936] via-[#041026] to-[#020817] border-2 border-amber-400/50 shadow-[0_0_50px_rgba(245,158,11,0.25)] relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8">

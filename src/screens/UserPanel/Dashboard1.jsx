@@ -205,11 +205,21 @@ const Dashboard1 = () => {
   const nwTotalWaitingCount =
     nwStats?.totalWaitingCount ?? nwStats?.totalQueued ?? nwWaitingUsers.length;
 
-  // Consolidate User & Stats Object
-  const stats = totalIncome?.data || totalIncome || incomeSummary?.data || incomeSummary || {};
-  const userObj = dashboardUser || totalIncome?.user || incomeSummary?.user || userInfo || {};
-  const incomes = totalIncome?.incomes || incomeSummary?.incomes || {};
-  const salaryRank = totalIncome?.salaryRank || salaryRankData || {};
+  // Consolidate User & Stats Object (prioritize get-income-summary for complete NODEXAI income streams)
+  const summaryStats = incomeSummary?.data || incomeSummary || {};
+  const dashboardStats = totalIncome?.data || totalIncome || {};
+  const stats = { ...dashboardStats, ...summaryStats };
+  const userObj =
+    incomeSummary?.user ||
+    dashboardUser ||
+    totalIncome?.user ||
+    userInfo ||
+    {};
+  const incomes = {
+    ...(totalIncome?.incomes || {}),
+    ...(incomeSummary?.incomes || {}),
+  };
+  const salaryRank = incomeSummary?.salaryRank || totalIncome?.salaryRank || salaryRankData || {};
 
   // 1. PACKAGE (Active Staked Capital)
   const activeInvestment = Number(
@@ -280,17 +290,20 @@ const Dashboard1 = () => {
 
   // 3. BINARY MATCHING INCOME (50% = $12.50, 1:1 Matching Bonus)
   const totalBinaryIncome = Number(
-    userObj?.binary?.totalBinaryEarned ??
+    stats?.totalBinaryIncome ??
+    stats?.totalMatching ??
     stats?.binaryIncome?.total ??
     incomes?.binaryIncome?.total ??
-    stats?.totalMatching ??
     incomes?.matching?.total ??
+    userObj?.binary?.totalBinaryEarned ??
     0
   );
   const todayBinaryIncome = Number(
-    userObj?.binary?.todayBinaryEarned ??
+    stats?.todayBinaryIncome ??
+    stats?.todayMatching ??
     stats?.binaryIncome?.today ??
     incomes?.binaryIncome?.today ??
+    userObj?.binary?.todayBinaryEarned ??
     0
   );
   const leftVolume = Number(userObj?.binary?.leftVolume ?? stats?.leftVolume ?? 0);
@@ -321,32 +334,66 @@ const Dashboard1 = () => {
   );
 
   // 6. NODE WONDER (Universal 2-ID Queue + 5% Referral)
-  const totalNodeWonderCycle = Number(
-    stats?.nodeWonderIncome?.total ??
-    incomes?.nodeWonderIncome?.total ??
-    userObj?.nodeWonderInfo?.totalEarnedFromCycles ??
-    userObj?.nodeWonderInfo?.totalQueueEarned ??
+  const totalNodeWonderCycle = Math.max(
+    Number(
+      stats?.totalNodeWonderIncome ??
+      stats?.nodeWonderIncome?.total ??
+      incomes?.nodeWonderIncome?.total ??
+      0
+    ),
+    Number(
+      nwStatus?.totalEarnedFromCycles ??
+      nwStatus?.totalQueueEarned ??
+      userObj?.nodeWonderInfo?.totalEarnedFromCycles ??
+      userObj?.nodeWonderInfo?.totalQueueEarned ??
+      0
+    )
+  );
+  const todayNodeWonderCycle = Number(
+    stats?.todayNodeWonderIncome ??
+    incomes?.nodeWonderIncome?.today ??
     0
   );
-  const totalNodeWonderRef = Number(
-    stats?.nodeWonderReferral?.total ??
-    incomes?.nodeWonderReferral?.total ??
-    userObj?.nodeWonderInfo?.totalReferralIncome ??
-    userObj?.nodeWonderInfo?.totalReferralEarned ??
+  const totalNodeWonderRef = Math.max(
+    Number(
+      stats?.totalNodeWonderReferral ??
+      stats?.nodeWonderReferral?.total ??
+      incomes?.nodeWonderReferral?.total ??
+      0
+    ),
+    Number(
+      nwStatus?.totalReferralIncome ??
+      nwStatus?.totalReferralEarned ??
+      userObj?.nodeWonderInfo?.totalReferralIncome ??
+      userObj?.nodeWonderInfo?.totalReferralEarned ??
+      0
+    )
+  );
+  const todayNodeWonderRef = Number(
+    stats?.todayNodeWonderReferral ??
+    incomes?.nodeWonderReferral?.today ??
     0
   );
   const totalNodeWonder = totalNodeWonderCycle + totalNodeWonderRef;
+  const userNwCyclesCompleted = Number(
+    stats?.totalCyclesCompleted ??
+    nwStatus?.totalCyclesCompleted ??
+    userObj?.nodeWonderInfo?.totalCyclesCompleted ??
+    Math.floor(totalNodeWonderCycle / 150)
+  );
 
   // Aggregate Total Income
+  const computedTotalIncome =
+    totalDirectIncome + totalLevelIncome + totalBinaryIncome + totalClubIncome + totalCommunity + totalNodeWonder;
   const totalIncomeAmount = Number(
-    stats?.totalIncome ??
-    incomes?.total ??
-    (totalDirectIncome + totalLevelIncome + totalBinaryIncome + totalClubIncome + totalCommunity + totalNodeWonder)
+    summaryStats?.totalIncome ??
+    Math.max(Number(stats?.totalIncome ?? 0), computedTotalIncome)
   );
+  const computedTodayIncome =
+    todayDirectIncome + todayLevelIncome + todayBinaryIncome + todayNodeWonderCycle + todayNodeWonderRef;
   const todayIncomeAmount = Number(
-    stats?.todayIncome ??
-    incomes?.today ??
-    (todayDirectIncome + todayLevelIncome + todayBinaryIncome)
+    summaryStats?.todayIncome ??
+    Math.max(Number(stats?.todayIncome ?? 0), computedTodayIncome)
   );
 
   // 10. TOTAL TEAM SIZE & BUSINESS
@@ -356,12 +403,14 @@ const Dashboard1 = () => {
     0
   );
   const partnerActive = Number(
+    dashboardStats?.partnerActive ??
     stats?.partnerActive ??
     levelInfo?.qualifiedDirects ??
     partnersCount
   );
   const totalDownlineUsers = Number(
     stats?.totalDownlineUsers ??
+    userObj?.totalTeam ??
     partnersCount ??
     0
   );
@@ -375,7 +424,21 @@ const Dashboard1 = () => {
   );
 
   const totalWithdraw = Number(
+    summaryStats?.totalWithdraw ??
     stats?.totalWithdraw ??
+    dashboardStats?.withdrawals?.total ??
+    0
+  );
+  const pendingWithdraw = Number(
+    summaryStats?.pendingWithdraw ??
+    stats?.pendingWithdraw ??
+    dashboardStats?.withdrawals?.pending ??
+    0
+  );
+  const completedWithdraw = Number(
+    summaryStats?.completedWithdraw ??
+    stats?.completedWithdraw ??
+    dashboardStats?.withdrawals?.completed ??
     0
   );
 
@@ -534,67 +597,164 @@ const Dashboard1 = () => {
     },
   ];
 
-  // Admin Card Data
+  // Admin Card Data (Complete Financial Breakdown)
+  const adminLifetimeInv = Number(totalIncome?.totalLifetimeInvestment ?? 0);
+  const adminNwInitialInv = Number(totalIncome?.totalNodeWonderInitialInvestment ?? 0);
+  const adminNwReinvest = Number(totalIncome?.totalNodeWonderReinvestment ?? 0);
+  const adminNwTotalInv = Number(
+    totalIncome?.totalNodeWonderInvestment ?? (adminNwInitialInv + adminNwReinvest)
+  );
+  const adminOverallInv = Number(
+    totalIncome?.totalOverallInvestment ??
+      totalIncome?.totalInvestment ??
+      totalIncome?.totalDeposit ??
+      (adminLifetimeInv + adminNwTotalInv)
+  );
+  const adminNwCycleIncome = Number(totalIncome?.totalNodeWonderIncome ?? 0);
+  const adminNwRefIncome = Number(totalIncome?.totalNodeWonderReferral ?? 0);
+  const adminTotalDistributed = Number(totalIncome?.totalIncome ?? 0);
+  const adminNetReserve = Number(
+    totalIncome?.totalNetBalance ?? (adminOverallInv - adminTotalDistributed)
+  );
+
   const cardData = [
+    {
+      title: "Total Investment (Overall)",
+      value: `$ ${adminOverallInv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/money-bag.png",
+      path: AuthenticatedAdminRouters.TOTAL_TRANSACTIONS,
+      theme: "emerald",
+      badge: "LIFETIME + NODE WONDER",
+      subText: `Today: +$ ${Number(totalIncome?.todayOverallInvestment ?? totalIncome?.todayDeposit ?? 0).toFixed(2)}`,
+    },
+    {
+      title: "Lifetime Package ($25) Inv.",
+      value: `$ ${adminLifetimeInv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/coins.png",
+      path: AuthenticatedAdminRouters.ACTIVE_USERS,
+      theme: "cyan",
+      badge: `${Number(totalIncome?.lifetimePackageCount ?? 0)} PAID IDs`,
+      subText: `Today: +$ ${Number(totalIncome?.todayLifetimeInvestment ?? 0).toFixed(2)} • Leaders: ${Number(totalIncome?.adminLeaderActivatedCount ?? 0)}`,
+    },
+    {
+      title: "Node Wonder Loop Total Inv.",
+      value: `$ ${adminNwTotalInv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/process.png",
+      path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_QUEUE,
+      theme: "purple",
+      badge: `${Number(totalIncome?.nodeWonderTotalCount ?? 0)} SLOTS ($100)`,
+      subText: `Initial: $${adminNwInitialInv.toFixed(0)} + Reinvest: $${adminNwReinvest.toFixed(0)}`,
+    },
+    {
+      title: "Node Wonder Reinvestment ($100)",
+      value: `$ ${adminNwReinvest.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/synchronize.png",
+      path: AuthenticatedAdminRouters.ADMIN_ADD_NODE_WONDER,
+      theme: "amber",
+      badge: `${Number(totalIncome?.nodeWonderReinvestCount ?? 0)} REINVESTS`,
+      subText: `Today Reinvest: +$ ${Number(totalIncome?.todayNodeWonderReinvestment ?? 0).toFixed(2)}`,
+    },
     {
       title: "All Users",
       value: `${Number(totalIncome?.users ?? 0)}`,
       icon: "https://img.icons8.com/3d-fluency/94/group--v2.png",
       path: AuthenticatedAdminRouters.ALL_USERS,
+      theme: "blue",
+      badge: `${Number(totalIncome?.userActive ?? 0)} ACTIVE`,
+      subText: `Inactive Users: ${Number(totalIncome?.userInactive ?? 0)}`,
     },
     {
       title: "Active Users ($25)",
       value: `${Number(totalIncome?.userActive ?? 0)}`,
       icon: "https://img.icons8.com/3d-fluency/94/group.png",
       path: AuthenticatedAdminRouters.ACTIVE_USERS,
+      theme: "emerald",
+      badge: "VERIFIED MEMBERS",
+      subText: `Leader Activated: ${Number(totalIncome?.adminLeaderActivatedCount ?? 0)}`,
     },
     {
       title: "Inactive Users",
       value: `${Number(totalIncome?.userInactive ?? 0)}`,
       icon: "https://img.icons8.com/3d-fluency/94/group--v4.png",
       path: AuthenticatedAdminRouters.INACTIVE_USERS,
+      theme: "rose",
+      badge: "PENDING ACTIVATION",
+      subText: "Awaiting $25 Activation",
     },
     {
       title: "Total Distributed Income",
-      value: `$ ${Number(totalIncome?.totalIncome ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value: `$ ${adminTotalDistributed.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/stack-of-coins.png",
       path: AuthenticatedAdminRouters.INCOME_HISTORY,
+      theme: "emerald",
+      badge: "ALL STREAMS",
+      subText: `Today: +$ ${Number(totalIncome?.todayIncome ?? 0).toFixed(2)}`,
     },
     {
       title: "01. Level Income (30%)",
-      value: `$ ${Number(totalIncome?.totalLevel ?? totalIncome?.incomes?.levelRoi?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value: `$ ${Number(totalIncome?.totalLevel ?? totalIncome?.totalLevelRoi ?? totalIncome?.incomes?.levelRoi?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://cdn-icons-png.flaticon.com/512/10102/10102408.png",
       path: AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY,
+      theme: "cyan",
+      badge: "10 LEVELS",
+      subText: `Today: +$ ${Number(totalIncome?.todayLevel ?? totalIncome?.todayLevelRoi ?? 0).toFixed(2)}`,
     },
     {
       title: "02. Binary Matching (50%)",
       value: `$ ${Number(totalIncome?.totalMatching ?? totalIncome?.incomes?.matching?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
       path: AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY,
+      theme: "emerald",
+      badge: "1:1 MATCHING",
+      subText: `Today: +$ ${Number(totalIncome?.todayMatching ?? 0).toFixed(2)}`,
     },
     {
-      title: "03. Node Wonder Loop Income",
-      value: `$ ${Number(totalIncome?.totalNodeWonder ?? totalIncome?.incomes?.nodeWonder?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      icon: "https://img.icons8.com/3d-fluency/94/arrows-split-up-and-left.png",
+      title: "03. Node Wonder Loop ($150)",
+      value: `$ ${adminNwCycleIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/lightning-bolt.png",
       path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME,
+      theme: "purple",
+      badge: "GLOBAL 2:1 PAYOUTS",
+      subText: `Today: +$ ${Number(totalIncome?.todayNodeWonderIncome ?? 0).toFixed(2)}`,
+    },
+    {
+      title: "04. Node Wonder Referral (5%)",
+      value: `$ ${adminNwRefIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-plastilina/69/share--v1.png",
+      path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_REFERRAL,
+      theme: "amber",
+      badge: "$5.00 DIRECT BONUS",
+      subText: `Today: +$ ${Number(totalIncome?.todayNodeWonderReferral ?? 0).toFixed(2)}`,
     },
     {
       title: "Total Withdrawals",
       value: `$ ${Number(totalIncome?.totalWithdraw ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      icon: "https://img.icons8.com/3d-fluency/94/money-bag.png",
+      icon: "https://img.icons8.com/3d-fluency/94/banknotes.png",
       path: AuthenticatedAdminRouters.APPROVED_WITHDRAWAL_REQUEST,
+      theme: "rose",
+      badge: "COMPLETED PAYOUTS",
+      subText: `Today: $ ${Number(totalIncome?.todayWithdraw ?? 0).toFixed(2)}`,
+    },
+    {
+      title: "Net System Reserve",
+      value: `$ ${adminNetReserve.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/safe.png",
+      path: AuthenticatedAdminRouters.INCOME_HISTORY,
+      theme: "cyan",
+      badge: "INVESTED - INCOME",
+      subText: `Overall Inv $${adminOverallInv.toFixed(0)} - Dist $${adminTotalDistributed.toFixed(0)}`,
     },
   ];
 
   return (
-    <div className="space-y-5 min-h-screen p-2 sm:p-4 md:p-5 bg-[#0b0e14] max-w-[1360px] mx-auto text-slate-100">
+    <div className="space-y-4 sm:space-y-5 min-h-screen w-full overflow-x-hidden p-1.5 sm:p-4 md:p-5 bg-[#0b0e14] max-w-[1360px] mx-auto text-slate-100">
       {/* ── USER PANEL CLEAN & MINIMAL DASHBOARD ── */}
       {role === "USER" && (
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5 min-w-0">
           {/* 1. Minimal Header & Account / Referral Summary */}
-          <div className="rounded-2xl bg-[#111622] border border-slate-800/90 p-4 sm:p-6">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-              <div className="space-y-2">
+          <div className="rounded-2xl bg-[#111622] border border-slate-800/90 p-3.5 sm:p-6 overflow-hidden">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5 min-w-0">
+              <div className="space-y-2 min-w-0">
                 <div className="flex items-center gap-2">
                   <span
                     className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
@@ -642,31 +802,31 @@ const Dashboard1 = () => {
 
               {/* Two Referral Links Box (Left & Right — Shown to ALL users; inactive links show error until $25 ID active) */}
               {leftReferralLink && (
-                <div className={`w-full lg:w-[440px] rounded-xl bg-[#0b0e14] border p-3.5 space-y-2.5 ${isActiveId ? "border-slate-800" : "border-amber-500/40"}`}>
+                <div className={`w-full min-w-0 lg:w-[440px] rounded-xl bg-[#0b0e14] border p-3 sm:p-3.5 space-y-2.5 overflow-hidden ${isActiveId ? "border-slate-800" : "border-amber-500/40"}`}>
                   {!isActiveId && (
-                    <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300">
-                      <span className="flex items-center gap-1.5 font-semibold">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300">
+                      <span className="flex items-center gap-1.5 font-semibold min-w-0">
                         <Lock size={12} className="shrink-0" />
-                        <span>ID Inactive — First activate ID ($25), then link works.</span>
+                        <span className="break-words">ID Inactive — First activate ID ($25), then link works.</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => navigate(AuthenticatedUserRouters.INVEST)}
-                        className="px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[10px] shrink-0 cursor-pointer"
+                        className="px-2 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[10px] shrink-0 cursor-pointer self-start sm:self-auto"
                       >
                         Activate $25
                       </button>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-slate-400 min-w-0 truncate">
                       Referral Code: <strong className="font-mono text-amber-300">{referralCodeValue}</strong>
                     </span>
                     <button
                       type="button"
                       onClick={copyReferralCode}
-                      className="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1 cursor-pointer"
+                      className="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       {copiedId ? <Check size={12} /> : <Copy size={12} />}
                       <span>Copy Code</span>
@@ -674,44 +834,46 @@ const Dashboard1 = () => {
                   </div>
 
                   {/* Left Link */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase px-2 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 w-14 text-center shrink-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 w-full">
+                    <span className="text-[9px] sm:text-[10px] font-bold uppercase px-1.5 sm:px-2 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 w-11 sm:w-14 text-center shrink-0">
                       LEFT
                     </span>
                     <input
                       type="text"
                       readOnly
                       value={leftReferralLink}
-                      className="flex-1 bg-[#111622] border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 font-mono outline-none truncate"
+                      className="min-w-0 w-full flex-1 bg-[#111622] border border-slate-800 rounded-lg px-2 py-1.5 text-[11px] text-slate-300 font-mono outline-none truncate"
                     />
                     <button
                       type="button"
                       onClick={() => copyReferral("LEFT")}
-                      className="px-2.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[10px] sm:text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       {copiedLink === "LEFT" ? <Check size={12} /> : <Copy size={12} />}
-                      <span>{copiedLink === "LEFT" ? "Copied" : "Copy Left"}</span>
+                      <span className="hidden xs:inline sm:inline">{copiedLink === "LEFT" ? "Copied" : "Copy Left"}</span>
+                      <span className="xs:hidden sm:hidden">{copiedLink === "LEFT" ? "OK" : "Copy"}</span>
                     </button>
                   </div>
 
                   {/* Right Link */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase px-2 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 w-14 text-center shrink-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 w-full">
+                    <span className="text-[9px] sm:text-[10px] font-bold uppercase px-1.5 sm:px-2 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 w-11 sm:w-14 text-center shrink-0">
                       RIGHT
                     </span>
                     <input
                       type="text"
                       readOnly
                       value={rightReferralLink}
-                      className="flex-1 bg-[#111622] border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 font-mono outline-none truncate"
+                      className="min-w-0 w-full flex-1 bg-[#111622] border border-slate-800 rounded-lg px-2 py-1.5 text-[11px] text-slate-300 font-mono outline-none truncate"
                     />
                     <button
                       type="button"
                       onClick={() => copyReferral("RIGHT")}
-                      className="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] sm:text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       {copiedLink === "RIGHT" ? <Check size={12} /> : <Copy size={12} />}
-                      <span>{copiedLink === "RIGHT" ? "Copied" : "Copy Right"}</span>
+                      <span className="hidden xs:inline sm:inline">{copiedLink === "RIGHT" ? "Copied" : "Copy Right"}</span>
+                      <span className="xs:hidden sm:hidden">{copiedLink === "RIGHT" ? "OK" : "Copy"}</span>
                     </button>
                   </div>
                 </div>
@@ -810,73 +972,128 @@ const Dashboard1 = () => {
             </div>
           )}
 
-          {/* 3. Primary KPI Row (4 Clean Metric Cards) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <button
-              type="button"
-              onClick={() => navigate(AuthenticatedUserRouters.WITHDRAW)}
-              className="text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-4 transition cursor-pointer group"
-            >
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>Available Balance</span>
-                <Wallet size={15} className="text-emerald-400" />
-              </div>
-              <div className="mt-2 text-xl sm:text-2xl font-bold text-white font-mono">
-                ${withdrawalWallet.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </div>
-              <div className="mt-1 text-[11px] text-slate-400 group-hover:text-emerald-400 transition flex items-center gap-1">
-                <span>Min $10 • 10% Fee</span>
-                <ArrowUpRight size={12} />
-              </div>
-            </button>
-
+          {/* 3. Primary KPI Row (Total Income + Withdrawal Overview) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 min-w-0">
             <button
               type="button"
               onClick={() => navigate(AuthenticatedUserRouters.INCOME_HISTORY)}
-              className="text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-4 transition cursor-pointer group"
+              className="text-left rounded-2xl bg-[#111622] border border-cyan-500/25 hover:border-cyan-400/60 p-3 sm:p-4 transition cursor-pointer group min-w-0"
             >
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>Total Income</span>
-                <TrendingUp size={15} className="text-cyan-400" />
+              <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-1">
+                <span className="truncate">Total Income</span>
+                <TrendingUp size={14} className="text-cyan-400 shrink-0" />
               </div>
-              <div className="mt-2 text-xl sm:text-2xl font-bold text-white font-mono">
+              <div className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-white font-mono truncate">
                 ${totalIncomeAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
-              <div className="mt-1 text-[11px] text-slate-400 group-hover:text-cyan-400 transition">
+              <div className="mt-1 text-[10px] sm:text-[11px] text-cyan-300/90 truncate">
                 Today: +${todayIncomeAmount.toFixed(2)}
               </div>
             </button>
 
             <button
               type="button"
-              onClick={() => navigate(AuthenticatedUserRouters.INVEST)}
-              className="text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-4 transition cursor-pointer group"
+              onClick={() => navigate(AuthenticatedUserRouters.WITHDRAWAL_HISTORY)}
+              className="text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-indigo-400/50 p-3 sm:p-4 transition cursor-pointer group min-w-0"
             >
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>Node Subscription</span>
-                <ShieldCheck size={15} className="text-amber-400" />
+              <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-1">
+                <span className="truncate">Total Withdrawal</span>
+                <ArrowDownLeft size={14} className="text-indigo-400 shrink-0" />
               </div>
-              <div className="mt-2 text-xl sm:text-2xl font-bold text-white font-mono">
-                ${activeInvestment.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              <div className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-white font-mono truncate">
+                ${totalWithdraw.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
-              <div className="mt-1 text-[11px] text-slate-400 group-hover:text-amber-300 transition">
-                {isActiveId ? "Active $25 Plan" : "Activate $25 Plan"}
+              <div className="mt-1 text-[10px] sm:text-[11px] text-slate-400 group-hover:text-indigo-300 transition truncate">
+                Pending + Completed
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.WITHDRAWAL_HISTORY)}
+              className="text-left rounded-2xl bg-[#111622] border border-amber-500/25 hover:border-amber-400/60 p-3 sm:p-4 transition cursor-pointer group min-w-0"
+            >
+              <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-1">
+                <span className="truncate">Pending Withdrawal</span>
+                <Clock size={14} className="text-amber-400 shrink-0" />
+              </div>
+              <div className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-amber-300 font-mono truncate">
+                ${pendingWithdraw.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <div className="mt-1 text-[10px] sm:text-[11px] text-slate-400 group-hover:text-amber-300 transition truncate">
+                Awaiting Approval
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.WITHDRAWAL_HISTORY)}
+              className="text-left rounded-2xl bg-[#111622] border border-emerald-500/25 hover:border-emerald-400/60 p-3 sm:p-4 transition cursor-pointer group min-w-0"
+            >
+              <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-1">
+                <span className="truncate">Completed Withdrawal</span>
+                <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+              </div>
+              <div className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-emerald-400 font-mono truncate">
+                ${completedWithdraw.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <div className="mt-1 text-[10px] sm:text-[11px] text-slate-400 group-hover:text-emerald-300 transition truncate">
+                Paid Successfully
+              </div>
+            </button>
+          </div>
+
+          {/* 3B. Subscription, Node Wonder & Network Summary */}
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.INVEST)}
+              className="text-left rounded-2xl bg-[#111622] border border-amber-500/25 hover:border-amber-400/60 p-3 sm:p-4 transition cursor-pointer group min-w-0"
+            >
+              <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-1">
+                <span className="truncate">Lifetime Node Subscription</span>
+                <ShieldCheck size={14} className="text-amber-400 shrink-0" />
+              </div>
+              <div className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-white font-mono truncate">
+                {isActiveId ? "$25.00" : "$0.00"}
+              </div>
+              <div className="mt-1 text-[10px] sm:text-[11px] text-slate-400 group-hover:text-amber-300 transition truncate">
+                {isActiveId
+                  ? `Active $25 Plan • Total Inv: $${Number(stats?.totalInvestment ?? activeInvestment ?? 25).toFixed(0)}`
+                  : "Inactive • Activate $25 Lifetime Plan"}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
+              className="text-left rounded-2xl bg-[#111622] border border-purple-500/30 hover:border-purple-400/60 p-3 sm:p-4 transition cursor-pointer group min-w-0"
+            >
+              <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-1">
+                <span className="truncate">Node Wonder Income</span>
+                <Zap size={14} className="text-purple-400 shrink-0" />
+              </div>
+              <div className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-purple-300 font-mono truncate">
+                ${totalNodeWonder.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <div className="mt-1 text-[10px] sm:text-[11px] text-slate-400 group-hover:text-purple-300 transition truncate">
+                Loop: ${totalNodeWonderCycle.toFixed(0)} • 5% Ref: ${totalNodeWonderRef.toFixed(0)}
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => navigate(AuthenticatedUserRouters.MY_REFERRALS)}
-              className="text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-4 transition cursor-pointer group"
+              className="col-span-2 lg:col-span-1 text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-3 sm:p-4 transition cursor-pointer group min-w-0"
             >
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>Direct Partners</span>
-                <Users size={15} className="text-indigo-400" />
+              <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-1">
+                <span className="truncate">Direct Partners</span>
+                <Users size={14} className="text-indigo-400 shrink-0" />
               </div>
-              <div className="mt-2 text-xl sm:text-2xl font-bold text-white font-mono">
+              <div className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-white font-mono truncate">
                 {partnersCount}
               </div>
-              <div className="mt-1 text-[11px] text-slate-400 group-hover:text-indigo-300 transition">
+              <div className="mt-1 text-[10px] sm:text-[11px] text-slate-400 group-hover:text-indigo-300 transition truncate">
                 {partnerActive} Active • {totalDownlineUsers} Team
               </div>
             </button>
@@ -901,14 +1118,14 @@ const Dashboard1 = () => {
               {[
                 {
                   title: "10-Level Income",
-                  sub: "30% Depth (L1–L10)",
+                  sub: `30% Depth (L1–L10) • Today: +$${todayLevelIncome.toFixed(2)}`,
                   val: `$${totalLevelIncome.toFixed(2)}`,
                   path: AuthenticatedUserRouters.LEVEL_INCOME_HISTORY,
                   icon: <Layers size={15} className="text-cyan-400" />,
                 },
                 {
                   title: "Binary Matching (50%)",
-                  sub: `Low $0.12 – High $0.30 • S/W: $${carryLeft}/$${carryRight}`,
+                  sub: `S/W: $${carryLeft}/$${carryRight} • Today: +$${todayBinaryIncome.toFixed(2)}`,
                   val: `$${totalBinaryIncome.toFixed(2)}`,
                   path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
                   icon: <BarChart3 size={15} className="text-emerald-400" />,
@@ -922,21 +1139,21 @@ const Dashboard1 = () => {
                 },
                 {
                   title: "Node Wonder Loop",
-                  sub: `${userObj?.nodeWonderInfo?.totalCyclesCompleted || 0} Cycles Completed ($150/cycle)`,
+                  sub: `${userNwCyclesCompleted} Cycles Completed ($150/cycle) • Today: +$${todayNodeWonderCycle.toFixed(2)}`,
                   val: `$${totalNodeWonderCycle.toFixed(2)}`,
                   path: AuthenticatedUserRouters.NODE_WONDER_INCOME_HISTORY,
                   icon: <Zap size={15} className="text-purple-400" />,
                 },
                 {
                   title: "Node Wonder Loop Referral",
-                  sub: "5% ($5.00) Direct Referral",
+                  sub: `5% ($5.00) Direct • Today: +$${todayNodeWonderRef.toFixed(2)}`,
                   val: `$${totalNodeWonderRef.toFixed(2)}`,
                   path: AuthenticatedUserRouters.NODE_WONDER_REFERRAL_HISTORY,
                   icon: <UserCheck size={15} className="text-amber-400" />,
                 },
                 {
-                  title: "Total Withdrawn",
-                  sub: "View Withdrawal History",
+                  title: "Total Withdrawal",
+                  sub: `Pending: $${pendingWithdraw.toFixed(2)} • Completed: $${completedWithdraw.toFixed(2)}`,
                   val: `$${totalWithdraw.toFixed(2)}`,
                   path: AuthenticatedUserRouters.WITHDRAWAL_HISTORY,
                   icon: <ArrowDownLeft size={15} className="text-rose-400" />,
@@ -1053,36 +1270,45 @@ const Dashboard1 = () => {
                       No completed Node Wonder Loop payouts yet.
                     </div>
                   ) : (
-                    nwTopCompleted.map((item, idx) => (
-                      <div
-                        key={item.userId || item._id || idx}
-                        className="p-2.5 rounded-xl bg-[#0b0e14] border border-slate-800/90 flex items-center justify-between gap-2"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-[11px] font-bold text-emerald-300 shrink-0">
-                            #{item.rank || idx + 1}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-white truncate">
-                              {item.username || "User"}
-                            </p>
-                            <p className="text-[11px] text-slate-400 font-mono truncate">
-                              ID: {item.userUniqueId || item.id || "—"} • Cycles:{" "}
-                              {item.completedCyclesCount || item.cycleNumber || 1}
-                            </p>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
-                          className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition"
+                    nwTopCompleted.map((item, idx) => {
+                      const compUsername = item.username || item.user?.username || "User";
+                      const compUserId =
+                        item.memberId || item.user?.id || item.userUniqueId || item.id || "—";
+                      const compCycles =
+                        item.cyclesCompleted || item.completedCyclesCount || item.cycleNumber || 1;
+                      return (
+                        <div
+                          key={item.userId || item._id || idx}
+                          className="p-2.5 rounded-xl bg-[#0b0e14] border border-slate-800/90 flex items-center justify-between gap-2"
                         >
-                          <CheckCircle2 size={12} />
-                          <span>${Number(item.totalEarned ?? item.payoutAmount ?? 150).toFixed(0)} Completed</span>
-                        </button>
-                      </div>
-                    ))
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-[11px] font-bold text-emerald-300 shrink-0">
+                              #{item.rank || idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-white truncate">
+                                {compUsername}{" "}
+                                <span className="text-[11px] font-mono text-emerald-300">
+                                  ({compUserId})
+                                </span>
+                              </p>
+                              <p className="text-[11px] text-slate-400 font-mono truncate">
+                                ID: {compUserId} • Cycles: {compCycles}
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition"
+                          >
+                            <CheckCircle2 size={12} />
+                            <span>${Number(item.totalEarned ?? item.payoutAmount ?? 150).toFixed(0)} Completed</span>
+                          </button>
+                        </div>
+                      );
+                    })
                   )}
                 </div>
               </div>
@@ -1107,35 +1333,45 @@ const Dashboard1 = () => {
                       No users currently waiting in the Node Wonder Loop queue.
                     </div>
                   ) : (
-                    nwWaitingUsers.map((item, idx) => (
-                      <div
-                        key={item._id || item.queuePosition || idx}
-                        className="p-2.5 rounded-xl bg-[#0b0e14] border border-slate-800/90 flex items-center justify-between gap-2"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-7 h-7 rounded-lg bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-[11px] font-bold text-amber-300 shrink-0">
-                            #{item.queuePosition || idx + 1}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-white truncate">
-                              {item.username || "User"}
-                            </p>
-                            <p className="text-[11px] text-slate-400 font-mono truncate">
-                              ID: {item.userUniqueId || item.id || "—"} • Cycle #{item.cycleNumber || 1}
-                            </p>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
-                          className="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition"
+                    nwWaitingUsers.map((item, idx) => {
+                      const waitUsername = item.user?.username || item.username || "User";
+                      const waitUserId =
+                        item.user?.id || item.memberId || item.userUniqueId || "—";
+                      const waitQueuePos = item.queueNumber || item.queuePosition || idx + 1;
+                      const waitProgress = `${item.subsequentIdsCount ?? 0}/${item.requiredSubsequentIds ?? 2}`;
+                      return (
+                        <div
+                          key={item._id || waitQueuePos || idx}
+                          className="p-2.5 rounded-xl bg-[#0b0e14] border border-slate-800/90 flex items-center justify-between gap-2"
                         >
-                          <Clock size={12} />
-                          <span>Waiting</span>
-                        </button>
-                      </div>
-                    ))
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-7 h-7 rounded-lg bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-[11px] font-bold text-amber-300 shrink-0">
+                              #{waitQueuePos}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-white truncate">
+                                {waitUsername}{" "}
+                                <span className="text-[11px] font-mono text-amber-300">
+                                  ({waitUserId})
+                                </span>
+                              </p>
+                              <p className="text-[11px] text-slate-400 font-mono truncate">
+                                ID: {waitUserId} • Progress: {waitProgress}
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
+                            className="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition"
+                          >
+                            <Clock size={12} />
+                            <span>Waiting</span>
+                          </button>
+                        </div>
+                      );
+                    })
                   )}
                 </div>
               </div>
@@ -1146,22 +1382,46 @@ const Dashboard1 = () => {
 
       {/* ── ADMIN PANEL STATS ── */}
       {role === "ADMIN" && (
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
-          {cardData.map((item) => (
-            <StatCard
-              key={item.title}
-              title={item.title}
-              value={item.value}
-              iconImage={item.icon}
-              change={item.change}
-              changeType={item.changeType}
-              path={item.path}
-              data={item.data}
-              theme={item.theme}
-              badge={item.badge}
-              subText={item.subText}
-            />
-          ))}
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-[#111622] border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+                Admin Financial &amp; Investment Summary
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Lifetime ($25) + Node Wonder Loop Initial ($100) + Node Wonder Reinvestment ($100) + Income &amp; Withdrawals
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs font-mono">
+              <span className="px-3 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 font-bold">
+                Lifetime: ${adminLifetimeInv.toFixed(2)}
+              </span>
+              <span className="px-3 py-1 rounded-lg bg-purple-500/15 border border-purple-500/35 text-purple-300 font-bold">
+                NW Total: ${adminNwTotalInv.toFixed(2)} (Reinv: ${adminNwReinvest.toFixed(2)})
+              </span>
+              <span className="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold">
+                Overall: ${adminOverallInv.toFixed(2)}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            {cardData.map((item) => (
+              <StatCard
+                key={item.title}
+                title={item.title}
+                value={item.value}
+                iconImage={item.icon}
+                change={item.change}
+                changeType={item.changeType}
+                path={item.path}
+                data={item.data}
+                theme={item.theme}
+                badge={item.badge}
+                subText={item.subText}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>

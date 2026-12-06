@@ -1003,6 +1003,53 @@ export const getAllGlobalAchievers = async () => {
   }
 };
 
+export const getAdminBonanzaOverviewApi = getAllGlobalAchievers;
+
+export const createBonanzaCampaignApi = async (payload) => {
+  try {
+    const response = await Axios.post(`${adminApi}/bonanza/campaigns`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to create target" };
+  }
+};
+
+export const updateBonanzaCampaignApi = async (id, payload) => {
+  try {
+    const response = await Axios.put(`${adminApi}/bonanza/campaigns/${id}`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to update target" };
+  }
+};
+
+export const deleteBonanzaCampaignApi = async (id) => {
+  try {
+    const response = await Axios.delete(`${adminApi}/bonanza/campaigns/${id}`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to delete target" };
+  }
+};
+
+export const reviewBonanzaClaimApi = async (id, payload) => {
+  try {
+    const response = await Axios.post(`${adminApi}/bonanza/claims/${id}/review`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Review failed" };
+  }
+};
+
+export const adminManualGrantBonanzaApi = async (payload) => {
+  try {
+    const response = await Axios.post(`${adminApi}/bonanza/manual-grant`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Grant failed" };
+  }
+};
+
 export async function createRankAndReward(payload) {
   try {
     const response = await Axios.post(`${adminApi}/reward/create`, payload);

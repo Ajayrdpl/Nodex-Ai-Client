@@ -930,34 +930,7 @@ const NodeWonderPage = () => {
       )}
 
       {/* 3. Top Stats Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#130b29] to-[#080414] border border-purple-500/20 shadow-lg">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-white font-bold uppercase">Queue Status</span>
-            <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400">
-              <Clock className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-black font-['Orbitron',monospace] text-white mt-2">
-            {hasActivePackage
-              ? `QUEUE #${activePackage?.queueNumber}`
-              : statusData.isAwaitingReinvest
-              ? "REINVEST PENDING"
-              : statusData.isPermanentlyDisqualified
-              ? "CHECKED OUT"
-              : "IDLE"}
-          </div>
-          <div className="text-[11px] text-slate-200 font-semibold mt-1 font-mono">
-            {hasActivePackage
-              ? `${subsequentCount} / 2 Global IDs Paired`
-              : statusData.isAwaitingReinvest
-              ? "24h Window Active ($150 Paid)"
-              : statusData.isPermanentlyDisqualified
-              ? "Ineligible for new entries"
-              : "Ready to Join Queue ($100)"}
-          </div>
-        </div>
-
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl bg-gradient-to-br from-[#130b29] to-[#080414] border border-emerald-500/20 shadow-lg">
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono text-white font-bold uppercase">Cycle Payouts</span>
@@ -1324,7 +1297,10 @@ const NodeWonderPage = () => {
                   {topCompletedUsers.slice(0, 10).map((item, idx) => (
                     <tr key={item._id || idx} className="hover:bg-emerald-950/20 transition-colors">
                       <td className="py-2.5 px-3 font-bold text-emerald-300">#{idx + 1}</td>
-                      <td className="py-2.5 px-3 font-bold text-white">@{item.username || "NODEX_USER"}</td>
+                      <td className="py-2.5 px-3">
+                        <div className="font-bold text-white">@{item.username || item.user?.username || "NODEX_USER"}</div>
+                        <div className="text-[10px] text-emerald-300">ID: {item.memberId || item.user?.id || "—"}</div>
+                      </td>
                       <td className="py-2.5 px-3 font-bold text-emerald-400">
                         ${Number(item.totalEarned || 150).toLocaleString()}
                       </td>
@@ -1372,7 +1348,10 @@ const NodeWonderPage = () => {
                   {queueList.slice(0, 10).map((item) => (
                     <tr key={item._id} className="hover:bg-amber-950/20 transition-colors">
                       <td className="py-2.5 px-3 font-bold text-amber-300">#{item.queueNumber}</td>
-                      <td className="py-2.5 px-3 font-bold text-white">@{item.user?.username || "NODEX_USER"}</td>
+                      <td className="py-2.5 px-3">
+                        <div className="font-bold text-white">@{item.user?.username || item.username || "NODEX_USER"}</div>
+                        <div className="text-[10px] text-amber-300">ID: {item.user?.id || item.memberId || "—"}</div>
+                      </td>
                       <td className="py-2.5 px-3 text-slate-300">
                         <span className="font-bold text-white">{item.subsequentIdsCount || 0}</span> / 2
                       </td>

@@ -68,34 +68,30 @@ const MatchingIncomeHistory = () => {
       cell: (row) => <span className="font-medium text-white">{row?.id}</span>,
     },
     {
-      header: "User ID",
+      header: "User",
       accessor: "user.username",
       cell: (row) => (
-        <span className="font-medium text-white">{row?.user?.username}</span>
+        <div className="flex flex-col">
+          <span className="font-medium text-white">{row?.user?.username || "—"}</span>
+          <span className="text-[11px] font-mono text-cyan-300">{row?.user?.id || "—"}</span>
+        </div>
       ),
     },
-    // {
-    //   header: "From User",
-    //   accessor: "fromUser.username",
-    //   cell: (row) => (
-    //     <span className="font-medium text-white">{row?.fromUser?.username || "-"}</span>
-    //   ),
-    // },
     {
-      header: "Amount",
+      header: "Matched Volume",
       accessor: "amount",
       cell: (row) => (
         <span className="font-medium text-white text-nowrap">
-          $ {row?.amount}
+          $ {Number(row?.amount || 0).toFixed(2)}
         </span>
       ),
     },
     {
-      header: "ReferralIncome",
+      header: "Matching Income",
       accessor: "income",
       cell: (row) => (
-        <span className="font-medium text-white text-nowrap">
-          $ {row?.income}
+        <span className="font-semibold text-emerald-400 text-nowrap">
+          $ {Number(row?.income || 0).toFixed(2)}
         </span>
       ),
     },
@@ -154,44 +150,47 @@ const MatchingIncomeHistory = () => {
     },
   ];
 
+  const computedMatchingFromList = allMatchingIncomeHistory.reduce(
+    (sum, item) => sum + Number(item?.income || 0),
+    0
+  );
+
   const cardData = [
     {
       title: "Total Income",
       value: `$ ${Number(totalIncome?.totalIncome ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/sales-performance.png",
-      path: AuthenticatedUserRouters.INCOME_HISTORY,
+      icon: "https://img.icons8.com/3d-fluency/94/stack-of-coins.png",
+      path: AuthenticatedAdminRouters.INCOME_HISTORY,
     },
     {
-      title: "Total Trading Income",
-      value: `$ ${Number(totalIncome?.currentIncome ?? 0).toFixed(2)}`,
+      title: "Total Node Wonder",
+      value: `$ ${Number(totalIncome?.totalNodeWonder ?? totalIncome?.currentIncome ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/receive-cash.png",
-      path: AuthenticatedUserRouters.TRADING_INCOME_HISTORY,
+      path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME,
     },
     {
       title: "Total Level Income",
-      value: `$ ${Number(totalIncome?.levelIncomeTotal ?? 0).toFixed(2)}`,
+      value: `$ ${Number(totalIncome?.totalLevel ?? totalIncome?.levelIncomeTotal ?? 0).toFixed(2)}`,
       icon: "https://cdn-icons-png.flaticon.com/512/10102/10102408.png",
-      path: AuthenticatedUserRouters.LEVEL_INCOME_HISTORY,
+      path: AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY,
     },
     {
-      title: "Total Global Achievers",
-      value: `${Number(totalIncome?.globalAchieverIncomeTotal ?? 0).toFixed(
-        2
-      )}`,
+      title: "Total Community & Bonanza",
+      value: `$ ${Number(totalIncome?.totalCommunity ?? totalIncome?.globalAchieverIncomeTotal ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/medal.png",
-      path: AuthenticatedUserRouters.GLOBAL_ACHIEVERS,
+      path: AuthenticatedAdminRouters.GLOBAL_ACHIEVERS,
     },
     {
       title: "Total Matching Income",
-      value: `$ ${Number(totalIncome?.matchingIncomeTotal ?? 0).toFixed(2)}`,
-      icon: "https://img.icons8.com/3d-fluency/94/combo-chart.png",
-      path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
+      value: `$ ${Number(totalIncome?.totalMatching ?? totalIncome?.matchingIncomeTotal ?? computedMatchingFromList).toFixed(2)}`,
+      icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
+      path: AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY,
     },
     {
-      title: "Total Referrals Income",
-      value: `$ ${Number(totalIncome?.referralIncomeTotal ?? 0).toFixed(2)}`,
+      title: "Total Node Wonder Referral",
+      value: `$ ${Number(totalIncome?.totalNodeWonderReferral ?? totalIncome?.referralIncomeTotal ?? 0).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/group.png",
-      path: AuthenticatedUserRouters.REFERRAL_INCOME_HISTORY,
+      path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_REFERRAL,
     },
   ];
 

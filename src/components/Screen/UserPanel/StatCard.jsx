@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowUpRight, ArrowDownRight, TrendingUp, Sparkles } from "lucide-react";
 
@@ -97,6 +97,11 @@ const StatCard = ({
 }) => {
   const isPositive = changeType === "positive";
   const navigate = useNavigate();
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [iconImage, icon]);
 
   // Auto-assign theme if not explicitly passed
   const activeThemeKey =
@@ -164,12 +169,22 @@ const StatCard = ({
         <div
           className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center p-0.5 shrink-0 border transition-all duration-200 group-hover:scale-105 shadow-sm ${cfg.iconPod}`}
         >
-          {iconImage ? (
-            <img src={iconImage} alt={title} className="w-full h-full object-contain drop-shadow-sm" />
-          ) : typeof icon === "string" ? (
-            <img src={icon} alt="" className="w-full h-full object-contain drop-shadow-sm" />
+          {iconImage && !imgError ? (
+            <img
+              src={iconImage}
+              alt={title}
+              onError={() => setImgError(true)}
+              className="w-full h-full object-contain drop-shadow-sm"
+            />
+          ) : typeof icon === "string" && !imgError ? (
+            <img
+              src={icon}
+              alt=""
+              onError={() => setImgError(true)}
+              className="w-full h-full object-contain drop-shadow-sm"
+            />
           ) : (
-            icon || <TrendingUp size={12} />
+            (typeof icon !== "string" && icon) || <TrendingUp size={12} />
           )}
         </div>
       </div>

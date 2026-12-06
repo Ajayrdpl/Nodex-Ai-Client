@@ -296,10 +296,16 @@ const UserMatchingIncomeHistory = () => {
               <div className="text-lg font-bold font-mono text-emerald-400">{binaryStatus?.leftActiveCount || 0}</div>
             </div>
             <div className="p-3 rounded-xl bg-[#0b0e14] border border-slate-800">
-              <div className="text-[11px] text-slate-400">Volume</div>
+              <div className="text-[11px] text-slate-400">Real Volume</div>
               <div className="text-lg font-bold font-mono text-cyan-300">${binaryStatus?.totalAvailableLeft || 0}</div>
             </div>
           </div>
+          {Number(binaryStatus?.digitalPowerLeft || 0) > 0 && (
+            <div className="px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-between text-xs font-mono">
+              <span className="text-cyan-300 font-semibold">Digital Power (Left Leg • Matching Only):</span>
+              <span className="text-white font-bold">${Number(binaryStatus.digitalPowerLeft).toLocaleString()}</span>
+            </div>
+          )}
         </div>
 
         <div className="rounded-2xl bg-[#111622] border border-amber-500/30 p-5 space-y-3">
@@ -326,10 +332,16 @@ const UserMatchingIncomeHistory = () => {
               <div className="text-lg font-bold font-mono text-emerald-400">{binaryStatus?.rightActiveCount || 0}</div>
             </div>
             <div className="p-3 rounded-xl bg-[#0b0e14] border border-slate-800">
-              <div className="text-[11px] text-slate-400">Volume</div>
+              <div className="text-[11px] text-slate-400">Real Volume</div>
               <div className="text-lg font-bold font-mono text-amber-300">${binaryStatus?.totalAvailableRight || 0}</div>
             </div>
           </div>
+          {Number(binaryStatus?.digitalPowerRight || 0) > 0 && (
+            <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs font-mono">
+              <span className="text-amber-300 font-semibold">Digital Power (Right Leg • Matching Only):</span>
+              <span className="text-white font-bold">${Number(binaryStatus.digitalPowerRight).toLocaleString()}</span>
+            </div>
+          )}
         </div>
       </div>
 

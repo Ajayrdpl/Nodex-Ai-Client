@@ -47,10 +47,14 @@ const IncomeHistory = () => {
       path: AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY,
     },
     {
-      title: "03. Node Wonder Loop Paid",
-      value: `$ ${Number(totalIncome?.totalNodeWonderIncome ?? 0).toFixed(2)}`,
+      title: "03. Node Wonder Withdrawable ($50)",
+      value: `$ ${Number(
+        totalIncome?.totalNodeWonderWithdrawable ??
+          ((Number(totalIncome?.totalNodeWonderIncome ?? 0) * 50) / 150)
+      ).toFixed(2)}`,
       icon: "https://img.icons8.com/3d-fluency/94/lightning-bolt.png",
       path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME,
+      subText: `Gross $150: $${Number(totalIncome?.totalNodeWonderIncome ?? 0).toFixed(0)} ($100 Reinvest Excl.)`,
     },
   ];
 

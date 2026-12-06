@@ -401,8 +401,11 @@ const UserBinaryGenealogy = () => {
             {binaryStatus?.leftTeamCount ?? treeMeta?.leftCount ?? 0} Members
           </div>
           <p className="text-[11px] text-slate-400">
-            Active: <span className="text-emerald-400 font-semibold">{binaryStatus?.leftActiveCount ?? treeMeta?.leftActive ?? 0}</span> • Avail Vol:{" "}
+            Active: <span className="text-emerald-400 font-semibold">{binaryStatus?.leftActiveCount ?? treeMeta?.leftActive ?? 0}</span> • Real Vol:{" "}
             <span className="text-cyan-300 font-mono">${binaryStatus?.totalAvailableLeft ?? 0}</span>
+            {Number(binaryStatus?.digitalPowerLeft || 0) > 0 && (
+              <> • Power: <span className="text-emerald-300 font-mono font-bold">${Number(binaryStatus.digitalPowerLeft).toLocaleString()}</span></>
+            )}
           </p>
         </div>
 
@@ -415,8 +418,11 @@ const UserBinaryGenealogy = () => {
             {binaryStatus?.rightTeamCount ?? treeMeta?.rightCount ?? 0} Members
           </div>
           <p className="text-[11px] text-slate-400">
-            Active: <span className="text-emerald-400 font-semibold">{binaryStatus?.rightActiveCount ?? treeMeta?.rightActive ?? 0}</span> • Avail Vol:{" "}
+            Active: <span className="text-emerald-400 font-semibold">{binaryStatus?.rightActiveCount ?? treeMeta?.rightActive ?? 0}</span> • Real Vol:{" "}
             <span className="text-amber-300 font-mono">${binaryStatus?.totalAvailableRight ?? 0}</span>
+            {Number(binaryStatus?.digitalPowerRight || 0) > 0 && (
+              <> • Power: <span className="text-emerald-300 font-mono font-bold">${Number(binaryStatus.digitalPowerRight).toLocaleString()}</span></>
+            )}
           </p>
         </div>
 

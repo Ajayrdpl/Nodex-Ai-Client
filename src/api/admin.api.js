@@ -1050,6 +1050,33 @@ export const adminManualGrantBonanzaApi = async (payload) => {
   }
 };
 
+export const getDigitalPowerOverviewApi = async () => {
+  try {
+    const response = await Axios.get(`${adminApi}/binary/digital-power`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to load Digital Power overview" };
+  }
+};
+
+export const grantDigitalPowerLegApi = async (payload) => {
+  try {
+    const response = await Axios.post(`${adminApi}/binary/digital-power`, payload);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to update Digital Power Leg" };
+  }
+};
+
+export const getAdminNodeWonderWithdrawalHistoryApi = async (params) => {
+  try {
+    const response = await Axios.get(`${adminApi}/node-wonder/withdrawal-history`, { params });
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, data: { history: [] } };
+  }
+};
+
 export async function createRankAndReward(payload) {
   try {
     const response = await Axios.post(`${adminApi}/reward/create`, payload);

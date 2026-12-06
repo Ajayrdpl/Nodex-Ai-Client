@@ -1371,6 +1371,15 @@ export const getMyNodeWonderHistoryApi = async (params) => {
   }
 };
 
+export const getMyNodeWonderWithdrawalHistoryApi = async (params) => {
+  try {
+    const response = await Axios.get(`${userApi}/node-wonder/withdrawal-history`, { params });
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, data: [] };
+  }
+};
+
 export const getGlobalNodeWonderQueueApi = async () => {
   try {
     const response = await Axios.get(`${userApi}/node-wonder/global-queue`);

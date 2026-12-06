@@ -374,7 +374,21 @@ const Dashboard1 = () => {
     incomes?.nodeWonderReferral?.today ??
     0
   );
-  const totalNodeWonder = totalNodeWonderCycle + totalNodeWonderRef;
+  const nwWithdrawableCycle = Number(
+    stats?.totalNodeWonderWithdrawable ??
+      nwStatus?.nwCycleWithdrawableTotal ??
+      ((totalNodeWonderCycle * 50) / 150)
+  );
+  const nwReinvestedTotal = Number(
+    nwStatus?.totalReinvestedAmount ??
+      stats?.totalNodeWonderReinvested ??
+      (totalNodeWonderCycle - nwWithdrawableCycle)
+  );
+  const nwWithdrawableAvailable = Number(
+    nwStatus?.nwWithdrawableAvailable ??
+      (nwWithdrawableCycle + totalNodeWonderRef)
+  );
+  const totalNodeWonder = Number((nwWithdrawableCycle + totalNodeWonderRef).toFixed(2));
   const userNwCyclesCompleted = Number(
     stats?.totalCyclesCompleted ??
     nwStatus?.totalCyclesCompleted ??
@@ -382,15 +396,16 @@ const Dashboard1 = () => {
     Math.floor(totalNodeWonderCycle / 150)
   );
 
-  // Aggregate Total Income
+  // Aggregate Total Income (excludes $100 NW reinvestment share)
   const computedTotalIncome =
     totalDirectIncome + totalLevelIncome + totalBinaryIncome + totalClubIncome + totalCommunity + totalNodeWonder;
   const totalIncomeAmount = Number(
     summaryStats?.totalIncome ??
     Math.max(Number(stats?.totalIncome ?? 0), computedTotalIncome)
   );
+  const todayNwCycleWithdrawable = Number(((todayNodeWonderCycle * 50) / 150).toFixed(2));
   const computedTodayIncome =
-    todayDirectIncome + todayLevelIncome + todayBinaryIncome + todayNodeWonderCycle + todayNodeWonderRef;
+    todayDirectIncome + todayLevelIncome + todayBinaryIncome + todayNwCycleWithdrawable + todayNodeWonderRef;
   const todayIncomeAmount = Number(
     summaryStats?.todayIncome ??
     Math.max(Number(stats?.todayIncome ?? 0), computedTodayIncome)
@@ -611,10 +626,25 @@ const Dashboard1 = () => {
       (adminLifetimeInv + adminNwTotalInv)
   );
   const adminNwCycleIncome = Number(totalIncome?.totalNodeWonderIncome ?? 0);
+  const adminNwWithdrawable = Number(
+    totalIncome?.totalNodeWonderWithdrawable ??
+      Number(((adminNwCycleIncome * 50) / 150).toFixed(2))
+  );
+  const adminNwReinvestExcluded = Number(
+    totalIncome?.nodeWonderReinvestedFromPayout ??
+      Number((adminNwCycleIncome - adminNwWithdrawable).toFixed(2))
+  );
   const adminNwRefIncome = Number(totalIncome?.totalNodeWonderReferral ?? 0);
-  const adminTotalDistributed = Number(totalIncome?.totalIncome ?? 0);
+  const adminNwNetTotal = Number((adminNwWithdrawable + adminNwRefIncome).toFixed(2));
+  const adminTotalIncome = Number(
+    totalIncome?.totalIncome ?? 0
+  );
+  const adminCoreIncome = Number(
+    totalIncome?.totalCoreIncome ??
+      Math.max(0, Number((adminTotalIncome - adminNwNetTotal).toFixed(2)))
+  );
   const adminNetReserve = Number(
-    totalIncome?.totalNetBalance ?? (adminOverallInv - adminTotalDistributed)
+    totalIncome?.totalNetBalance ?? (adminOverallInv - adminTotalIncome)
   );
 
   const cardData = [
@@ -682,13 +712,13 @@ const Dashboard1 = () => {
       subText: "Awaiting $25 Activation",
     },
     {
-      title: "Total Distributed Income",
-      value: `$ ${adminTotalDistributed.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      title: "Total Income",
+      value: `$ ${adminTotalIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/stack-of-coins.png",
       path: AuthenticatedAdminRouters.INCOME_HISTORY,
       theme: "emerald",
-      badge: "ALL STREAMS",
-      subText: `Today: +$ ${Number(totalIncome?.todayIncome ?? 0).toFixed(2)}`,
+      badge: "EXCL. $100 NW REINVEST",
+      subText: `Core: $${adminCoreIncome.toFixed(2)} + NW Net: $${adminNwNetTotal.toFixed(2)} • Today: +$${Number(totalIncome?.todayIncome ?? 0).toFixed(2)}`,
     },
     {
       title: "01. Level Income (30%)",
@@ -709,13 +739,13 @@ const Dashboard1 = () => {
       subText: `Today: +$ ${Number(totalIncome?.todayMatching ?? 0).toFixed(2)}`,
     },
     {
-      title: "03. Node Wonder Loop ($150)",
-      value: `$ ${adminNwCycleIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      title: "03. Node Wonder Withdrawable ($50)",
+      value: `$ ${adminNwWithdrawable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/lightning-bolt.png",
       path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME,
       theme: "purple",
-      badge: "GLOBAL 2:1 PAYOUTS",
-      subText: `Today: +$ ${Number(totalIncome?.todayNodeWonderIncome ?? 0).toFixed(2)}`,
+      badge: "$50 WITHDRAWABLE / CYCLE",
+      subText: `Gross $150: $${adminNwCycleIncome.toFixed(0)} • Reinvest ($100): $${adminNwReinvestExcluded.toFixed(0)} Excl.`,
     },
     {
       title: "04. Node Wonder Referral (5%)",
@@ -742,7 +772,7 @@ const Dashboard1 = () => {
       path: AuthenticatedAdminRouters.INCOME_HISTORY,
       theme: "cyan",
       badge: "INVESTED - INCOME",
-      subText: `Overall Inv $${adminOverallInv.toFixed(0)} - Dist $${adminTotalDistributed.toFixed(0)}`,
+      subText: `Overall Inv $${adminOverallInv.toFixed(0)} - Total Income $${adminTotalIncome.toFixed(0)}`,
     },
   ];
 
@@ -1070,14 +1100,14 @@ const Dashboard1 = () => {
               className="text-left rounded-2xl bg-[#111622] border border-purple-500/30 hover:border-purple-400/60 p-3 sm:p-4 transition cursor-pointer group min-w-0"
             >
               <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-1">
-                <span className="truncate">Node Wonder Income</span>
+                <span className="truncate">NW Withdrawable Profit</span>
                 <Zap size={14} className="text-purple-400 shrink-0" />
               </div>
               <div className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-purple-300 font-mono truncate">
-                ${totalNodeWonder.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                ${nwWithdrawableAvailable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
               <div className="mt-1 text-[10px] sm:text-[11px] text-slate-400 group-hover:text-purple-300 transition truncate">
-                Loop: ${totalNodeWonderCycle.toFixed(0)} • 5% Ref: ${totalNodeWonderRef.toFixed(0)}
+                Net $50: ${nwWithdrawableCycle.toFixed(0)} + Ref: ${totalNodeWonderRef.toFixed(0)} • Reinvest: ${nwReinvestedTotal.toFixed(0)}
               </div>
             </button>
 
@@ -1138,9 +1168,9 @@ const Dashboard1 = () => {
                   icon: <Award size={15} className="text-sky-400" />,
                 },
                 {
-                  title: "Node Wonder Loop",
-                  sub: `${userNwCyclesCompleted} Cycles Completed ($150/cycle) • Today: +$${todayNodeWonderCycle.toFixed(2)}`,
-                  val: `$${totalNodeWonderCycle.toFixed(2)}`,
+                  title: "Node Wonder Withdrawable ($50)",
+                  sub: `${userNwCyclesCompleted} Cycles • Reinvest ($100): $${nwReinvestedTotal.toFixed(0)} (Sep.)`,
+                  val: `$${nwWithdrawableCycle.toFixed(2)}`,
                   path: AuthenticatedUserRouters.NODE_WONDER_INCOME_HISTORY,
                   icon: <Zap size={15} className="text-purple-400" />,
                 },
@@ -1337,7 +1367,7 @@ const Dashboard1 = () => {
                       const waitUsername = item.user?.username || item.username || "User";
                       const waitUserId =
                         item.user?.id || item.memberId || item.userUniqueId || "—";
-                      const waitQueuePos = item.queueNumber || item.queuePosition || idx + 1;
+                      const waitQueuePos = item.waitingPosition || idx + 1;
                       const waitProgress = `${item.subsequentIdsCount ?? 0}/${item.requiredSubsequentIds ?? 2}`;
                       return (
                         <div
@@ -1397,10 +1427,10 @@ const Dashboard1 = () => {
                 Lifetime: ${adminLifetimeInv.toFixed(2)}
               </span>
               <span className="px-3 py-1 rounded-lg bg-purple-500/15 border border-purple-500/35 text-purple-300 font-bold">
-                NW Total: ${adminNwTotalInv.toFixed(2)} (Reinv: ${adminNwReinvest.toFixed(2)})
+                NW Net ($50 + 5% Ref): ${adminNwNetTotal.toFixed(2)} (Excl. $100 Reinv: ${adminNwReinvestExcluded.toFixed(2)})
               </span>
               <span className="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold">
-                Overall: ${adminOverallInv.toFixed(2)}
+                Total Income: ${adminTotalIncome.toFixed(2)}
               </span>
             </div>
           </div>

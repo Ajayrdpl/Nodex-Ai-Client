@@ -451,6 +451,16 @@ const Sidebar = ({ isOpen, onClose }) => {
               }}
             />
             <NavLink
+              to={AuthenticatedAdminRouters.ADMIN_DIGITAL_POWER}
+              icon="fa-solid fa-bolt"
+              text="Digital Power Leg"
+              badge="Matching Only"
+              onClose={() => {
+                onClose();
+                setOpenDropdown(null);
+              }}
+            />
+            <NavLink
               to={AuthenticatedAdminRouters.MANAGE_PLANS}
               icon="fa-solid fa-layer-group"
               text="Manage Plans"
@@ -562,9 +572,19 @@ const Sidebar = ({ isOpen, onClose }) => {
                 }}
               />
               <NavLink
+                to={AuthenticatedAdminRouters.ADMIN_NODE_WONDER_WITHDRAWAL}
+                icon="fa-solid fa-money-bill-transfer"
+                text="06. NW Withdrawal History"
+                badge="Withdrawals"
+                onClose={() => {
+                  onClose();
+                  setOpenDropdown(null);
+                }}
+              />
+              <NavLink
                 to={AuthenticatedAdminRouters.GLOBAL_ACHIEVERS}
                 icon="fa-solid fa-trophy"
-                text="06. Bonanza Targets & Rewards"
+                text="07. Bonanza Targets & Rewards"
                 badge="20% Manual"
                 onClose={() => {
                   onClose();

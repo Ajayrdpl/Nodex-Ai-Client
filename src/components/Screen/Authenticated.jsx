@@ -116,6 +116,8 @@ import AdminNodeWonderReferralHistory from "../../screens/AdminPanel/AdminNodeWo
 import AdminNodeWonderQueue from "../../screens/AdminPanel/AdminNodeWonderQueue";
 import AdminLeaderActivation from "../../screens/AdminPanel/AdminLeaderActivation";
 import AdminAddNodeWonder from "../../screens/AdminPanel/AdminAddNodeWonder";
+import AdminNodeWonderWithdrawalHistory from "../../screens/AdminPanel/AdminNodeWonderWithdrawalHistory";
+import AdminDigitalPowerLeg from "../../screens/AdminPanel/AdminDigitalPowerLeg";
 
 const Authenticated = () => {
   const role = useSelector((state) => state?.isLoggedUser?.role);
@@ -587,6 +589,14 @@ const Authenticated = () => {
             <Route
               path={AuthenticatedAdminRouters.ADMIN_ADD_NODE_WONDER}
               element={<AdminAddNodeWonder />}
+            />
+            <Route
+              path={AuthenticatedAdminRouters.ADMIN_NODE_WONDER_WITHDRAWAL}
+              element={<AdminNodeWonderWithdrawalHistory />}
+            />
+            <Route
+              path={AuthenticatedAdminRouters.ADMIN_DIGITAL_POWER}
+              element={<AdminDigitalPowerLeg />}
             />
           </Route>
 

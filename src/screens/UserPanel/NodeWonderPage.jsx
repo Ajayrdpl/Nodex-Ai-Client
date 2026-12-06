@@ -33,6 +33,7 @@ import {
   reinvestAndWithdrawNodeWonderApi,
   getMyNodeWonderStatusApi,
   getMyNodeWonderHistoryApi,
+  getMyNodeWonderWithdrawalHistoryApi,
   getGlobalNodeWonderQueueApi,
   getAvailableIncomeBalance,
   resolveInvestmentPaymentConfig,
@@ -110,6 +111,13 @@ const NodeWonderPage = () => {
   const [historyList, setHistoryList] = useState([]);
   const [historyPage, setHistoryPage] = useState(1);
   const [historyTotalPages, setHistoryTotalPages] = useState(1);
+  const [nwWithdrawals, setNwWithdrawals] = useState([]);
+  const [nwWithdrawalSummary, setNwWithdrawalSummary] = useState({
+    totalRequested: 0,
+    totalPending: 0,
+    totalCompleted: 0,
+    totalNetPaid: 0,
+  });
 
   // Tick clock every second
   useEffect(() => {
@@ -227,8 +235,23 @@ const NodeWonderPage = () => {
     }
   };
 
+  const fetchNwWithdrawals = async () => {
+    try {
+      const res = await getMyNodeWonderWithdrawalHistoryApi({ page: 1, limit: 100 });
+      if (res?.success) {
+        setNwWithdrawals(Array.isArray(res.data) ? res.data : []);
+        if (res.summary) setNwWithdrawalSummary(res.summary);
+      } else {
+        setNwWithdrawals([]);
+      }
+    } catch (err) {
+      console.error("fetchNwWithdrawals error:", err);
+    }
+  };
+
   useEffect(() => {
     fetchData();
+    fetchNwWithdrawals();
   }, []);
 
   useEffect(() => {
@@ -504,6 +527,7 @@ const NodeWonderPage = () => {
         });
         fetchData();
         fetchHistory();
+        fetchNwWithdrawals();
       } else {
         toast.error(res?.message || "Split action failed");
       }
@@ -556,6 +580,7 @@ const NodeWonderPage = () => {
         });
         fetchData();
         fetchHistory();
+        fetchNwWithdrawals();
       } else {
         toast.error(res?.message || "Withdrawal failed");
       }
@@ -572,6 +597,27 @@ const NodeWonderPage = () => {
   const totalCyclesCompleted = Number(statusData?.totalCyclesCompleted || 0);
   const totalEarnedFromCycles = Number(statusData?.totalEarnedFromCycles ?? statusData?.totalQueueEarned ?? 0);
   const totalReferralIncome = Number(statusData?.totalReferralIncome ?? statusData?.totalReferralEarned ?? 0);
+  const nwReinvestCount = Number(statusData?.reinvestCount || 0);
+  const nwReinvestedAmount = Number(
+    statusData?.totalReinvestedAmount ?? (nwReinvestCount * 100)
+  );
+  const nwMandatoryReserve = Number(
+    statusData?.mandatoryReinvestReserve ?? (statusData?.isAwaitingReinvest ? 100 : 0)
+  );
+  const nwCycleWithdrawableTotal = Number(
+    statusData?.nwCycleWithdrawableTotal ?? ((totalEarnedFromCycles * 50) / 150)
+  );
+  const nwAlreadyWithdrawn = Number(statusData?.nwAlreadyWithdrawn || 0);
+  const nwWithdrawableAvailable = Number(
+    statusData?.nwWithdrawableAvailable ??
+      Math.max(
+        0,
+        Math.min(
+          Math.max(0, balances.withdrawableBalance - nwMandatoryReserve),
+          nwCycleWithdrawableTotal + totalReferralIncome - nwAlreadyWithdrawn
+        )
+      )
+  );
   const subsequentCount = activePackage?.subsequentIdsCount || 0;
 
   const queueList = Array.isArray(globalQueue)
@@ -929,11 +975,42 @@ const NodeWonderPage = () => {
         </div>
       )}
 
-      {/* 3. Top Stats Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* 3. Top Stats Overview — Reinvestment ($100) & Withdrawable ($50) Strictly Separated */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#0b2329] to-[#061218] border border-cyan-500/40 shadow-lg">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-mono text-cyan-300 font-bold uppercase">NW Withdrawable (User)</span>
+            <div className="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400">
+              <DollarSign className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-2xl font-black font-['Orbitron',monospace] text-cyan-300 mt-2">
+            ${nwWithdrawableAvailable.toFixed(2)}
+          </div>
+          <div className="text-[11px] text-slate-200 font-semibold mt-1 font-mono">
+            Loop Net ($50/ea): ${nwCycleWithdrawableTotal.toFixed(2)} • Withdrawn: ${nwAlreadyWithdrawn.toFixed(2)}
+          </div>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#1f1207] to-[#0b0602] border border-amber-500/40 shadow-lg">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-mono text-amber-300 font-bold uppercase">NW Reinvestment ($100)</span>
+            <div className="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400">
+              <RefreshCw className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-2xl font-black font-['Orbitron',monospace] text-amber-300 mt-2">
+            ${nwReinvestedAmount.toFixed(2)}
+          </div>
+          <div className="text-[11px] text-slate-200 font-semibold mt-1 font-mono">
+            {nwReinvestCount} Reinvests ($100/ea)
+            {nwMandatoryReserve > 0 ? ` • Reserved Now: $${nwMandatoryReserve}` : " • Kept Separate"}
+          </div>
+        </div>
+
         <div className="p-5 rounded-2xl bg-gradient-to-br from-[#130b29] to-[#080414] border border-emerald-500/20 shadow-lg">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-white font-bold uppercase">Cycle Payouts</span>
+            <span className="text-xs font-mono text-white font-bold uppercase">Gross Cycle ($150)</span>
             <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
               <TrendingUp className="w-4 h-4" />
             </div>
@@ -942,7 +1019,7 @@ const NodeWonderPage = () => {
             ${Number(totalEarnedFromCycles || 0).toFixed(2)}
           </div>
           <div className="text-[11px] text-slate-200 font-semibold mt-1 font-mono">
-            {totalCyclesCompleted} Complete Cycles ($150 each)
+            {totalCyclesCompleted} Cycles ($100 Reinvest + $50 Withdraw)
           </div>
         </div>
 
@@ -957,22 +1034,7 @@ const NodeWonderPage = () => {
             ${Number(totalReferralIncome || 0).toFixed(2)}
           </div>
           <div className="text-[11px] text-amber-300 font-semibold mt-1 font-mono">
-            $5.00 per direct $100 package • {statusData.directNodeWonderCount} Direct NW
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#130b29] to-[#080414] border border-cyan-500/20 shadow-lg">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-white font-bold uppercase">Withdrawable Balance</span>
-            <div className="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400">
-              <DollarSign className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-black font-['Orbitron',monospace] text-cyan-300 mt-2">
-            ${balances.withdrawableBalance.toFixed(2)}
-          </div>
-          <div className="text-[11px] text-slate-200 font-semibold mt-1 font-mono">
-            Total NW Earned: ${(Number(totalEarnedFromCycles || 0) + Number(totalReferralIncome || 0)).toFixed(2)}
+            $5.00 per direct $100 • {statusData.directNodeWonderCount} Direct NW
           </div>
         </div>
       </div>
@@ -1175,13 +1237,15 @@ const NodeWonderPage = () => {
           </div>
         </div>
 
-        {/* Built-in Node Wonder Profit Withdrawal Option ($50 / >= $10) */}
-        {balances.withdrawableBalance >= 10 && (
+        {/* Built-in Node Wonder Profit Withdrawal Option ($50 / >= $10 — $100 Reinvest Reserved Separately) */}
+        {nwWithdrawableAvailable >= 10 && (
           <div className="pt-5 border-t border-purple-500/20 flex flex-col md:flex-row items-end gap-4">
             <div className="flex-1 w-full">
               <div className="text-xs font-mono font-bold text-emerald-300 uppercase mb-1 flex items-center gap-1.5">
                 <ArrowUpRight className="w-4 h-4" />
-                <span>Withdraw Node Wonder Loop Profit Directly (e.g. Remaining $50 • Min $10 • 10% Admin Charge)</span>
+                <span>
+                  Withdraw Node Wonder Profit (Available: ${nwWithdrawableAvailable.toFixed(2)} • $100 Reinvest Kept Separate • 10% Charge)
+                </span>
               </div>
               <input
                 type="text"
@@ -1192,10 +1256,13 @@ const NodeWonderPage = () => {
               />
             </div>
             <div className="w-full md:w-36">
-              <label className="text-[10px] font-mono text-slate-400 block mb-1">Amount ($)</label>
+              <label className="text-[10px] font-mono text-slate-400 block mb-1">
+                Amount (Max ${nwWithdrawableAvailable.toFixed(0)})
+              </label>
               <input
                 type="number"
                 min="10"
+                max={nwWithdrawableAvailable}
                 step="1"
                 value={withdrawAmountInput}
                 onChange={(e) => setWithdrawAmountInput(e.target.value)}
@@ -1345,9 +1412,9 @@ const NodeWonderPage = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
-                  {queueList.slice(0, 10).map((item) => (
+                  {queueList.slice(0, 10).map((item, idx) => (
                     <tr key={item._id} className="hover:bg-amber-950/20 transition-colors">
-                      <td className="py-2.5 px-3 font-bold text-amber-300">#{item.queueNumber}</td>
+                      <td className="py-2.5 px-3 font-bold text-amber-300">#{item.waitingPosition || idx + 1}</td>
                       <td className="py-2.5 px-3">
                         <div className="font-bold text-white">@{item.user?.username || item.username || "NODEX_USER"}</div>
                         <div className="text-[10px] text-amber-300">ID: {item.user?.id || item.memberId || "—"}</div>
@@ -1367,6 +1434,80 @@ const NodeWonderPage = () => {
             </div>
           )}
         </div>
+      </div>
+
+      {/* 8A. My Node Wonder Withdrawal History */}
+      <div className="p-6 rounded-3xl bg-[#0b1020] border border-cyan-500/25 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 className="text-lg font-bold text-white font-['Orbitron',monospace] flex items-center gap-2">
+            <ArrowUpRight className="w-4 h-4 text-cyan-400" />
+            <span>My Node Wonder Withdrawal History ({nwWithdrawals.length})</span>
+          </h3>
+          <div className="flex flex-wrap gap-2 text-[11px] font-mono">
+            <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Pending: ${Number(nwWithdrawalSummary.totalPending || 0).toFixed(2)}
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Paid: ${Number(nwWithdrawalSummary.totalCompleted || 0).toFixed(2)}
+            </span>
+          </div>
+        </div>
+
+        {nwWithdrawals.length === 0 ? (
+          <div className="py-10 text-center text-slate-500 font-mono text-xs">
+            No Node Wonder withdrawals submitted yet.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left font-mono text-xs">
+              <thead className="bg-[#050811] text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                <tr>
+                  <th className="py-3 px-4">Request ID</th>
+                  <th className="py-3 px-4">Date</th>
+                  <th className="py-3 px-4">Gross ($)</th>
+                  <th className="py-3 px-4">10% Fee</th>
+                  <th className="py-3 px-4">Net Payout</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Details / Hash</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                {nwWithdrawals.map((w) => {
+                  const gross = Number(w.investment || w.requestedAmount || 0);
+                  const fee = Number(w.gasFee || 0);
+                  const net = Number(w.exchangeAmount ?? w.netAmount ?? gross - fee);
+                  const st = String(w.status || "Pending");
+                  const stLower = st.toLowerCase();
+                  const badgeCls =
+                    stLower === "completed" || stLower === "approved"
+                      ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
+                      : stLower === "cancelled" || stLower === "rejected"
+                      ? "bg-rose-500/20 text-rose-400 border-rose-500/40"
+                      : "bg-amber-500/20 text-amber-300 border-amber-500/40";
+                  return (
+                    <tr key={w._id} className="hover:bg-cyan-950/20 transition-colors">
+                      <td className="py-3 px-4 font-bold text-cyan-300">{w.id || w._id?.slice(-8)}</td>
+                      <td className="py-3 px-4 text-slate-400">
+                        {w.createdAt ? new Date(w.createdAt).toLocaleString() : "—"}
+                      </td>
+                      <td className="py-3 px-4 font-bold text-white">${gross.toFixed(2)}</td>
+                      <td className="py-3 px-4 text-rose-400">-${fee.toFixed(2)}</td>
+                      <td className="py-3 px-4 font-bold text-emerald-400">${net.toFixed(2)}</td>
+                      <td className="py-3 px-4">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${badgeCls}`}>
+                          {stLower === "completed" ? "PAID" : st.toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-slate-300 max-w-xs truncate" title={w.hash || w.remark}>
+                        {w.hash || w.remark || "Awaiting Admin Payout"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* 8. My Node Wonder History Table */}

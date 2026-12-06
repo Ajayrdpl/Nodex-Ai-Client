@@ -138,6 +138,12 @@ const WithdrawalHistory = () => {
 
     return baseList.filter((item) => {
       const status = String(item?.status || "Pending").toLowerCase();
+      const isNw = Boolean(
+        item?.isNodeWonderWithdrawal ||
+          item?.withdrawalType === "NodeWonder" ||
+          /Node Wonder/i.test(item?.remark || "")
+      );
+      if (statusFilter === "NODE_WONDER" && !isNw) return false;
       if (statusFilter === "PENDING" && status !== "pending" && status !== "processing") return false;
       if (statusFilter === "COMPLETED" && status !== "completed" && status !== "approved") return false;
       if (statusFilter === "CANCELLED" && status !== "cancelled" && status !== "rejected") return false;
@@ -324,6 +330,7 @@ const WithdrawalHistory = () => {
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               { key: "ALL", label: "ALL" },
+              { key: "NODE_WONDER", label: "NODE WONDER" },
               { key: "PENDING", label: "PENDING" },
               { key: "COMPLETED", label: "PAID" },
               { key: "CANCELLED", label: "REJECTED" },
@@ -395,14 +402,24 @@ const WithdrawalHistory = () => {
                   const isCancelled = rawStatus === "cancelled" || rawStatus === "rejected";
                   const addr = item.clientAddress || item.walletAddress || item.account || loggedUser?.account || "";
                   const txId = item.id || item._id || "WITH-ID";
+                  const isNodeWonderRow = Boolean(
+                    item?.isNodeWonderWithdrawal ||
+                      item?.withdrawalType === "NodeWonder" ||
+                      /Node Wonder/i.test(item?.remark || "")
+                  );
 
                   return (
                     <tr key={item._id || item.id || idx} className="hover:bg-[#09172f]/40 transition duration-150">
                       <td className="py-3.5 px-4 text-slate-500 font-mono">{idx + 1}</td>
 
                       <td className="py-3.5 px-4 font-mono font-bold text-cyan-300">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           <span>{txId}</span>
+                          {isNodeWonderRow && (
+                            <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[9px] font-bold uppercase">
+                              Node Wonder
+                            </span>
+                          )}
                           <button
                             onClick={() => handleCopy(txId, "Request ID")}
                             className="text-slate-500 hover:text-cyan-400 transition cursor-pointer"

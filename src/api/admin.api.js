@@ -1059,6 +1059,15 @@ export const getDigitalPowerOverviewApi = async () => {
   }
 };
 
+export const getAdminBinaryPairsOverviewApi = async (params = {}) => {
+  try {
+    const response = await Axios.get(`${adminApi}/binary/pairs-overview`, { params });
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to load Binary Pairs overview" };
+  }
+};
+
 export const grantDigitalPowerLegApi = async (payload) => {
   try {
     const response = await Axios.post(`${adminApi}/binary/digital-power`, payload);

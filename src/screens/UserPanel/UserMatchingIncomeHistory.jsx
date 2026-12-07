@@ -246,12 +246,19 @@ const UserMatchingIncomeHistory = () => {
 
   const myPairs = Number(binaryStatus?.myTotalPairs ?? binaryStatus?.activePairsCount ?? 0);
   const companyPairs = Number(binaryStatus?.companyEligiblePairs || 0);
+  const companyPairHolders = Number(binaryStatus?.companyPairHoldersCount || 0);
   const todayIds = Number(binaryStatus?.todayActiveIdsCount || 0);
   const totalCompanyIds = Number(binaryStatus?.totalCompanyActiveIds || 0);
   const todayPoolVol = Number(binaryStatus?.todayPoolVolume || 0);
   const todayPool50 = Number(binaryStatus?.todayBinaryPool || 0);
   const poolPerPair = Number(binaryStatus?.poolAllocationPerPair || 0);
   const dailyRatePerPair = Number(binaryStatus?.dailyPerPairRate || 0);
+  const refPoolDate = binaryStatus?.refPoolDate || "";
+  const refIds = Number(binaryStatus?.refActiveIdsCount || 0);
+  const refPoolVol = Number(binaryStatus?.refPoolVolume || 0);
+  const refPool50 = Number(binaryStatus?.refBinaryPool || 0);
+  const refPoolPerPair = Number(binaryStatus?.refPoolAllocationPerPair || 0);
+  const refDailyRate = Number(binaryStatus?.refDailyPerPairRate || 0);
   const estTodayPayout = Number(binaryStatus?.estimatedTodayPayout || 0);
   const estTomorrowPayout = Number(binaryStatus?.estimatedTomorrowPayout || 0);
   const est100DayTotal = Number(binaryStatus?.estimated100DayTotal || 0);
@@ -367,11 +374,16 @@ const UserMatchingIncomeHistory = () => {
             <span>Company Total Eligible Pairs</span>
           </div>
           <div className="text-xl font-bold font-mono text-white">
-            {companyPairs} Pairs
+            {companyPairs} Pairs{" "}
+            {companyPairHolders > 0 && (
+              <span className="text-xs font-normal text-purple-300">
+                ({companyPairHolders} Achievers)
+              </span>
+            )}
           </div>
           <p className="text-[11px] text-slate-400">
-            Active Batches: <span className="text-purple-300 font-semibold">{binaryStatus?.companyActiveBatchPairs || 0}</span> • Pending Today:{" "}
-            <span className="text-amber-300 font-semibold">{binaryStatus?.companyPendingPairs || 0}</span>
+            Batches: <span className="text-purple-300 font-semibold">{binaryStatus?.companyActiveBatchPairs || 0}</span> • Pending Today:{" "}
+            <span className="text-amber-300 font-semibold">{binaryStatus?.companyPendingPairs || 0}</span> • Multi-level upline pairs
           </p>
         </div>
 
@@ -386,6 +398,11 @@ const UserMatchingIncomeHistory = () => {
           <p className="text-[11px] text-slate-400">
             50% Pool Today: <span className="text-emerald-400 font-bold">${todayPool50.toFixed(2)}</span> • Total Co. IDs:{" "}
             <span className="text-white font-semibold">{totalCompanyIds}</span>
+            {todayIds === 0 && refIds > 0 && (
+              <span className="block text-[10px] text-slate-500 mt-0.5">
+                Last Pool ({refPoolDate}): {refIds} IDs (${refPoolVol}) → 50% = ${refPool50.toFixed(2)}
+              </span>
+            )}
           </p>
         </div>
 
@@ -423,10 +440,17 @@ const UserMatchingIncomeHistory = () => {
             <span className="text-amber-300 font-bold">${poolPerPair.toFixed(4)}/pair</span> ÷ 100 Days ={" "}
             <span className="text-cyan-300 font-bold">${dailyRatePerPair.toFixed(4)}/day/pair</span>
           </p>
+          {todayIds === 0 && refIds > 0 && (
+            <p className="text-[11px] text-amber-300/90 font-mono">
+              Latest Closed Pool ({refPoolDate}): ({refIds} IDs × $25 = ${refPoolVol}) × 50% = ${refPool50.toFixed(2)} ÷ {companyPairs} Co. Pairs = ${refPoolPerPair.toFixed(4)}/pair ÷ 100d = ${refDailyRate.toFixed(4)}/day/pair
+            </p>
+          )}
           <p className="text-[11px] text-slate-400">
-            Your Daily Payout = {myPairs} Pairs × ${dailyRatePerPair.toFixed(4)} ={" "}
-            <span className="text-emerald-400 font-semibold">${estTodayPayout.toFixed(2)}/day</span> • Projected 100-Day Value:{" "}
-            <span className="text-white font-semibold">${est100DayTotal.toFixed(2)}</span> • Low $0.12 – Highest $0.30 benchmark
+            Your Daily Payout = {myPairs} Pairs × ${(todayIds > 0 ? dailyRatePerPair : refDailyRate).toFixed(4)} ={" "}
+            <span className="text-emerald-400 font-semibold">
+              ${(todayIds > 0 ? estTodayPayout : estTomorrowPayout).toFixed(2)}/day
+            </span>{" "}
+            • Projected 100-Day Value: <span className="text-white font-semibold">${est100DayTotal.toFixed(2)}</span>
           </p>
         </div>
 

@@ -1068,6 +1068,15 @@ export const getAdminBinaryPairsOverviewApi = async (params = {}) => {
   }
 };
 
+export const reconcileBinaryHistoryAdminApi = async () => {
+  try {
+    const response = await Axios.post(`${adminApi}/binary/reconcile-history`);
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Failed to reconcile Binary payouts" };
+  }
+};
+
 export const grantDigitalPowerLegApi = async (payload) => {
   try {
     const response = await Axios.post(`${adminApi}/binary/digital-power`, payload);

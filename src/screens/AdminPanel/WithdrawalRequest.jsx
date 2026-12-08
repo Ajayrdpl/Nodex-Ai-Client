@@ -74,6 +74,8 @@ const WithdrawalRequest = () => {
 
   const [incomeSummary, setIncomeSummary] = useState(null);
 
+  const [packageFilter, setPackageFilter] = useState("all"); // all | lifetime25 | nodewonder | income
+
   const [copiedAddress, setCopiedAddress] = useState(null);
 
   const [qrModalData, setQrModalData] = useState(null);
@@ -722,9 +724,39 @@ const WithdrawalRequest = () => {
 
   ========================================================= */
 
+  const classifyWithdrawalPkg = (row) => {
+    const isNw =
+      Boolean(row?.isNodeWonderWithdrawal) ||
+      row?.withdrawalType === "NodeWonder" ||
+      /node\s*wonder/i.test(String(row?.remark || ""));
+    if (isNw) return "NodeWonder";
+    if (row?.withdrawalType === "Binary" || /\bbinary\b/i.test(String(row?.remark || ""))) {
+      return "Binary";
+    }
+    if (
+      row?.withdrawalType === "Lifetime25" ||
+      row?.type === "PrincipalWithdrawal" ||
+      row?.withdrawalType === "Principal"
+    ) {
+      return "Lifetime25";
+    }
+    return "Income";
+  };
+
+  const filteredRequests = useMemo(() => {
+    if (packageFilter === "all") return allWithdrawalRequests;
+    return allWithdrawalRequests.filter((r) => {
+      const pkg = classifyWithdrawalPkg(r);
+      if (packageFilter === "lifetime25") return pkg === "Lifetime25" || pkg === "Binary";
+      if (packageFilter === "nodewonder") return pkg === "NodeWonder";
+      if (packageFilter === "income") return pkg === "Income";
+      return true;
+    });
+  }, [allWithdrawalRequests, packageFilter]);
+
   const computedStats = useMemo(() => {
 
-    const totalGross = allWithdrawalRequests.reduce(
+    const totalGross = filteredRequests.reduce(
 
       (acc, curr) => acc + Number(curr.investment || curr.requestedAmount || curr.amount || 0),
 
@@ -740,7 +772,7 @@ const WithdrawalRequest = () => {
 
     return {
 
-      count: allWithdrawalRequests.length,
+      count: filteredRequests.length,
 
       totalGross,
 
@@ -750,7 +782,7 @@ const WithdrawalRequest = () => {
 
     };
 
-  }, [allWithdrawalRequests]);
+  }, [filteredRequests]);
 
 
 
@@ -899,6 +931,46 @@ const WithdrawalRequest = () => {
       searchValue: (row) =>
 
         `${row?.user?.username || ""} ${row?.user?.id || ""} ${row?.user?.email || ""}`,
+
+    },
+
+    {
+
+      header: "Package Source",
+
+      accessor: "withdrawalType",
+
+      cell: (row) => {
+
+        const pkg = classifyWithdrawalPkg(row);
+
+        const cfg =
+
+          pkg === "NodeWonder"
+
+            ? { label: "$150 Node Wonder", cls: "bg-purple-500/15 text-purple-300 border-purple-500/35" }
+
+            : pkg === "Binary"
+
+            ? { label: "Binary Matching", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/35" }
+
+            : pkg === "Lifetime25"
+
+            ? { label: "$25 Package", cls: "bg-cyan-500/15 text-cyan-300 border-cyan-500/35" }
+
+            : { label: "Combined Income", cls: "bg-slate-800 text-slate-300 border-slate-700" };
+
+        return (
+
+          <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold whitespace-nowrap ${cfg.cls}`}>
+
+            {cfg.label}
+
+          </span>
+
+        );
+
+      },
 
     },
 
@@ -1270,15 +1342,165 @@ const WithdrawalRequest = () => {
 
 
 
+      {/* Package-Wise Financial Breakdown ($25 Package vs $150 Node Wonder) */}
+
+      {incomeSummary && (
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+          <div className="rounded-2xl bg-[#08152c]/90 border border-cyan-500/30 p-4 space-y-2">
+
+            <div className="flex items-center justify-between">
+
+              <span className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+
+                $25 Lifetime Plan — Withdrawals &amp; Remaining
+
+              </span>
+
+              <span className="text-[11px] font-mono text-slate-400">
+
+                Earned: ${Number(incomeSummary.ltTotalEarned ?? incomeSummary.totalCoreIncome ?? 0).toFixed(2)}
+
+              </span>
+
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-center text-xs">
+
+              <div className="p-2 rounded-xl bg-[#030914] border border-slate-800">
+
+                <div className="text-[10px] text-slate-400">Completed</div>
+
+                <div className="font-bold font-mono text-emerald-400">${Number(incomeSummary.ltWithdrawnCompleted ?? 0).toFixed(2)}</div>
+
+              </div>
+
+              <div className="p-2 rounded-xl bg-[#030914] border border-slate-800">
+
+                <div className="text-[10px] text-slate-400">Pending</div>
+
+                <div className="font-bold font-mono text-amber-300">${Number(incomeSummary.ltPendingWithdrawal ?? 0).toFixed(2)}</div>
+
+              </div>
+
+              <div className="p-2 rounded-xl bg-[#030914] border border-cyan-500/30">
+
+                <div className="text-[10px] text-cyan-300">Remaining</div>
+
+                <div className="font-bold font-mono text-white">${Number(incomeSummary.ltRemainingWithdrawable ?? 0).toFixed(2)}</div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div className="rounded-2xl bg-[#08152c]/90 border border-purple-500/30 p-4 space-y-2">
+
+            <div className="flex items-center justify-between">
+
+              <span className="text-xs font-bold uppercase tracking-wider text-purple-300">
+
+                $150 Node Wonder — Withdrawals &amp; Remaining
+
+              </span>
+
+              <span className="text-[11px] font-mono text-slate-400">
+
+                Earned: ${Number(incomeSummary.totalNodeWonder ?? 0).toFixed(2)}
+
+              </span>
+
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-center text-xs">
+
+              <div className="p-2 rounded-xl bg-[#030914] border border-slate-800">
+
+                <div className="text-[10px] text-slate-400">Completed</div>
+
+                <div className="font-bold font-mono text-emerald-400">${Number(incomeSummary.nwWithdrawnCompleted ?? 0).toFixed(2)}</div>
+
+              </div>
+
+              <div className="p-2 rounded-xl bg-[#030914] border border-slate-800">
+
+                <div className="text-[10px] text-slate-400">Pending</div>
+
+                <div className="font-bold font-mono text-amber-300">${Number(incomeSummary.nwPendingWithdrawal ?? 0).toFixed(2)}</div>
+
+              </div>
+
+              <div className="p-2 rounded-xl bg-[#030914] border border-purple-500/30">
+
+                <div className="text-[10px] text-purple-300">Remaining</div>
+
+                <div className="font-bold font-mono text-white">${Number(incomeSummary.nwRemainingWithdrawable ?? 0).toFixed(2)}</div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
+
+
+
       {/* Main DataTable */}
 
-      <div className="rounded-3xl bg-[#08152c]/90 border border-cyan-500/25 p-4 sm:p-6 shadow-xl">
+      <div className="rounded-3xl bg-[#08152c]/90 border border-cyan-500/25 p-4 sm:p-6 shadow-xl space-y-4">
+
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-3">
+
+          {[
+
+            { key: "all", label: `All (${allWithdrawalRequests.length})` },
+
+            { key: "lifetime25", label: "$25 Package / Binary" },
+
+            { key: "nodewonder", label: "$150 Node Wonder" },
+
+            { key: "income", label: "Combined Income" },
+
+          ].map((tab) => (
+
+            <button
+
+              key={tab.key}
+
+              type="button"
+
+              onClick={() => setPackageFilter(tab.key)}
+
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${
+
+                packageFilter === tab.key
+
+                  ? "bg-cyan-500 text-slate-950 border-cyan-400"
+
+                  : "bg-[#030914] text-slate-300 border-slate-800 hover:border-slate-700"
+
+              }`}
+
+            >
+
+              {tab.label}
+
+            </button>
+
+          ))}
+
+        </div>
 
         <DataTable
 
           columns={columns}
 
-          data={allWithdrawalRequests}
+          data={filteredRequests}
 
           title="Pending Withdrawal Requests"
 

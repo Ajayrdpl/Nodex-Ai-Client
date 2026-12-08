@@ -55,6 +55,7 @@ const RequestWithdrawal = () => {
 
   // Withdrawal form inputs
   const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [withdrawalType, setWithdrawalType] = useState("Income"); // Income | Lifetime25 | NodeWonder | Binary
   const [destinationWallet, setDestinationWallet] = useState(
     loggedUser?.account || loggedUser?.walletAddress || ""
   );
@@ -209,6 +210,7 @@ const RequestWithdrawal = () => {
       const payload = {
         amount: numWithdraw,
         walletAddress: destinationWallet.trim(),
+        withdrawalType,
       };
 
       const res = await requestWithdrawalApi(payload);
@@ -358,6 +360,34 @@ const RequestWithdrawal = () => {
           </div>
 
           <form onSubmit={handleWithdrawalSubmit} className="space-y-5">
+            {/* Package Source Selector */}
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-300 block">
+                Withdrawal Source Package
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[
+                  { key: "Income", label: "Combined Wallet" },
+                  { key: "Lifetime25", label: "$25 Package" },
+                  { key: "NodeWonder", label: "$150 Node Wonder" },
+                  { key: "Binary", label: "Binary Matching" },
+                ].map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => setWithdrawalType(opt.key)}
+                    className={`px-2.5 py-2 rounded-xl text-[11px] font-bold border cursor-pointer transition ${
+                      withdrawalType === opt.key
+                        ? "bg-cyan-500/20 text-cyan-300 border-cyan-400 shadow-[0_0_10px_rgba(0,210,255,0.2)]"
+                        : "bg-[#030914] text-slate-400 border-slate-800 hover:border-slate-700"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Amount Input */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-semibold">

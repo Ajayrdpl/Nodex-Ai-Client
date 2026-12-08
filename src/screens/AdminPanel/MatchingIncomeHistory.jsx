@@ -19,6 +19,7 @@ import {
   getAdminBinaryPairsOverviewApi,
   getAllMatchingIncomeHistory,
   getIncomeTotalForAdmin,
+  reconcileBinaryHistoryAdminApi,
 } from "../../api/admin.api";
 import { useLocation } from "react-router-dom";
 import { isToday } from "../../utils/helper";
@@ -41,6 +42,27 @@ const MatchingIncomeHistory = () => {
   const [pairPage, setPairPage] = useState(1);
   const [pairPageSize, setPairPageSize] = useState(10);
   const [loadingPairs, setLoadingPairs] = useState(false);
+  const [reconciling, setReconciling] = useState(false);
+
+  const handleReconcileBinaryHistory = async () => {
+    try {
+      setReconciling(true);
+      const res = await reconcileBinaryHistoryAdminApi();
+      if (res?.success) {
+        const d = res.data || {};
+        toast.success(
+          `Reconciled ${d.reconciledUsersCount || 0} users ($${Number(d.totalOldBinary || 0).toFixed(2)} → $${Number(d.totalCorrectedBinary || 0).toFixed(2)})`
+        );
+        await Promise.all([fetchAllMatchingIncomeHistory(), fetchCardData()]);
+      } else {
+        toast.error(res?.message || "Failed to reconcile binary history");
+      }
+    } catch (err) {
+      toast.error("Failed to reconcile binary history");
+    } finally {
+      setReconciling(false);
+    }
+  };
 
   const fetchBinaryPairsOverview = useCallback(
     async (opts = {}) => {
@@ -205,31 +227,31 @@ const MatchingIncomeHistory = () => {
       ),
     },
     {
-      header: "Level",
-      accessor: "level",
-      cell: (row) => (
-        <span className="font-medium text-white">{row?.level}</span>
-      ),
+      header: "Batch / Day",
+      accessor: "poolDate",
+      cell: (row) => {
+        const batchDt =
+          row?.poolDate ||
+          String(row?.remark || "").match(/Batch\s+(\d{4}-\d{2}-\d{2})/i)?.[1] ||
+          "—";
+        const pairsCount = row?.amount ? Math.round(Number(row.amount) / 25) : 0;
+        return (
+          <div className="flex flex-col text-xs">
+            <span className="font-mono font-semibold text-amber-300">{batchDt}</span>
+            <span className="text-[10px] text-slate-400">
+              {pairsCount} Pairs • Day {row?.days || 1}/100
+            </span>
+          </div>
+        );
+      },
     },
     {
-      header: "Days",
-      accessor: "days",
+      header: "Remark",
+      accessor: "remark",
       cell: (row) => (
-        <span className="font-medium text-white">{row?.days}</span>
-      ),
-    },
-    {
-      header: "Type",
-      accessor: "type",
-      cell: (row) => (
-        <span className="font-medium text-white">{row?.type}</span>
-      ),
-    },
-    {
-      header: "Reward Paid",
-      accessor: "rewardPaid",
-      cell: (row) => (
-        <span className="font-medium text-white">{row?.rewardPaid}</span>
+        <span className="text-[11px] text-slate-300 max-w-xs block leading-snug">
+          {row?.remark || "—"}
+        </span>
       ),
     },
     {
@@ -352,16 +374,26 @@ const MatchingIncomeHistory = () => {
               Each $25 activation propagates up the binary tree across multiple levels. Total Company Eligible Pairs = sum of all achievers&apos; active (&lt;100d) batches + pending today pairs.
             </p>
           </div>
-          <button
-            onClick={() => {
-              fetchAllMatchingIncomeHistory();
-              fetchCardData();
-            }}
-            className="self-start lg:self-auto px-3 py-2 rounded-xl bg-[#0b0e14] border border-slate-700 hover:border-cyan-400 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 cursor-pointer transition"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Refresh Pairs</span>
-          </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={handleReconcileBinaryHistory}
+              disabled={reconciling}
+              className="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-xs font-semibold text-amber-300 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>{reconciling ? "Reconciling..." : "Reconcile Past Payouts"}</span>
+            </button>
+            <button
+              onClick={() => {
+                fetchAllMatchingIncomeHistory();
+                fetchCardData();
+              }}
+              className="self-start lg:self-auto px-3 py-2 rounded-xl bg-[#0b0e14] border border-slate-700 hover:border-cyan-400 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 cursor-pointer transition"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Refresh Pairs</span>
+            </button>
+          </div>
         </div>
 
         {/* 4 Summary Metrics */}
@@ -449,6 +481,48 @@ const MatchingIncomeHistory = () => {
             <div className="text-[11px] text-slate-400 mt-0.5">
               Total Earned: <span className="text-emerald-400 font-semibold">${Number(binarySummary.companyTotalBinaryEarned || 0).toFixed(2)}</span>
             </div>
+          </div>
+        </div>
+
+        {/* Binary Remaining Withdrawable vs Withdrawn & Pending Summary */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-xl bg-[#0b0e14] border border-cyan-500/25 p-3">
+            <div className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+              Remaining Binary (User Wallets)
+            </div>
+            <div className="text-lg font-bold font-mono text-white mt-0.5">
+              ${Number(totalIncome?.binaryRemainingWithdrawable ?? 0).toFixed(2)}
+            </div>
+            <div className="text-[10px] text-slate-400">Ready to withdraw by users</div>
+          </div>
+          <div className="rounded-xl bg-[#0b0e14] border border-emerald-500/25 p-3">
+            <div className="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">
+              Direct Binary Withdrawn (Paid)
+            </div>
+            <div className="text-lg font-bold font-mono text-emerald-400 mt-0.5">
+              ${Number(totalIncome?.binaryWithdrawnCompleted ?? 0).toFixed(2)}
+            </div>
+            <div className="text-[10px] text-slate-400">Completed Binary withdrawals</div>
+          </div>
+          <div className="rounded-xl bg-[#0b0e14] border border-amber-500/25 p-3">
+            <div className="text-[10px] uppercase tracking-wider text-amber-300 font-semibold">
+              Binary Pending Withdrawals
+            </div>
+            <div className="text-lg font-bold font-mono text-amber-300 mt-0.5">
+              ${Number(totalIncome?.binaryPendingWithdrawal ?? 0).toFixed(2)}
+            </div>
+            <div className="text-[10px] text-slate-400">
+              {Number(totalIncome?.binaryPendingCount ?? 0)} pending request(s)
+            </div>
+          </div>
+          <div className="rounded-xl bg-[#0b0e14] border border-purple-500/25 p-3">
+            <div className="text-[10px] uppercase tracking-wider text-purple-300 font-semibold">
+              Binary Spent / General Withdraw
+            </div>
+            <div className="text-lg font-bold font-mono text-purple-300 mt-0.5">
+              ${Number(totalIncome?.binaryUtilizedTotal ?? 0).toFixed(2)}
+            </div>
+            <div className="text-[10px] text-slate-400">Used from combined Income wallet</div>
           </div>
         </div>
 

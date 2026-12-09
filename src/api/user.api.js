@@ -1119,7 +1119,7 @@ export const submitBonanzaClaimApi = async (payload) => {
 
 export const getAllUserMatchingIncomeHistory = async () => {
   try {
-    const response = await Axios.get(`${userApi}/get-matching-history`);
+    const response = await Axios.get(`${userApi}/get-matching-history`, { params: { _t: Date.now() } });
     return response?.data;
   } catch (error) {
     return error?.response?.data || { success: false, message: error.message || "API error" };
@@ -1282,7 +1282,7 @@ export const getMatrixTreeApi = async (params) => {
 // ── NODEXAI BINARY LEFT/RIGHT & 20% COMMUNITY POOL APIS ──
 export const getBinaryStatusApi = async () => {
   try {
-    const response = await Axios.get(`${userApi}/binary/status`);
+    const response = await Axios.get(`${userApi}/binary/status`, { params: { _t: Date.now() } });
     return response?.data;
   } catch (error) {
     return error?.response?.data || { success: false, message: error.message || "Failed to fetch binary status" };

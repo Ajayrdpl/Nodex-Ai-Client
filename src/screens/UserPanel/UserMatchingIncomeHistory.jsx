@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { useLocation } from "react-router-dom";
-import { Copy, Check, GitBranch, Users, Clock, Layers, Calendar, Calculator, TrendingUp } from "lucide-react";
+import { Copy, Check, GitBranch, Users, Clock, Layers, Calculator, TrendingUp } from "lucide-react";
 
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 import { setLoading } from "../../redux/slices/loadingSlice";
@@ -136,10 +136,6 @@ const UserMatchingIncomeHistory = () => {
       ? allMatchingIncomeHistory.filter((item) => isToday(new Date(item.createdAt)))
       : allMatchingIncomeHistory;
 
-  const [scheduleFilter, setScheduleFilter] = useState("ALL");
-  const [schedulePage, setSchedulePage] = useState(1);
-  const schedulePageSize = 10;
-
   const columns = [
     {
       header: "S/N",
@@ -218,6 +214,23 @@ const UserMatchingIncomeHistory = () => {
     },
   ];
 
+  const myPairs = Number(binaryStatus?.myTotalPairs ?? binaryStatus?.activePairsCount ?? 0);
+  const companyPairs = Number(binaryStatus?.companyEligiblePairs || 0);
+  const companyNewPairsToday = Number(binaryStatus?.companyNewPairsToday ?? binaryStatus?.companyPendingPairs ?? 0);
+  const companyPairHolders = Number(binaryStatus?.companyPairHoldersCount || 0);
+  const todayIds = Number(binaryStatus?.todayActiveIdsCount || 0);
+  const totalCompanyIds = Number(binaryStatus?.totalCompanyActiveIds || 0);
+  const todayPoolVol = Number(binaryStatus?.todayPoolVolume || 0);
+  const todayPool50 = Number(binaryStatus?.todayBinaryPool || 0);
+  const poolPerPair = Number(binaryStatus?.poolAllocationPerPair || 0);
+  const refPoolDate = binaryStatus?.refPoolDate || "";
+  const refIds = Number(binaryStatus?.refActiveIdsCount || 0);
+  const refNewPairsCount = Number(binaryStatus?.refNewPairsCount || 0);
+  const refPoolVol = Number(binaryStatus?.refPoolVolume || 0);
+  const refPool50 = Number(binaryStatus?.refBinaryPool || 0);
+  const refPoolPerPair = Number(binaryStatus?.refPoolAllocationPerPair || 0);
+  const estTodayPayout = Number(binaryStatus?.estimatedTodayPayout || 0);
+
   const cardData = [
     {
       title: "Total Income",
@@ -238,52 +251,14 @@ const UserMatchingIncomeHistory = () => {
       path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
     },
     {
-      title: "My Eligible Pairs (100-Day)",
-      value: `${binaryStatus?.myTotalPairs ?? binaryStatus?.activePairsCount ?? 0} Pairs`,
+      title: "My Matched Pairs (1:1)",
+      value: `${binaryStatus?.totalPairsMatched ?? myPairs} Pairs`,
       icon: "https://img.icons8.com/3d-fluency/94/process.png",
       path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
     },
   ];
 
   const pairBatches = Array.isArray(binaryStatus?.pairBatches) ? binaryStatus.pairBatches : [];
-  const fullSchedule = Array.isArray(binaryStatus?.schedule100Days)
-    ? binaryStatus.schedule100Days
-    : [];
-
-  const filteredSchedule = fullSchedule.filter((row) => {
-    if (scheduleFilter === "PAID") return row.status === "PAID";
-    if (scheduleFilter === "UPCOMING") return row.status !== "PAID";
-    return true;
-  });
-
-  const totalSchedulePages = Math.max(1, Math.ceil(filteredSchedule.length / schedulePageSize));
-  const safeSchedulePage = Math.min(schedulePage, totalSchedulePages);
-  const paginatedSchedule = filteredSchedule.slice(
-    (safeSchedulePage - 1) * schedulePageSize,
-    safeSchedulePage * schedulePageSize
-  );
-
-  const myPairs = Number(binaryStatus?.myTotalPairs ?? binaryStatus?.activePairsCount ?? 0);
-  const companyPairs = Number(binaryStatus?.companyEligiblePairs || 0);
-  const companyNewPairsToday = Number(binaryStatus?.companyNewPairsToday ?? binaryStatus?.companyPendingPairs ?? 0);
-  const companyPairHolders = Number(binaryStatus?.companyPairHoldersCount || 0);
-  const todayIds = Number(binaryStatus?.todayActiveIdsCount || 0);
-  const totalCompanyIds = Number(binaryStatus?.totalCompanyActiveIds || 0);
-  const todayPoolVol = Number(binaryStatus?.todayPoolVolume || 0);
-  const todayPool50 = Number(binaryStatus?.todayBinaryPool || 0);
-  const poolPerPair = Number(binaryStatus?.poolAllocationPerPair || 0);
-  const dailyRatePerPair = Number(binaryStatus?.dailyPerPairRate || 0);
-  const lockedActiveDailyPayout = Number(binaryStatus?.lockedActiveDailyPayout || 0);
-  const refPoolDate = binaryStatus?.refPoolDate || "";
-  const refIds = Number(binaryStatus?.refActiveIdsCount || 0);
-  const refNewPairsCount = Number(binaryStatus?.refNewPairsCount || 0);
-  const refPoolVol = Number(binaryStatus?.refPoolVolume || 0);
-  const refPool50 = Number(binaryStatus?.refBinaryPool || 0);
-  const refPoolPerPair = Number(binaryStatus?.refPoolAllocationPerPair || 0);
-  const refDailyRate = Number(binaryStatus?.refDailyPerPairRate || 0);
-  const estTodayPayout = Number(binaryStatus?.estimatedTodayPayout || 0);
-  const estTomorrowPayout = Number(binaryStatus?.estimatedTomorrowPayout || 0);
-  const est100DayTotal = Number(binaryStatus?.estimated100DayTotal || 0);
 
   return (
     <div className="space-y-5 mt-5">
@@ -374,38 +349,39 @@ const UserMatchingIncomeHistory = () => {
         </div>
       </div>
 
-      {/* Company-Wide 50% Binary Pool & 100-Day Per-Pair Calculation */}
+      {/* Company-Wide 50% Binary Pool & Same-Day 100% Per-Pair Calculation */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-[#111622] border border-cyan-500/25 p-4 space-y-1.5">
           <div className="flex items-center gap-2 text-xs text-cyan-300 font-semibold">
             <Clock className="w-4 h-4" />
-            <span>My Total Pairs (1:1)</span>
+            <span>My Pairs (1:1)</span>
           </div>
           <div className="text-xl font-bold font-mono text-white">
-            {myPairs} Pairs <span className="text-xs text-slate-400">(${myPairs * 25})</span>
+            {binaryStatus?.totalPairsMatched ?? myPairs} Pairs{" "}
+            <span className="text-xs text-slate-400">(${(binaryStatus?.totalPairsMatched ?? myPairs) * 25})</span>
           </div>
           <p className="text-[11px] text-slate-400">
-            Active: <span className="text-emerald-400 font-semibold">{binaryStatus?.activePairsCount || 0}</span> • Pending Today:{" "}
-            <span className="text-amber-300 font-semibold">{binaryStatus?.potentialMatchingPairs || 0}</span> • Matched Total: {binaryStatus?.totalPairsMatched || 0}
+            Pending Today: <span className="text-amber-300 font-semibold">{binaryStatus?.potentialMatchingPairs || 0}</span> • Settled Total:{" "}
+            <span className="text-emerald-400 font-semibold">{binaryStatus?.totalPairsMatched || 0}</span>
           </p>
         </div>
 
         <div className="rounded-2xl bg-[#111622] border border-purple-500/25 p-4 space-y-1.5">
           <div className="flex items-center gap-2 text-xs text-purple-300 font-semibold">
             <Users className="w-4 h-4" />
-            <span>Company Total Eligible Pairs</span>
+            <span>Today&apos;s Eligible New Pairs</span>
           </div>
           <div className="text-xl font-bold font-mono text-white">
-            {companyPairs} Pairs{" "}
+            {companyNewPairsToday} Pairs{" "}
             {companyPairHolders > 0 && (
               <span className="text-xs font-normal text-purple-300">
-                ({companyPairHolders} Achievers)
+                ({companyPairHolders} Pending)
               </span>
             )}
           </div>
           <p className="text-[11px] text-slate-400">
-            Batches: <span className="text-purple-300 font-semibold">{binaryStatus?.companyActiveBatchPairs || 0}</span> • Pending Today:{" "}
-            <span className="text-amber-300 font-semibold">{binaryStatus?.companyPendingPairs || 0}</span> • Multi-level upline pairs
+            Pending Today: <span className="text-amber-300 font-semibold">{binaryStatus?.companyPendingPairs || 0}</span> • Lifetime Co. Matched:{" "}
+            <span className="text-purple-300 font-semibold">{binaryStatus?.companyTotalPairsMatched || 0}</span>
           </p>
         </div>
 
@@ -431,20 +407,23 @@ const UserMatchingIncomeHistory = () => {
         <div className="rounded-2xl bg-gradient-to-br from-emerald-950/50 via-[#111622] to-[#111622] border border-emerald-500/40 p-4 space-y-1.5">
           <div className="flex items-center gap-2 text-xs text-emerald-300 font-semibold">
             <TrendingUp className="w-4 h-4" />
-            <span>Today &amp; Tomorrow Payout</span>
+            <span>Same-Day Payout (11:58 PM)</span>
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-slate-400">Today (Est.)</div>
+              <div className="text-[10px] uppercase tracking-wider text-slate-400">Today (Est. 100%)</div>
               <div className="text-lg font-bold font-mono text-emerald-400">${estTodayPayout.toFixed(2)}</div>
             </div>
             <div className="text-right">
-              <div className="text-[10px] uppercase tracking-wider text-slate-400">Tomorrow (Est.)</div>
-              <div className="text-lg font-bold font-mono text-cyan-300">${estTomorrowPayout.toFixed(2)}</div>
+              <div className="text-[10px] uppercase tracking-wider text-slate-400">Total Credited</div>
+              <div className="text-lg font-bold font-mono text-cyan-300">
+                ${Number(binaryStatus?.totalBinaryEarned || 0).toFixed(2)}
+              </div>
             </div>
           </div>
           <p className="text-[11px] text-slate-400">
-            Locked Active Daily: <span className="text-emerald-300 font-mono">${lockedActiveDailyPayout.toFixed(2)}/day</span> (100 days per batch)
+            Rate Today:{" "}
+            <span className="text-emerald-300 font-mono">${poolPerPair.toFixed(4)}/pair</span> (100% paid same day)
           </p>
         </div>
       </div>
@@ -454,30 +433,28 @@ const UserMatchingIncomeHistory = () => {
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-bold text-cyan-300 uppercase tracking-wider">
             <Calculator className="w-4 h-4" />
-            <span>Per-Day New Business Pool (50%) → New Pairs Only → 100-Day Locked Payout</span>
+            <span>Per-Day New Business Pool (50%) → New Pairs Only → 100% Same-Day Payout</span>
           </div>
           <p className="text-xs text-slate-300 font-mono leading-relaxed">
             Today Pool: ({todayIds} IDs × $25 = ${todayPoolVol}) × 50% = <span className="text-emerald-400 font-bold">${todayPool50.toFixed(2)}</span> ÷{" "}
             <span className="text-purple-300 font-bold">{companyNewPairsToday} New Pairs Today</span> ={" "}
-            <span className="text-amber-300 font-bold">${poolPerPair.toFixed(4)}/pair</span> ÷ 100 Days ={" "}
-            <span className="text-cyan-300 font-bold">${dailyRatePerPair.toFixed(4)}/day/pair</span>
+            <span className="text-cyan-300 font-bold">${poolPerPair.toFixed(4)}/pair (100% Same-Day)</span>
           </p>
           {todayIds === 0 && refIds > 0 && (
             <p className="text-[11px] text-amber-300/90 font-mono">
-              Latest Closed Pool ({refPoolDate}): ({refIds} IDs × $25 = ${refPoolVol}) × 50% = ${refPool50.toFixed(2)} ÷ {refNewPairsCount || companyPairs} New Pairs = ${refPoolPerPair.toFixed(4)}/pair ÷ 100d = ${refDailyRate.toFixed(4)}/day/pair
+              Latest Closed Pool ({refPoolDate}): ({refIds} IDs × $25 = ${refPoolVol}) × 50% = ${refPool50.toFixed(2)} ÷ {refNewPairsCount || companyPairs} New Pairs = ${refPoolPerPair.toFixed(4)}/pair (Paid Same Day)
             </p>
           )}
           <p className="text-[11px] text-slate-400">
-            Old matched pairs keep their locked 100-day daily rate (<span className="text-emerald-400 font-semibold">${lockedActiveDailyPayout.toFixed(2)}/day</span>) and do not dilute new business pools • Remaining 100-Day Value:{" "}
-            <span className="text-white font-semibold">${est100DayTotal.toFixed(2)}</span>
+            New pairs formed each day share 50% of that day&apos;s new company investment and receive 100% payout the same night at 11:58 PM IST.
           </p>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
           <div className="px-3 py-2 rounded-xl bg-[#111622] border border-slate-800 text-center">
-            <div className="text-[10px] text-slate-400 uppercase">Paid Days</div>
+            <div className="text-[10px] text-slate-400 uppercase">Matched Pairs</div>
             <div className="text-sm font-bold font-mono text-emerald-400">
-              {binaryStatus?.paidDaysCount || 0} / 100
+              {binaryStatus?.totalPairsMatched || 0} Pairs
             </div>
           </div>
           <div className="px-3 py-2 rounded-xl bg-[#111622] border border-slate-800 text-center">
@@ -489,21 +466,21 @@ const UserMatchingIncomeHistory = () => {
         </div>
       </div>
 
-      {/* Per-Batch 100-Day Locked Payout Breakdown */}
+      {/* Per-Batch Same-Day Match-Day Payout Breakdown */}
       {pairBatches.length > 0 && (
         <div className="rounded-2xl bg-[#111622] border border-slate-800 p-5 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Layers className="w-4 h-4 text-cyan-400" />
-                <span>My Pair Batches (100-Day Locked Match-Day Rates)</span>
+                <span>My Pair Batches (100% Same-Day Match-Day Payout)</span>
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Each day&apos;s newly matched pairs share only that day&apos;s 50% new business pool and lock their daily rate for 100 days.
+                Each day&apos;s newly matched pairs share only that day&apos;s 50% new business pool and receive 100% payout on that same day.
               </p>
             </div>
             <span className="text-xs font-mono font-bold text-emerald-400">
-              Total Daily Locked: ${lockedActiveDailyPayout.toFixed(2)} / day
+              Total Credited: ${Number(binaryStatus?.totalBinaryEarned || 0).toFixed(2)}
             </span>
           </div>
           <div className="overflow-x-auto rounded-xl border border-slate-800">
@@ -513,10 +490,8 @@ const UserMatchingIncomeHistory = () => {
                   <th className="py-2 px-3">Match Date</th>
                   <th className="py-2 px-3">My Pairs</th>
                   <th className="py-2 px-3">Match-Day 50% Pool ÷ New Pairs</th>
-                  <th className="py-2 px-3">Daily Rate/Pair</th>
-                  <th className="py-2 px-3">Daily Payout</th>
-                  <th className="py-2 px-3">Days Paid</th>
-                  <th className="py-2 px-3 text-right">100-Day Total</th>
+                  <th className="py-2 px-3">Status</th>
+                  <th className="py-2 px-3 text-right">Same-Day Payout</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
@@ -531,16 +506,18 @@ const UserMatchingIncomeHistory = () => {
                     <td className="py-2 px-3 font-mono text-slate-300">
                       ${Number(batch.todayCompanyPool || 0).toFixed(2)} ÷ {batch.companyNewPairsOnDate || 0} New Pairs = ${Number(batch.poolPerPairTotal || 0).toFixed(4)}/p
                     </td>
-                    <td className="py-2 px-3 font-mono text-amber-300">
-                      ${Number(batch.dailyPerPairRate || 0).toFixed(4)}/d
+                    <td className="py-2 px-3">
+                      <span
+                        className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${
+                          batch.status === "COMPLETED"
+                            ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                            : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                        }`}
+                      >
+                        {batch.status === "COMPLETED" ? "Paid (Same-Day)" : "Pending Today"}
+                      </span>
                     </td>
-                    <td className="py-2 px-3 font-mono font-bold text-emerald-400">
-                      ${Number(batch.lockedDailyPayout || 0).toFixed(2)}/day
-                    </td>
-                    <td className="py-2 px-3 font-mono text-slate-300">
-                      {batch.daysPaid || 0} / {batch.maxDays || 100}
-                    </td>
-                    <td className="py-2 px-3 font-mono font-bold text-right text-white">
+                    <td className="py-2 px-3 font-mono font-bold text-right text-emerald-400">
                       ${Number(batch.lockedTotalPayout || 0).toFixed(2)}
                     </td>
                   </tr>
@@ -550,143 +527,6 @@ const UserMatchingIncomeHistory = () => {
           </div>
         </div>
       )}
-
-      {/* 100-Day Day-by-Day Payout Schedule (Today, Tomorrow & 100-Day Projection) */}
-      <div className="rounded-2xl bg-[#111622] border border-slate-800 p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-emerald-400" />
-              <span>100-Day Daily Payout Schedule (Today &amp; Upcoming Day-by-Day)</span>
-            </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              Nightly 11:58 PM IST payout per matched pair divided equally across 100 days. Future days update daily based on company joinings.
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {[
-              { key: "ALL", label: `All (${fullSchedule.length})` },
-              { key: "PAID", label: `Paid (${binaryStatus?.paidRecordsCount ?? binaryStatus?.paidDaysCount ?? 0})` },
-              { key: "UPCOMING", label: "Today & Upcoming" },
-            ].map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => {
-                  setScheduleFilter(tab.key);
-                  setSchedulePage(1);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
-                  scheduleFilter === tab.key
-                    ? "bg-emerald-500 text-slate-950"
-                    : "bg-[#0b0e14] text-slate-300 border border-slate-800 hover:border-slate-700"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {paginatedSchedule.length === 0 ? (
-          <div className="text-center py-6 text-xs text-slate-400 bg-[#0b0e14] rounded-xl border border-slate-800/80">
-            Match at least 1 Left ($25) + 1 Right ($25) pair to activate your 100-day daily payout schedule.
-          </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                    <th className="py-2.5 px-3">Day</th>
-                    <th className="py-2.5 px-3">Date (IST)</th>
-                    <th className="py-2.5 px-3">Status</th>
-                    <th className="py-2.5 px-3">My Pairs</th>
-                    <th className="py-2.5 px-3">Co. Pairs</th>
-                    <th className="py-2.5 px-3">50% Pool</th>
-                    <th className="py-2.5 px-3">Rate / Pair (÷100)</th>
-                    <th className="py-2.5 px-3 text-right">Day Payout</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/70">
-                  {paginatedSchedule.map((row) => {
-                    const badgeClass =
-                      row.status === "PAID"
-                        ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                        : row.status === "TODAY"
-                        ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/40"
-                        : row.status === "TOMORROW"
-                        ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-                        : "bg-slate-800/70 text-slate-300 border-slate-700";
-
-                    const statusLabel =
-                      row.status === "PAID"
-                        ? "Paid"
-                        : row.status === "TODAY"
-                        ? "Today (11:58 PM)"
-                        : row.status === "TOMORROW"
-                        ? "Tomorrow (Est.)"
-                        : "Projected";
-
-                    return (
-                      <tr key={row.rowKey || `${row.status}-${row.day}-${row.poolDate || ""}`} className="hover:bg-slate-900/50 transition">
-                        <td className="py-2.5 px-3 font-mono font-bold text-white">
-                          <div>Day {row.day}/100</div>
-                          {row.status === "PAID" && row.poolDate && (
-                            <div className="text-[10px] font-normal text-amber-300">
-                              Batch {row.poolDate} (Day {row.batchDay || row.day}/100)
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-slate-300">{row.date}</td>
-                        <td className="py-2.5 px-3">
-                          <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${badgeClass}`}>
-                            {statusLabel}
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-cyan-300">{row.myPairs}</td>
-                        <td className="py-2.5 px-3 font-mono text-purple-300">{row.companyPairs}</td>
-                        <td className="py-2.5 px-3 font-mono text-slate-300">
-                          ${Number(row.poolAmount || 0).toFixed(2)}
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-amber-300">
-                          ${Number(row.dailyPerPairRate || 0).toFixed(4)}
-                        </td>
-                        <td className="py-2.5 px-3 font-mono font-bold text-right text-emerald-400">
-                          ${Number(row.payoutAmount || 0).toFixed(2)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {totalSchedulePages > 1 && (
-              <div className="flex items-center justify-between pt-2 text-xs text-slate-400">
-                <span>
-                  Page {safeSchedulePage} of {totalSchedulePages} ({filteredSchedule.length} days)
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    disabled={safeSchedulePage <= 1}
-                    onClick={() => setSchedulePage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1 rounded-lg bg-[#0b0e14] border border-slate-800 text-slate-300 disabled:opacity-40 cursor-pointer"
-                  >
-                    Prev
-                  </button>
-                  <button
-                    disabled={safeSchedulePage >= totalSchedulePages}
-                    onClick={() => setSchedulePage((p) => Math.min(totalSchedulePages, p + 1))}
-                    className="px-3 py-1 rounded-lg bg-[#0b0e14] border border-slate-800 text-slate-300 disabled:opacity-40 cursor-pointer"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            )}
-          </>
-        )}
-      </div>
 
       {/* Left / Right Binary Tree Visualization */}
       {binaryTree && (
@@ -705,7 +545,7 @@ const UserMatchingIncomeHistory = () => {
       )}
 
       <DataTable
-        title="Binary Matching Income History (100 Days Allocation)"
+        title="Binary Matching Income History (Same-Day 50% Pool)"
         columns={columns}
         data={filteredIncomeHistory}
         pageSize={10}

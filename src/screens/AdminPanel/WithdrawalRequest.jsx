@@ -1374,6 +1374,8 @@ const WithdrawalRequest = () => {
 
                 <div className="font-bold font-mono text-emerald-400">${Number(incomeSummary.ltWithdrawnCompleted ?? 0).toFixed(2)}</div>
 
+                <div className="text-[10px] text-slate-500">Today: ${Number(incomeSummary.todayLtWithdrawnCompleted ?? 0).toFixed(2)}</div>
+
               </div>
 
               <div className="p-2 rounded-xl bg-[#030914] border border-slate-800">
@@ -1381,6 +1383,8 @@ const WithdrawalRequest = () => {
                 <div className="text-[10px] text-slate-400">Pending</div>
 
                 <div className="font-bold font-mono text-amber-300">${Number(incomeSummary.ltPendingWithdrawal ?? 0).toFixed(2)}</div>
+
+                <div className="text-[10px] text-slate-500">Today: ${Number(incomeSummary.todayLtPendingWithdrawal ?? 0).toFixed(2)}</div>
 
               </div>
 
@@ -1422,6 +1426,8 @@ const WithdrawalRequest = () => {
 
                 <div className="font-bold font-mono text-emerald-400">${Number(incomeSummary.nwWithdrawnCompleted ?? 0).toFixed(2)}</div>
 
+                <div className="text-[10px] text-slate-500">Today: ${Number(incomeSummary.todayNwWithdrawnCompleted ?? 0).toFixed(2)}</div>
+
               </div>
 
               <div className="p-2 rounded-xl bg-[#030914] border border-slate-800">
@@ -1429,6 +1435,8 @@ const WithdrawalRequest = () => {
                 <div className="text-[10px] text-slate-400">Pending</div>
 
                 <div className="font-bold font-mono text-amber-300">${Number(incomeSummary.nwPendingWithdrawal ?? 0).toFixed(2)}</div>
+
+                <div className="text-[10px] text-slate-500">Today: ${Number(incomeSummary.todayNwPendingWithdrawal ?? 0).toFixed(2)}</div>
 
               </div>
 

@@ -1517,7 +1517,7 @@ const ApprovedWithdrawal = () => {
 
                 <div className="font-bold font-mono text-emerald-400">${Number(summaryData.ltWithdrawnCompleted ?? 0).toFixed(2)}</div>
 
-                <div className="text-[10px] text-slate-500">Utilized: ${Number(summaryData.ltUtilizedTotal ?? 0).toFixed(2)}</div>
+                <div className="text-[10px] text-slate-500">Today: ${Number(summaryData.todayLtWithdrawnCompleted ?? 0).toFixed(2)}</div>
 
               </div>
 
@@ -1527,7 +1527,7 @@ const ApprovedWithdrawal = () => {
 
                 <div className="font-bold font-mono text-amber-300">${Number(summaryData.ltPendingWithdrawal ?? 0).toFixed(2)}</div>
 
-                <div className="text-[10px] text-slate-500">{Number(summaryData.ltPendingWithdrawalCount ?? 0)} Req</div>
+                <div className="text-[10px] text-slate-500">Today: ${Number(summaryData.todayLtPendingWithdrawal ?? 0).toFixed(2)}</div>
 
               </div>
 
@@ -1571,7 +1571,7 @@ const ApprovedWithdrawal = () => {
 
                 <div className="font-bold font-mono text-emerald-400">${Number(summaryData.nwWithdrawnCompleted ?? 0).toFixed(2)}</div>
 
-                <div className="text-[10px] text-slate-500">Utilized: ${Number(summaryData.nwUtilizedTotal ?? 0).toFixed(2)}</div>
+                <div className="text-[10px] text-slate-500">Today: ${Number(summaryData.todayNwWithdrawnCompleted ?? 0).toFixed(2)}</div>
 
               </div>
 
@@ -1581,7 +1581,7 @@ const ApprovedWithdrawal = () => {
 
                 <div className="font-bold font-mono text-amber-300">${Number(summaryData.nwPendingWithdrawal ?? 0).toFixed(2)}</div>
 
-                <div className="text-[10px] text-slate-500">{Number(summaryData.nwPendingWithdrawalCount ?? 0)} Req</div>
+                <div className="text-[10px] text-slate-500">Today: ${Number(summaryData.todayNwPendingWithdrawal ?? 0).toFixed(2)}</div>
 
               </div>
 

@@ -30,14 +30,15 @@ export async function changeAdminPassword(payload) {
 // ==========================================
 
 export const getIncomeTotalForAdmin = async () => {
+  const cacheBust = { _t: Date.now() };
   try {
-    const response = await Axios.get(`${adminApi}/get-income-summary`);
+    const response = await Axios.get(`${adminApi}/get-income-summary`, { params: cacheBust });
     if (response?.data?.success) return response.data;
-    const fallback = await Axios.get(`${adminApi}/dashboard-stats`);
+    const fallback = await Axios.get(`${adminApi}/dashboard-stats`, { params: cacheBust });
     return fallback?.data;
   } catch (error) {
     try {
-      const fallback = await Axios.get(`${adminApi}/dashboard-stats`);
+      const fallback = await Axios.get(`${adminApi}/dashboard-stats`, { params: cacheBust });
       return fallback?.data;
     } catch (err) {
       return error?.response?.data || error;
@@ -64,14 +65,15 @@ export const getAllUsers = async (params) => {
 };
 
 export const getAllUsersList = async () => {
+  const params = { _t: Date.now() };
   try {
-    const response = await Axios.get(`${adminApi}/all-users-list`);
+    const response = await Axios.get(`${adminApi}/all-users-list`, { params });
     if (response?.data?.success) return response.data;
-    const fallback = await Axios.get(`${adminApi}/all-users`);
+    const fallback = await Axios.get(`${adminApi}/all-users`, { params });
     return fallback?.data;
   } catch (error) {
     try {
-      const fallback = await Axios.get(`${adminApi}/all-users`);
+      const fallback = await Axios.get(`${adminApi}/all-users`, { params });
       return fallback?.data;
     } catch (err) {
       return error?.response?.data || error;
@@ -400,7 +402,7 @@ export const getAllLevelIncomeHistory = async ({ page = 1, limit = 20, level } =
 
 export const getAllMatchingIncomeHistory = async () => {
   try {
-    const response = await Axios.get(`${adminApi}/get-matching-history`);
+    const response = await Axios.get(`${adminApi}/get-matching-history`, { params: { _t: Date.now() } });
     return response?.data;
   } catch (error) {
     return error?.response?.data || { success: false, message: error.message || "API error" };
@@ -427,7 +429,7 @@ export const getAllIncomeHistory = async ({ page = 1 } = {}) => {
 
 export async function getIncomeTotalForAdminIncome() {
   try {
-    const response = await Axios.get(`${adminApi}/get-income-summary`);
+    const response = await Axios.get(`${adminApi}/get-income-summary`, { params: { _t: Date.now() } });
     return response?.data;
   } catch (error) {
     return error?.response?.data || error;
@@ -440,7 +442,7 @@ export async function getIncomeTotalForAdminIncome() {
 
 export async function getTransactionHistoryForAdmin() {
   try {
-    const response = await Axios.get(`${adminApi}/recent-transactions`);
+    const response = await Axios.get(`${adminApi}/recent-transactions`, { params: { _t: Date.now() } });
     return response?.data;
   } catch (error) {
     return error?.response?.data || error;
@@ -484,8 +486,9 @@ export const getAllRejectedWithdrawalRequests = async () => {
 };
 
 export const getAllWithdrawalRequestss = async (params) => {
+  const queryParams = { ...(params || {}), _t: Date.now() };
   try {
-    const response = await Axios.get(`${adminApi}/get-withdrawal-history`, { params });
+    const response = await Axios.get(`${adminApi}/get-withdrawal-history`, { params: queryParams });
     if (
       response?.data?.success ||
       Array.isArray(response?.data?.withdrawals) ||
@@ -494,15 +497,15 @@ export const getAllWithdrawalRequestss = async (params) => {
     ) {
       return response.data;
     }
-    const fallback = await Axios.get(`${adminApi}/tx/withdrawals/pending`, { params });
+    const fallback = await Axios.get(`${adminApi}/tx/withdrawals/pending`, { params: queryParams });
     return fallback?.data;
   } catch (error) {
     try {
-      const fallback = await Axios.get(`${adminApi}/tx/withdrawals/pending`, { params });
+      const fallback = await Axios.get(`${adminApi}/tx/withdrawals/pending`, { params: queryParams });
       return fallback?.data;
     } catch (err) {
       try {
-        const fallback2 = await Axios.get(`${adminApi}/all-withdrawal-request`, { params });
+        const fallback2 = await Axios.get(`${adminApi}/all-withdrawal-request`, { params: queryParams });
         return fallback2?.data;
       } catch (err2) {
         return error?.response?.data || { success: false, data: [], message: error?.message || "Failed to fetch withdrawals" };
@@ -1061,7 +1064,9 @@ export const getDigitalPowerOverviewApi = async () => {
 
 export const getAdminBinaryPairsOverviewApi = async (params = {}) => {
   try {
-    const response = await Axios.get(`${adminApi}/binary/pairs-overview`, { params });
+    const response = await Axios.get(`${adminApi}/binary/pairs-overview`, {
+      params: { ...params, _t: Date.now() },
+    });
     return response?.data;
   } catch (error) {
     return error?.response?.data || { success: false, message: error.message || "Failed to load Binary Pairs overview" };
@@ -1088,7 +1093,9 @@ export const grantDigitalPowerLegApi = async (payload) => {
 
 export const getAdminNodeWonderWithdrawalHistoryApi = async (params) => {
   try {
-    const response = await Axios.get(`${adminApi}/node-wonder/withdrawal-history`, { params });
+    const response = await Axios.get(`${adminApi}/node-wonder/withdrawal-history`, {
+      params: { ...(params || {}), _t: Date.now() },
+    });
     return response?.data;
   } catch (error) {
     return error?.response?.data || { success: false, data: { history: [] } };

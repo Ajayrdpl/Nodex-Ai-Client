@@ -47,6 +47,9 @@ import { setLoading } from "../../redux/slices/loadingSlice";
 import {
   getIncomeTotalForAdminIncome,
   getTransactionHistoryForAdmin,
+  getAllWithdrawalRequestss,
+  getAdminNodeWonderWithdrawalHistoryApi,
+  getAllUsersList,
 } from "../../api/admin.api";
 import {
   AuthenticatedAdminRouters,
@@ -54,6 +57,278 @@ import {
 } from "../../constants/routes";
 import { maskWalletAddress } from "../../utils/additionalFunc";
 import { MainContent } from "../../constants/mainContent";
+
+const IST_DAY_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Kolkata",
+});
+
+const getIstDayKey = (dateVal) => {
+  if (!dateVal) return "";
+  const dt = new Date(dateVal);
+  return Number.isNaN(dt.getTime()) ? "" : IST_DAY_FORMATTER.format(dt);
+};
+
+const extractWithdrawalRows = (res) => {
+  if (!res) return [];
+  if (Array.isArray(res)) return res;
+  if (Array.isArray(res?.data?.withdrawals)) return res.data.withdrawals;
+  if (Array.isArray(res?.withdrawals)) return res.withdrawals;
+  if (Array.isArray(res?.data?.history)) return res.data.history;
+  if (Array.isArray(res?.history)) return res.history;
+  if (Array.isArray(res?.data)) return res.data;
+  return [];
+};
+
+/**
+ * Reconcile Admin card breakdown client-side whenever the connected API
+ * returns summary totals without the expanded package-wise withdrawal fields.
+ */
+function computeAdminWithdrawalFallback({
+  summary = {},
+  withdrawals = [],
+  nwWithdrawals = [],
+  usersList = [],
+}) {
+  const todayKey = IST_DAY_FORMATTER.format(new Date());
+
+  const seenIds = new Set();
+  const mergedTx = [];
+  for (const tx of [...withdrawals, ...nwWithdrawals]) {
+    if (!tx) continue;
+    const key = String(tx._id || tx.id || "");
+    if (key && seenIds.has(key)) continue;
+    if (key) seenIds.add(key);
+    mergedTx.push(tx);
+  }
+
+  const nwAllowanceByUser = new Map();
+  for (const u of Array.isArray(usersList) ? usersList : []) {
+    const uid = String(u?._id || "");
+    if (!uid) continue;
+    const nwInfo = u?.nodeWonderInfo || {};
+    const queueEarned = Number(nwInfo.totalQueueEarned || 0);
+    const refEarned = Number(nwInfo.totalReferralEarned || 0);
+    const completedCycles = Number(nwInfo.totalCyclesCompleted || 0);
+    const queueWithdrawable =
+      queueEarned > 0 ? (queueEarned * 50) / 150 : completedCycles * 50;
+    nwAllowanceByUser.set(uid, Math.max(0, queueWithdrawable + refEarned));
+  }
+
+  let nwCompleted = 0;
+  let todayNwCompleted = 0;
+  let nwCompletedCount = 0;
+  let todayNwCompletedCount = 0;
+  let nwPending = 0;
+  let todayNwPending = 0;
+  let nwPendingCount = 0;
+  let todayNwPendingCount = 0;
+
+  let ltCompleted = 0;
+  let todayLtCompleted = 0;
+  let ltCompletedCount = 0;
+  let todayLtCompletedCount = 0;
+  let ltPending = 0;
+  let todayLtPending = 0;
+  let ltPendingCount = 0;
+  let todayLtPendingCount = 0;
+
+  let binaryCompleted = 0;
+  let todayBinaryCompleted = 0;
+  let binaryPending = 0;
+  let todayBinaryPending = 0;
+  let binaryPendingCount = 0;
+
+  const nwUsedByUser = new Map();
+  const generalTxns = [];
+
+  for (const tx of mergedTx) {
+    const st = String(tx.status || "Pending").toLowerCase();
+    const isCompleted = st === "completed" || st === "approved";
+    const isPending = st === "pending" || st === "processing";
+    if (!isCompleted && !isPending) continue;
+
+    const uid = String(tx.user?._id || tx.user || "");
+    const gross = Number(tx.investment || tx.requestedAmount || tx.netAmount || 0);
+    if (gross <= 0) continue;
+    const isTxToday = getIstDayKey(tx.createdAt) === todayKey;
+
+    const isNw =
+      Boolean(tx.isNodeWonderWithdrawal) ||
+      tx.withdrawalType === "NodeWonder" ||
+      /node\s*wonder/i.test(String(tx.remark || ""));
+    const isBinary =
+      !isNw &&
+      (tx.withdrawalType === "Binary" || /\bbinary\b/i.test(String(tx.remark || "")));
+    const isLifetimeExplicit =
+      !isNw &&
+      (isBinary ||
+        tx.withdrawalType === "Lifetime25" ||
+        tx.type === "PrincipalWithdrawal" ||
+        tx.withdrawalType === "Principal");
+
+    if (isNw) {
+      if (isCompleted) {
+        nwCompleted += gross;
+        nwCompletedCount += 1;
+        if (isTxToday) {
+          todayNwCompleted += gross;
+          todayNwCompletedCount += 1;
+        }
+      } else {
+        nwPending += gross;
+        nwPendingCount += 1;
+        if (isTxToday) {
+          todayNwPending += gross;
+          todayNwPendingCount += 1;
+        }
+      }
+      if (uid) nwUsedByUser.set(uid, (nwUsedByUser.get(uid) || 0) + gross);
+    } else if (isLifetimeExplicit) {
+      if (isCompleted) {
+        ltCompleted += gross;
+        ltCompletedCount += 1;
+        if (isTxToday) {
+          todayLtCompleted += gross;
+          todayLtCompletedCount += 1;
+        }
+        if (isBinary) {
+          binaryCompleted += gross;
+          if (isTxToday) todayBinaryCompleted += gross;
+        }
+      } else {
+        ltPending += gross;
+        ltPendingCount += 1;
+        if (isTxToday) {
+          todayLtPending += gross;
+          todayLtPendingCount += 1;
+        }
+        if (isBinary) {
+          binaryPending += gross;
+          binaryPendingCount += 1;
+          if (isTxToday) todayBinaryPending += gross;
+        }
+      }
+    } else {
+      generalTxns.push({ uid, gross, isCompleted, isTxToday });
+    }
+  }
+
+  for (const gt of generalTxns) {
+    const allowance = gt.uid ? Number(nwAllowanceByUser.get(gt.uid) || 0) : 0;
+    const alreadyUsed = gt.uid ? Number(nwUsedByUser.get(gt.uid) || 0) : 0;
+    const availNw = Math.max(0, allowance - alreadyUsed);
+    const nwShare = Number(Math.min(gt.gross, availNw).toFixed(2));
+    const ltShare = Number(Math.max(0, gt.gross - nwShare).toFixed(2));
+
+    if (gt.uid && nwShare > 0) {
+      nwUsedByUser.set(gt.uid, alreadyUsed + nwShare);
+    }
+
+    if (gt.isCompleted) {
+      if (nwShare > 0) {
+        nwCompleted += nwShare;
+        nwCompletedCount += 1;
+        if (gt.isTxToday) {
+          todayNwCompleted += nwShare;
+          todayNwCompletedCount += 1;
+        }
+      }
+      if (ltShare > 0) {
+        ltCompleted += ltShare;
+        ltCompletedCount += 1;
+        if (gt.isTxToday) {
+          todayLtCompleted += ltShare;
+          todayLtCompletedCount += 1;
+        }
+      }
+    } else {
+      if (nwShare > 0) {
+        nwPending += nwShare;
+        nwPendingCount += 1;
+        if (gt.isTxToday) {
+          todayNwPending += nwShare;
+          todayNwPendingCount += 1;
+        }
+      }
+      if (ltShare > 0) {
+        ltPending += ltShare;
+        ltPendingCount += 1;
+        if (gt.isTxToday) {
+          todayLtPending += ltShare;
+          todayLtPendingCount += 1;
+        }
+      }
+    }
+  }
+
+  // If withdrawal list was unavailable/empty but summary reports completed withdrawals,
+  // reconcile against overall summary totals so cards never show false $0.00 balances.
+  const summaryWithdraw = Number(summary?.totalWithdraw ?? 0);
+  const summaryTodayWithdraw = Number(summary?.todayWithdraw ?? 0);
+  const nwCycleNet = Number(
+    summary?.totalNodeWonderWithdrawable ??
+      Number(((Number(summary?.totalNodeWonderIncome ?? 0) * 50) / 150).toFixed(2))
+  );
+  const nwRefEarned = Number(summary?.totalNodeWonderReferral ?? 0);
+  const nwNetTotal = Number(summary?.totalNodeWonder ?? nwCycleNet + nwRefEarned);
+  const coreEarned = Number(
+    summary?.totalCoreIncome ??
+      Math.max(0, Number(summary?.totalIncome ?? 0) - nwNetTotal)
+  );
+
+  if (nwCompleted + ltCompleted === 0 && summaryWithdraw > 0) {
+    const estNwPaid = Number(Math.min(summaryWithdraw, nwNetTotal).toFixed(2));
+    const estLtPaid = Number(Math.max(0, summaryWithdraw - estNwPaid).toFixed(2));
+    nwCompleted = estNwPaid;
+    ltCompleted = estLtPaid;
+    const estTodayNw = Number(Math.min(summaryTodayWithdraw, estNwPaid).toFixed(2));
+    todayNwCompleted = estTodayNw;
+    todayLtCompleted = Number(Math.max(0, summaryTodayWithdraw - estTodayNw).toFixed(2));
+  }
+
+  const nwRemaining = Math.max(0, Number((nwNetTotal - nwCompleted).toFixed(2)));
+  const ltRemaining = Math.max(0, Number((coreEarned - ltCompleted).toFixed(2)));
+  const binaryEarned = Number(summary?.totalMatching ?? 0);
+  const binaryRemaining = Math.max(0, Number((binaryEarned - binaryCompleted).toFixed(2)));
+
+  const completedCycles = Math.round(Number(summary?.totalNodeWonderIncome ?? 0) / 150);
+  const reinvestSlots = Number(summary?.nodeWonderReinvestCount ?? 0);
+  const estimatedLockedReserve = Math.max(0, completedCycles - reinvestSlots) * 100;
+
+  return {
+    nwCompleted: Number(nwCompleted.toFixed(2)),
+    todayNwCompleted: Number(todayNwCompleted.toFixed(2)),
+    nwCompletedCount,
+    todayNwCompletedCount,
+    nwPending: Number(nwPending.toFixed(2)),
+    todayNwPending: Number(todayNwPending.toFixed(2)),
+    nwPendingCount,
+    todayNwPendingCount,
+    nwRemaining,
+    ltCompleted: Number(ltCompleted.toFixed(2)),
+    todayLtCompleted: Number(todayLtCompleted.toFixed(2)),
+    ltCompletedCount,
+    todayLtCompletedCount,
+    ltPending: Number(ltPending.toFixed(2)),
+    todayLtPending: Number(todayLtPending.toFixed(2)),
+    ltPendingCount,
+    todayLtPendingCount,
+    ltRemaining,
+    binaryCompleted: Number(binaryCompleted.toFixed(2)),
+    todayBinaryCompleted: Number(todayBinaryCompleted.toFixed(2)),
+    binaryPending: Number(binaryPending.toFixed(2)),
+    todayBinaryPending: Number(todayBinaryPending.toFixed(2)),
+    binaryPendingCount,
+    binaryRemaining,
+    totalCompleted: Number((nwCompleted + ltCompleted).toFixed(2)),
+    todayCompleted: Number((todayNwCompleted + todayLtCompleted).toFixed(2)),
+    totalPending: Number((nwPending + ltPending).toFixed(2)),
+    todayPending: Number((todayNwPending + todayLtPending).toFixed(2)),
+    totalPendingCount: nwPendingCount + ltPendingCount,
+    totalRemaining: Number((nwRemaining + ltRemaining).toFixed(2)),
+    estimatedLockedReserve,
+  };
+}
 
 const Dashboard1 = () => {
   const [transactionHistory, setTransactionHistory] = useState(null);
@@ -66,6 +341,11 @@ const Dashboard1 = () => {
   const [balanceData, setBalanceData] = useState(null);
   const [nwStatus, setNwStatus] = useState(null);
   const [nwQueue, setNwQueue] = useState(null);
+  const [adminExtraStats, setAdminExtraStats] = useState({
+    withdrawals: [],
+    nwWithdrawals: [],
+    usersList: [],
+  });
   const [nowMs, setNowMs] = useState(Date.now());
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
@@ -150,10 +430,25 @@ const Dashboard1 = () => {
             setNwQueue(nwQueueRes.value?.data || null);
           }
         } else {
-          const response = await getIncomeTotalForAdminIncome();
-          if (response?.success) {
-            setTotalIncome(response.data);
+          const [summaryRes, wdRes, nwWdRes, usersRes] = await Promise.allSettled([
+            getIncomeTotalForAdminIncome(),
+            getAllWithdrawalRequestss({ limit: 1000 }),
+            getAdminNodeWonderWithdrawalHistoryApi({ limit: 500 }),
+            getAllUsersList(),
+          ]);
+
+          if (summaryRes.status === "fulfilled" && summaryRes.value?.success) {
+            setTotalIncome(summaryRes.value.data);
           }
+
+          setAdminExtraStats({
+            withdrawals: wdRes.status === "fulfilled" ? extractWithdrawalRows(wdRes.value) : [],
+            nwWithdrawals: nwWdRes.status === "fulfilled" ? extractWithdrawalRows(nwWdRes.value) : [],
+            usersList:
+              usersRes.status === "fulfilled" && Array.isArray(usersRes.value?.data)
+                ? usersRes.value.data
+                : [],
+          });
         }
       } catch (err) {
         console.error("Dashboard fetch error:", err);
@@ -653,30 +948,120 @@ const Dashboard1 = () => {
   const adminBinaryEarned = Number(
     totalIncome?.totalMatching ?? totalIncome?.incomes?.matching?.total ?? 0
   );
-  const adminBinaryRemaining = Number(totalIncome?.binaryRemainingWithdrawable ?? 0);
-  const adminBinaryCompleted = Number(totalIncome?.binaryWithdrawnCompleted ?? 0);
-  const adminBinaryPending = Number(totalIncome?.binaryPendingWithdrawal ?? 0);
-  const adminBinaryPendingCount = Number(totalIncome?.binaryPendingCount ?? 0);
-  const adminBinaryUtilized = Number(totalIncome?.binaryUtilizedTotal ?? 0);
+  const adminFallback = computeAdminWithdrawalFallback({
+    summary: totalIncome || {},
+    withdrawals: adminExtraStats.withdrawals,
+    nwWithdrawals: adminExtraStats.nwWithdrawals,
+    usersList: adminExtraStats.usersList,
+  });
 
-  const adminNwCompleted = Number(totalIncome?.nwWithdrawnCompleted ?? 0);
-  const adminNwCompletedCount = Number(totalIncome?.nwWithdrawnCompletedCount ?? 0);
-  const adminNwPending = Number(totalIncome?.nwPendingWithdrawal ?? 0);
-  const adminNwPendingCount = Number(totalIncome?.nwPendingWithdrawalCount ?? 0);
-  const adminNwRemaining = Number(totalIncome?.nwRemainingWithdrawable ?? 0);
-  const adminNwUtilized = Number(totalIncome?.nwUtilizedTotal ?? 0);
+  const adminBinaryRemaining = Number(
+    totalIncome?.binaryRemainingWithdrawable ?? adminFallback.binaryRemaining
+  );
+  const adminBinaryCompleted = Number(
+    totalIncome?.binaryWithdrawnCompleted ?? adminFallback.binaryCompleted
+  );
+  const adminTodayBinaryCompleted = Number(
+    totalIncome?.todayBinaryWithdrawnCompleted ?? adminFallback.todayBinaryCompleted
+  );
+  const adminBinaryPending = Number(
+    totalIncome?.binaryPendingWithdrawal ?? adminFallback.binaryPending
+  );
+  const adminTodayBinaryPending = Number(
+    totalIncome?.todayBinaryPendingWithdrawal ?? adminFallback.todayBinaryPending
+  );
+  const adminBinaryPendingCount = Number(
+    totalIncome?.binaryPendingCount ?? adminFallback.binaryPendingCount
+  );
+  const adminBinaryUtilized = Number(
+    totalIncome?.binaryUtilizedTotal ?? adminBinaryCompleted
+  );
+
+  const adminNwCompleted = Number(
+    totalIncome?.nwWithdrawnCompleted ?? adminFallback.nwCompleted
+  );
+  const adminTodayNwCompleted = Number(
+    totalIncome?.todayNwWithdrawnCompleted ?? adminFallback.todayNwCompleted
+  );
+  const adminNwCompletedCount = Number(
+    totalIncome?.nwWithdrawnCompletedCount ?? adminFallback.nwCompletedCount
+  );
+  const adminTodayNwCompletedCount = Number(
+    totalIncome?.todayNwWithdrawnCompletedCount ?? adminFallback.todayNwCompletedCount
+  );
+  const adminNwPending = Number(
+    totalIncome?.nwPendingWithdrawal ?? adminFallback.nwPending
+  );
+  const adminTodayNwPending = Number(
+    totalIncome?.todayNwPendingWithdrawal ?? adminFallback.todayNwPending
+  );
+  const adminNwPendingCount = Number(
+    totalIncome?.nwPendingWithdrawalCount ?? adminFallback.nwPendingCount
+  );
+  const adminTodayNwPendingCount = Number(
+    totalIncome?.todayNwPendingWithdrawalCount ?? adminFallback.todayNwPendingCount
+  );
+  const adminNwRemaining = Number(
+    totalIncome?.nwRemainingWithdrawable ?? adminFallback.nwRemaining
+  );
+  const adminNwUtilized = Number(totalIncome?.nwUtilizedTotal ?? adminNwCompleted);
 
   const adminLtEarned = Number(totalIncome?.ltTotalEarned ?? adminCoreIncome ?? 0);
-  const adminLtCompleted = Number(totalIncome?.ltWithdrawnCompleted ?? 0);
-  const adminLtCompletedCount = Number(totalIncome?.ltWithdrawnCompletedCount ?? 0);
-  const adminLtPending = Number(totalIncome?.ltPendingWithdrawal ?? 0);
-  const adminLtPendingCount = Number(totalIncome?.ltPendingWithdrawalCount ?? 0);
-  const adminLtRemaining = Number(totalIncome?.ltRemainingWithdrawable ?? 0);
-  const adminLtUtilized = Number(totalIncome?.ltUtilizedTotal ?? 0);
+  const adminLtCompleted = Number(
+    totalIncome?.ltWithdrawnCompleted ?? adminFallback.ltCompleted
+  );
+  const adminTodayLtCompleted = Number(
+    totalIncome?.todayLtWithdrawnCompleted ?? adminFallback.todayLtCompleted
+  );
+  const adminLtCompletedCount = Number(
+    totalIncome?.ltWithdrawnCompletedCount ?? adminFallback.ltCompletedCount
+  );
+  const adminTodayLtCompletedCount = Number(
+    totalIncome?.todayLtWithdrawnCompletedCount ?? adminFallback.todayLtCompletedCount
+  );
+  const adminLtPending = Number(
+    totalIncome?.ltPendingWithdrawal ?? adminFallback.ltPending
+  );
+  const adminTodayLtPending = Number(
+    totalIncome?.todayLtPendingWithdrawal ?? adminFallback.todayLtPending
+  );
+  const adminLtPendingCount = Number(
+    totalIncome?.ltPendingWithdrawalCount ?? adminFallback.ltPendingCount
+  );
+  const adminTodayLtPendingCount = Number(
+    totalIncome?.todayLtPendingWithdrawalCount ?? adminFallback.todayLtPendingCount
+  );
+  const adminLtRemaining = Number(
+    totalIncome?.ltRemainingWithdrawable ?? adminFallback.ltRemaining
+  );
+  const adminLtUtilized = Number(totalIncome?.ltUtilizedTotal ?? adminLtCompleted);
 
-  const adminGenCompleted = Number(totalIncome?.generalWithdrawnCompleted ?? 0);
-  const adminGenPending = Number(totalIncome?.generalPendingWithdrawal ?? 0);
-  const adminGenPendingCount = Number(totalIncome?.generalPendingCount ?? 0);
+  const adminLockedNwReserve = Number(
+    totalIncome?.lockedNwReinvestReserve ?? adminFallback.estimatedLockedReserve
+  );
+  const adminTotalRemainingToPay = Number(
+    totalIncome?.totalUserWalletRemaining ??
+      Number((adminLtRemaining + adminNwRemaining).toFixed(2))
+  );
+  const adminTotalCompletedWithdraws = Number(
+    totalIncome?.totalCompletedWithdrawals ??
+      totalIncome?.totalWithdraw ??
+      adminFallback.totalCompleted
+  );
+  const adminTodayCompletedWithdraws = Number(
+    totalIncome?.todayCompletedWithdrawals ??
+      totalIncome?.todayWithdraw ??
+      adminFallback.todayCompleted
+  );
+  const adminTotalPendingWithdraws = Number(
+    totalIncome?.totalPendingWithdrawals ?? adminFallback.totalPending
+  );
+  const adminTodayPendingWithdraws = Number(
+    totalIncome?.todayPendingWithdrawals ?? adminFallback.todayPending
+  );
+  const adminTotalPendingCount = Number(
+    totalIncome?.totalPendingWithdrawalCount ?? adminFallback.totalPendingCount
+  );
 
   const cardData = [
     {
@@ -703,8 +1088,8 @@ const Dashboard1 = () => {
       icon: "https://img.icons8.com/3d-fluency/94/process.png",
       path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_QUEUE,
       theme: "purple",
-      badge: `${Number(totalIncome?.nodeWonderInitialCount ?? 0)} INITIAL SLOTS`,
-      subText: `Today Initial: +$ ${Number(totalIncome?.todayNodeWonderInitialInvestment ?? 0).toFixed(2)}`,
+      badge: `${Number(totalIncome?.nodeWonderInitialCount ?? 0)} FRESH SLOTS`,
+      subText: `Today Fresh: +$ ${Number(totalIncome?.todayNodeWonderInitialInvestment ?? 0).toFixed(2)}`,
     },
     {
       title: "Node Wonder Reinvestment ($100)",
@@ -762,21 +1147,21 @@ const Dashboard1 = () => {
     },
     {
       title: "02. Binary Matching (50%)",
-      value: `$ ${Number(totalIncome?.totalMatching ?? totalIncome?.incomes?.matching?.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value: `$ ${adminBinaryEarned.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/candle-sticks.png",
       path: AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY,
       theme: "emerald",
-      badge: "1:1 MATCHING",
-      subText: `Today: +$ ${Number(totalIncome?.todayMatching ?? 0).toFixed(2)}`,
+      badge: `LEFT: $${adminBinaryRemaining.toFixed(2)} • PAID: $${adminBinaryCompleted.toFixed(2)}`,
+      subText: `Today: +$${Number(totalIncome?.todayMatching ?? 0).toFixed(2)} • Pending: $${adminBinaryPending.toFixed(2)}`,
     },
     {
-      title: "03. Node Wonder Withdrawable ($50)",
+      title: "03. Node Wonder Income ($150 → $50 Net)",
       value: `$ ${adminNwWithdrawable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/lightning-bolt.png",
       path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME,
       theme: "purple",
-      badge: "$50 WITHDRAWABLE / CYCLE",
-      subText: `Gross $150: $${adminNwCycleIncome.toFixed(0)} • Reinvest ($100): $${adminNwReinvestExcluded.toFixed(0)} Excl.`,
+      badge: `GROSS $150: $${adminNwCycleIncome.toFixed(0)}`,
+      subText: `Today Net: +$${Number(totalIncome?.todayNodeWonderWithdrawable ?? 0).toFixed(2)} • Gross Today: +$${Number(totalIncome?.todayNodeWonderIncome ?? 0).toFixed(2)}`,
     },
     {
       title: "04. Node Wonder Referral (5%)",
@@ -788,20 +1173,92 @@ const Dashboard1 = () => {
       subText: `Today: +$ ${Number(totalIncome?.todayNodeWonderReferral ?? 0).toFixed(2)}`,
     },
     {
-      title: "Total Withdrawals",
-      value: `$ ${Number(totalIncome?.totalWithdraw ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      title: "Total Remaining To Pay (Users Can Withdraw)",
+      value: `$ ${adminTotalRemainingToPay.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/wallet.png",
+      path: AuthenticatedAdminRouters.WITHDRAWAL_REQUEST,
+      theme: "cyan",
+      badge: "PAYABLE BALANCE IN WALLETS",
+      subText: `NW: $${adminNwRemaining.toFixed(2)} + $25 Plan: $${adminLtRemaining.toFixed(2)} • Reinv Reserve Excl: $${adminLockedNwReserve.toFixed(0)}`,
+    },
+    {
+      title: "Total Withdrawals (Completed)",
+      value: `$ ${adminTotalCompletedWithdraws.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/banknotes.png",
       path: AuthenticatedAdminRouters.APPROVED_WITHDRAWAL_REQUEST,
-      theme: "rose",
-      badge: "COMPLETED PAYOUTS",
-      subText: `Today: $ ${Number(totalIncome?.todayWithdraw ?? 0).toFixed(2)}`,
+      theme: "emerald",
+      badge: "PAID OUT ALL PACKAGES",
+      subText: `Today: $${adminTodayCompletedWithdraws.toFixed(2)} • $25 Plan: $${adminLtCompleted.toFixed(2)} + NW: $${adminNwCompleted.toFixed(2)}`,
+    },
+    {
+      title: "Total Pending Withdrawals",
+      value: `$ ${adminTotalPendingWithdraws.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/hourglass.png",
+      path: AuthenticatedAdminRouters.WITHDRAWAL_REQUEST,
+      theme: "amber",
+      badge: `${adminTotalPendingCount} PENDING REQUESTS`,
+      subText: `Today Pending: $${adminTodayPendingWithdraws.toFixed(2)} • $25: $${adminLtPending.toFixed(2)} + NW: $${adminNwPending.toFixed(2)}`,
+    },
+    {
+      title: "Node Wonder — Completed Withdrawal",
+      value: `$ ${adminNwCompleted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/checkmark.png",
+      path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_WITHDRAWAL,
+      theme: "purple",
+      badge: `${adminNwCompletedCount} PAID PAYOUTS`,
+      subText: `Today Completed: $${adminTodayNwCompleted.toFixed(2)} (${adminTodayNwCompletedCount}) • Left: $${adminNwRemaining.toFixed(2)}`,
+    },
+    {
+      title: "Node Wonder — Pending Withdrawal",
+      value: `$ ${adminNwPending.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/clock.png",
+      path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_WITHDRAWAL,
+      theme: "amber",
+      badge: `${adminNwPendingCount} PENDING REQ`,
+      subText: `Today Pending: $${adminTodayNwPending.toFixed(2)} (${adminTodayNwPendingCount})`,
+    },
+    {
+      title: "Node Wonder — Remaining (Bacha Hua)",
+      value: `$ ${adminNwRemaining.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/safe.png",
+      path: AuthenticatedAdminRouters.ADMIN_NODE_WONDER_INCOME,
+      theme: "purple",
+      badge: "USERS CAN WITHDRAW (NW)",
+      subText: `NW Net Earned: $${adminNwNetTotal.toFixed(2)} - Paid: $${adminNwCompleted.toFixed(2)}`,
+    },
+    {
+      title: "Lifetime ($25) — Completed Withdrawal",
+      value: `$ ${adminLtCompleted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/checkmark.png",
+      path: AuthenticatedAdminRouters.APPROVED_WITHDRAWAL_REQUEST,
+      theme: "cyan",
+      badge: `${adminLtCompletedCount} PAID PAYOUTS`,
+      subText: `Today Completed: $${adminTodayLtCompleted.toFixed(2)} (${adminTodayLtCompletedCount}) • Left: $${adminLtRemaining.toFixed(2)}`,
+    },
+    {
+      title: "Lifetime ($25) — Pending Withdrawal",
+      value: `$ ${adminLtPending.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/clock.png",
+      path: AuthenticatedAdminRouters.WITHDRAWAL_REQUEST,
+      theme: "amber",
+      badge: `${adminLtPendingCount} PENDING REQ`,
+      subText: `Today Pending: $${adminTodayLtPending.toFixed(2)} (${adminTodayLtPendingCount})`,
+    },
+    {
+      title: "Lifetime ($25) — Remaining (Bacha Hua)",
+      value: `$ ${adminLtRemaining.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: "https://img.icons8.com/3d-fluency/94/safe.png",
+      path: AuthenticatedAdminRouters.LEVEL_INCOME_HISTORY,
+      theme: "cyan",
+      badge: "USERS CAN WITHDRAW ($25)",
+      subText: `Level + Binary Remaining in Wallets ($25 Earned: $${adminLtEarned.toFixed(2)})`,
     },
     {
       title: "Net System Reserve",
       value: `$ ${adminNetReserve.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: "https://img.icons8.com/3d-fluency/94/safe.png",
       path: AuthenticatedAdminRouters.INCOME_HISTORY,
-      theme: "cyan",
+      theme: "emerald",
       badge: "INVESTED - INCOME",
       subText: `Overall Inv $${adminOverallInv.toFixed(0)} - Total Income $${adminTotalIncome.toFixed(0)}`,
     },
@@ -1458,10 +1915,13 @@ const Dashboard1 = () => {
                 Lifetime: ${adminLifetimeInv.toFixed(2)}
               </span>
               <span className="px-3 py-1 rounded-lg bg-purple-500/15 border border-purple-500/35 text-purple-300 font-bold">
-                NW Net ($50 + 5% Ref): ${adminNwNetTotal.toFixed(2)} (Excl. $100 Reinv: ${adminNwReinvestExcluded.toFixed(2)})
+                NW Net: ${adminNwNetTotal.toFixed(2)}
               </span>
               <span className="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold">
                 Total Income: ${adminTotalIncome.toFixed(2)}
+              </span>
+              <span className="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 font-bold">
+                Remaining To Pay: ${adminTotalRemainingToPay.toFixed(2)}
               </span>
             </div>
           </div>
@@ -1482,292 +1942,6 @@ const Dashboard1 = () => {
                 subText={item.subText}
               />
             ))}
-          </div>
-
-          {/* Separate Dedicated Binary Matching Pool Panel */}
-          <div className="rounded-2xl bg-[#111622] border border-cyan-500/30 p-4 sm:p-5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-cyan-300 uppercase tracking-wider">
-                  Binary Matching Pool (50%) — Separate Record &amp; Withdrawals
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Earned Binary Matching balance remaining in user wallets vs withdrawn &amp; pending requests.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate(AuthenticatedAdminRouters.MATCHING_INCOME_HISTORY)}
-                className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center gap-1 cursor-pointer transition"
-              >
-                <span>Open Full Binary Record</span>
-                <ArrowUpRight size={13} />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-xl bg-[#0b0e14] border border-slate-800 p-3.5">
-                <div className="text-[11px] text-slate-400 uppercase font-semibold">Binary Total Earned</div>
-                <div className="text-xl font-bold font-mono text-emerald-400 mt-1">
-                  ${adminBinaryEarned.toFixed(2)}
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  Today: +${Number(totalIncome?.todayMatching ?? 0).toFixed(2)}
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-[#0b0e14] border border-cyan-500/30 p-3.5">
-                <div className="text-[11px] text-cyan-300 uppercase font-semibold">Remaining Withdrawable (Users)</div>
-                <div className="text-xl font-bold font-mono text-white mt-1">
-                  ${adminBinaryRemaining.toFixed(2)}
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  Available in user wallets to withdraw
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-[#0b0e14] border border-purple-500/30 p-3.5">
-                <div className="text-[11px] text-purple-300 uppercase font-semibold">Binary Withdrawn / Utilized</div>
-                <div className="text-xl font-bold font-mono text-purple-300 mt-1">
-                  ${adminBinaryCompleted.toFixed(2)}{" "}
-                  <span className="text-xs font-normal text-slate-400">
-                    (Utilized: ${adminBinaryUtilized.toFixed(2)})
-                  </span>
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  Direct Binary Completed Payouts
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-[#0b0e14] border border-amber-500/30 p-3.5">
-                <div className="text-[11px] text-amber-300 uppercase font-semibold">Binary Pending Withdrawals</div>
-                <div className="text-xl font-bold font-mono text-amber-300 mt-1">
-                  ${adminBinaryPending.toFixed(2)}
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  {adminBinaryPendingCount} Pending Requests
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Separate Dedicated Node Wonder Loop Panel */}
-          <div className="rounded-2xl bg-[#111622] border border-purple-500/30 p-4 sm:p-5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-purple-300 uppercase tracking-wider">
-                  Node Wonder Loop ($100) — Separate Investment, Income &amp; Withdrawals
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Separate tracking for Initial ($4,000) vs Reinvestment ($1,400), Withdrawable Income, Completed &amp; Pending Withdrawals.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigate(AuthenticatedAdminRouters.ADMIN_NODE_WONDER_WITHDRAWAL)}
-                  className="px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-200 text-xs font-semibold flex items-center gap-1 cursor-pointer transition"
-                >
-                  <span>NW Withdrawals</span>
-                  <ArrowUpRight size={13} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate(AuthenticatedAdminRouters.ADMIN_NODE_WONDER_QUEUE)}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer transition"
-                >
-                  <span>Loop Queue</span>
-                  <ArrowUpRight size={13} />
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-xl bg-[#0b0e14] border border-slate-800 p-3.5">
-                <div className="text-[11px] text-purple-300 uppercase font-semibold">Initial + Reinvestment</div>
-                <div className="text-xl font-bold font-mono text-white mt-1">
-                  ${adminNwTotalInv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  Initial: <span className="text-cyan-300 font-semibold">${adminNwInitialInv.toFixed(0)}</span> ({Number(totalIncome?.nodeWonderInitialCount ?? 0)}) • Reinv:{" "}
-                  <span className="text-amber-300 font-semibold">${adminNwReinvest.toFixed(0)}</span> ({Number(totalIncome?.nodeWonderReinvestCount ?? 0)})
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-[#0b0e14] border border-emerald-500/30 p-3.5">
-                <div className="text-[11px] text-emerald-300 uppercase font-semibold">Withdrawable Earned</div>
-                <div className="text-xl font-bold font-mono text-emerald-400 mt-1">
-                  ${adminNwNetTotal.toFixed(2)}
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  $50 Share: ${adminNwWithdrawable.toFixed(0)} + 5% Ref: ${adminNwRefIncome.toFixed(0)} ($100 Reinv Excl: ${adminNwReinvestExcluded.toFixed(0)})
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-[#0b0e14] border border-cyan-500/30 p-3.5">
-                <div className="text-[11px] text-cyan-300 uppercase font-semibold">NW Completed Withdrawn</div>
-                <div className="text-xl font-bold font-mono text-white mt-1">
-                  ${adminNwCompleted.toFixed(2)}{" "}
-                  <span className="text-xs font-normal text-slate-400">({adminNwCompletedCount})</span>
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  Wallet Utilized: ${adminNwUtilized.toFixed(2)} • Remaining Left: ${adminNwRemaining.toFixed(2)}
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-[#0b0e14] border border-amber-500/30 p-3.5">
-                <div className="text-[11px] text-amber-300 uppercase font-semibold">NW Pending Withdrawal</div>
-                <div className="text-xl font-bold font-mono text-amber-300 mt-1">
-                  ${adminNwPending.toFixed(2)}
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  {adminNwPendingCount} Pending Approval • Remaining: ${adminNwRemaining.toFixed(2)}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Package-Wise Withdrawals & Remaining Balance ($25 Lifetime vs $150 Node Wonder) */}
-          <div className="rounded-2xl bg-[#111622] border border-emerald-500/30 p-4 sm:p-5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-emerald-300 uppercase tracking-wider">
-                  Package-Wise Withdrawals &amp; Remaining Balance ($25 Package vs $150 Node Wonder)
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Clear side-by-side audit of Completed Withdrawn, Pending Withdrawals, and Remaining Balance across both packages.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigate(AuthenticatedAdminRouters.WITHDRAWAL_REQUEST)}
-                  className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1 cursor-pointer transition"
-                >
-                  <span>Pending ({Number(totalIncome?.totalPendingWithdrawalCount ?? 0)})</span>
-                  <ArrowUpRight size={13} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate(AuthenticatedAdminRouters.APPROVED_WITHDRAWAL_REQUEST)}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1 cursor-pointer transition"
-                >
-                  <span>Completed (${Number(totalIncome?.totalWithdraw ?? 0).toFixed(2)})</span>
-                  <ArrowUpRight size={13} />
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Package 1: $25 Lifetime Node Package */}
-              <div className="rounded-xl bg-[#0b0e14] border border-cyan-500/30 p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                  <div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-cyan-300">
-                      01. $25 Lifetime Node Package
-                    </div>
-                    <div className="text-[11px] text-slate-400">
-                      Invested: ${adminLifetimeInv.toFixed(2)} ({Number(totalIncome?.lifetimePackageCount ?? 0)} Paid IDs) • Level + Binary + Direct
-                    </div>
-                  </div>
-                  <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-mono text-cyan-300 font-bold">
-                    Earned: ${adminLtEarned.toFixed(2)}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="p-2.5 rounded-lg bg-[#111622] border border-slate-800">
-                    <div className="text-[10px] text-slate-400 uppercase">Completed</div>
-                    <div className="text-sm font-bold font-mono text-emerald-400 mt-0.5">
-                      ${adminLtCompleted.toFixed(2)}
-                    </div>
-                    <div className="text-[10px] text-slate-500">
-                      Utilized: ${adminLtUtilized.toFixed(2)}
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#111622] border border-slate-800">
-                    <div className="text-[10px] text-slate-400 uppercase">Pending</div>
-                    <div className="text-sm font-bold font-mono text-amber-300 mt-0.5">
-                      ${adminLtPending.toFixed(2)}
-                    </div>
-                    <div className="text-[10px] text-slate-500">{adminLtPendingCount} Req</div>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#111622] border border-cyan-500/30">
-                    <div className="text-[10px] text-cyan-300 uppercase">Remaining</div>
-                    <div className="text-sm font-bold font-mono text-white mt-0.5">
-                      ${adminLtRemaining.toFixed(2)}
-                    </div>
-                    <div className="text-[10px] text-slate-400">In User Wallets</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Package 2: $150 Node Wonder Loop */}
-              <div className="rounded-xl bg-[#0b0e14] border border-purple-500/30 p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                  <div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-purple-300">
-                      02. $150 Node Wonder Loop Income
-                    </div>
-                    <div className="text-[11px] text-slate-400">
-                      Initial: ${adminNwInitialInv.toFixed(0)} + Reinvest: ${adminNwReinvest.toFixed(0)} • $50 Cycle + 5% Ref
-                    </div>
-                  </div>
-                  <span className="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-[10px] font-mono text-purple-200 font-bold">
-                    Earned: ${adminNwNetTotal.toFixed(2)}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="p-2.5 rounded-lg bg-[#111622] border border-slate-800">
-                    <div className="text-[10px] text-slate-400 uppercase">Completed</div>
-                    <div className="text-sm font-bold font-mono text-emerald-400 mt-0.5">
-                      ${adminNwCompleted.toFixed(2)}
-                    </div>
-                    <div className="text-[10px] text-slate-500">
-                      Utilized: ${adminNwUtilized.toFixed(2)}
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#111622] border border-slate-800">
-                    <div className="text-[10px] text-slate-400 uppercase">Pending</div>
-                    <div className="text-sm font-bold font-mono text-amber-300 mt-0.5">
-                      ${adminNwPending.toFixed(2)}
-                    </div>
-                    <div className="text-[10px] text-slate-500">{adminNwPendingCount} Req</div>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#111622] border border-purple-500/30">
-                    <div className="text-[10px] text-purple-300 uppercase">Remaining</div>
-                    <div className="text-sm font-bold font-mono text-white mt-0.5">
-                      ${adminNwRemaining.toFixed(2)}
-                    </div>
-                    <div className="text-[10px] text-slate-400">In User Wallets</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-xl bg-[#0b0e14] border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-slate-300">
-                Total Completed Withdrawn:{" "}
-                <strong className="text-emerald-400 font-mono">
-                  ${Number(totalIncome?.totalCompletedWithdrawals ?? totalIncome?.totalWithdraw ?? 0).toFixed(2)}
-                </strong>{" "}
-                <span className="text-slate-400">
-                  (${adminLtCompleted.toFixed(2)} $25 Plan + ${adminNwCompleted.toFixed(2)} NW)
-                </span>
-              </span>
-              <span className="text-slate-300">
-                Spendable Balance Left:{" "}
-                <strong className="text-cyan-300 font-mono">
-                  ${Number(totalIncome?.totalUserWalletRemaining ?? (adminLtRemaining + adminNwRemaining)).toFixed(2)}
-                </strong>{" "}
-                {Number(totalIncome?.lockedNwReinvestReserve ?? 0) > 0 && (
-                  <span className="text-slate-500">
-                    (Excl. ${Number(totalIncome.lockedNwReinvestReserve).toFixed(0)} Locked NW Reinvest Reserve)
-                  </span>
-                )}
-              </span>
-            </div>
           </div>
         </div>
       )}

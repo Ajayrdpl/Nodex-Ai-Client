@@ -358,8 +358,8 @@ const UserIncomeHistory = () => {
       path: AuthenticatedUserRouters.MATCHING_INCOME_HISTORY,
       highlight: true,
       theme: "emerald",
-      badge: "100 DAYS ALLOCATION",
-      subText: "Distributed at 11:58 PM Night",
+      badge: "SAME-DAY POOL",
+      subText: "100% Paid on Match Day (11:58 PM)",
     },
     {
       title: "03. Community & Bonanza",
@@ -635,7 +635,7 @@ const UserIncomeHistory = () => {
               <span className="font-mono font-bold text-emerald-400">${levelShareAmount.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-400">50% Binary Matching (Low $0.12 – High $0.30 • 100D):</span>
+              <span className="text-slate-400">50% Binary Matching (Same-Day New-Pair Pool):</span>
               <span className="font-mono font-bold text-amber-300">${binaryShareAmount.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center text-xs">

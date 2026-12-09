@@ -145,7 +145,7 @@ const MatchingIncomeHistory = () => {
       binaryUsers.filter((u) =>
         isPeriodFiltered
           ? Number(u.periodPairs || 0) > 0 || Number(u.periodBinaryEarned || 0) > 0
-          : Number(u.eligiblePairs || 0) > 0
+          : Number(u.totalPairsMatched || 0) > 0 || Number(u.eligiblePairs || 0) > 0 || Number(u.pendingPairs || 0) > 0
       ),
     [binaryUsers, isPeriodFiltered]
   );
@@ -172,7 +172,13 @@ const MatchingIncomeHistory = () => {
   const displayedEligiblePairsSum = useMemo(
     () =>
       displayedBinaryUsers.reduce(
-        (sum, u) => sum + Number((isPeriodFiltered ? u.periodPairs : u.eligiblePairs) || 0),
+        (sum, u) =>
+          sum +
+          Number(
+            (isPeriodFiltered
+              ? u.periodPairs
+              : Number(u.totalPairsMatched || 0) + Number(u.pendingPairs || 0)) || 0
+          ),
         0
       ),
     [displayedBinaryUsers, isPeriodFiltered]
@@ -227,19 +233,20 @@ const MatchingIncomeHistory = () => {
       ),
     },
     {
-      header: "Batch / Day",
+      header: "Match Date",
       accessor: "poolDate",
       cell: (row) => {
         const batchDt =
           row?.poolDate ||
           String(row?.remark || "").match(/Batch\s+(\d{4}-\d{2}-\d{2})/i)?.[1] ||
+          String(row?.remark || "").match(/\((\d{4}-\d{2}-\d{2})\)/i)?.[1] ||
           "—";
         const pairsCount = row?.amount ? Math.round(Number(row.amount) / 25) : 0;
         return (
           <div className="flex flex-col text-xs">
             <span className="font-mono font-semibold text-amber-300">{batchDt}</span>
             <span className="text-[10px] text-slate-400">
-              {pairsCount} Pairs • Day {row?.days || 1}/100
+              {pairsCount} Pairs • 100% Same-Day
             </span>
           </div>
         );
@@ -371,7 +378,7 @@ const MatchingIncomeHistory = () => {
               <span>Company Binary Eligible Pairs — User-Wise Breakdown</span>
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Each $25 activation propagates up the binary tree across multiple levels. Total Company Eligible Pairs = sum of all achievers&apos; active (&lt;100d) batches + pending today pairs.
+              Each $25 activation propagates up the binary tree across multiple levels. Each day&apos;s 50% new-business pool is divided across that day&apos;s new matched pairs and paid 100% on the same day.
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
@@ -408,21 +415,23 @@ const MatchingIncomeHistory = () => {
                         ? ` → ${binarySummary.endIstDate}`
                         : ""
                     })`
-                  : "Total Eligible Pairs"}
+                  : "Total Matched & Pending Pairs"}
               </span>
             </div>
             <div className="text-xl font-bold font-mono text-white mt-1">
-              {(isPeriodFiltered ? binarySummary.periodMatchedPairs : binarySummary.companyEligiblePairs) || 0} Pairs
+              {(isPeriodFiltered
+                ? binarySummary.periodMatchedPairs
+                : Number(binarySummary.companyTotalPairsMatched || 0) + Number(binarySummary.companyPendingPairs || 0)) || 0} Pairs
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
               {isPeriodFiltered ? (
                 <>
-                  System Active (&lt;100d):{" "}
+                  System Pending Today:{" "}
                   <span className="text-purple-300 font-semibold">{binarySummary.companyEligiblePairs || 0} Pairs</span>
                 </>
               ) : (
                 <>
-                  Active Batches: <span className="text-purple-300 font-semibold">{binarySummary.companyActiveBatchPairs || 0}</span> • Pending:{" "}
+                  Settled (Paid): <span className="text-emerald-400 font-semibold">{binarySummary.companyTotalPairsMatched || 0}</span> • Pending Today:{" "}
                   <span className="text-amber-300 font-semibold">{binarySummary.companyPendingPairs || 0}</span>
                 </>
               )}
@@ -463,9 +472,9 @@ const MatchingIncomeHistory = () => {
                   </span>
                 </>
               ) : Number(binarySummary.todayActiveIdsCount || 0) === 0 && binarySummary.refPoolDate ? (
-                `Last (${binarySummary.refPoolDate}): ${binarySummary.refActiveIdsCount} IDs → $${Number(binarySummary.refBinaryPool || 0).toFixed(2)} ($${Number(binarySummary.refDailyPerPairRate || 0).toFixed(4)}/p/d)`
+                `Last (${binarySummary.refPoolDate}): ${binarySummary.refActiveIdsCount} IDs → $${Number(binarySummary.refBinaryPool || 0).toFixed(2)} ($${Number(binarySummary.refPoolAllocationPerPair || binarySummary.refDailyPerPairRate || 0).toFixed(4)}/pair)`
               ) : (
-                `Rate: $${Number(binarySummary.dailyPerPairRate || 0).toFixed(4)} / pair / day`
+                `Rate: $${Number(binarySummary.poolAllocationPerPair || binarySummary.dailyPerPairRate || 0).toFixed(4)} / pair (Same-Day)`
               )}
             </div>
           </div>
@@ -534,7 +543,7 @@ const MatchingIncomeHistory = () => {
               <span>Date Filter (IST):</span>
             </span>
             {[
-              { key: "ALL", label: "All Active (<100d)" },
+              { key: "ALL", label: "All Matched & Pending" },
               { key: "TODAY", label: `Today (${binarySummary.todayIstDate || "IST"})` },
               { key: "YESTERDAY", label: `Yesterday (${binarySummary.yesterdayIstDate || "IST"})` },
             ].map((btn) => (
@@ -619,7 +628,7 @@ const MatchingIncomeHistory = () => {
             >
               {isPeriodFiltered
                 ? `Matched / Paid in Period (${eligibleUsersOnly.length} Users • ${binarySummary.periodMatchedPairs || 0} Pairs)`
-                : `Eligible Pairs (${eligibleUsersOnly.length} Users • ${binarySummary.companyEligiblePairs || 0} Pairs)`}
+                : `Matched & Pending (${eligibleUsersOnly.length} Users • ${Number(binarySummary.companyTotalPairsMatched || 0) + Number(binarySummary.companyPendingPairs || 0)} Pairs)`}
             </button>
             <button
               onClick={() => {
@@ -674,10 +683,10 @@ const MatchingIncomeHistory = () => {
                 <th className="py-2.5 px-3">#</th>
                 <th className="py-2.5 px-3">User / ID</th>
                 <th className="py-2.5 px-3">
-                  {isPeriodFiltered ? "Period Matched Pairs" : "Eligible Pairs (<100d)"}
+                  {isPeriodFiltered ? "Period Matched Pairs" : "Matched & Pending Pairs"}
                 </th>
                 <th className="py-2.5 px-3">
-                  {isPeriodFiltered ? "Period Batches" : "Active Batches Breakdown"}
+                  {isPeriodFiltered ? "Period Batches" : "Same-Day Batches Breakdown"}
                 </th>
                 <th className="py-2.5 px-3">Carry L / R ($)</th>
                 <th className="py-2.5 px-3">All-Time Matched</th>
@@ -701,7 +710,9 @@ const MatchingIncomeHistory = () => {
                 </tr>
               ) : (
                 paginatedBinaryUsers.map((u, idx) => {
-                  const rowPairs = isPeriodFiltered ? Number(u.periodPairs || 0) : Number(u.eligiblePairs || 0);
+                  const rowPairs = isPeriodFiltered
+                    ? Number(u.periodPairs || 0)
+                    : Number(u.totalPairsMatched || 0) + Number(u.pendingPairs || 0);
                   const rowEarned = isPeriodFiltered
                     ? Number(u.periodBinaryEarned || 0)
                     : Number(u.totalBinaryEarned || 0);
@@ -740,7 +751,7 @@ const MatchingIncomeHistory = () => {
                                 key={batch.batchId}
                                 className="px-2 py-0.5 rounded bg-[#0b0e14] border border-slate-700 text-[10px] font-mono text-slate-200"
                               >
-                                {batch.pairsCount}p ({batch.matchDate ? new Date(batch.matchDate).toLocaleDateString() : "—"} • Day {batch.daysPaid}/{batch.maxDays})
+                                {batch.pairsCount}p ({batch.poolDate || (batch.matchDate ? new Date(batch.matchDate).toLocaleDateString() : "—")} • {batch.status === "COMPLETED" ? "Paid" : "Pending"})
                               </span>
                             ))}
                           </div>
@@ -788,7 +799,8 @@ const MatchingIncomeHistory = () => {
                     {displayedEligiblePairsSum} {isPeriodFiltered ? "Period Pairs" : "Eligible Pairs"}
                   </td>
                   <td colSpan={4} className="py-2.5 px-3 text-right font-mono text-slate-400">
-                    System Active Eligible Pairs: {binarySummary.companyEligiblePairs || 0} Pairs
+                    Total Co. Matched + Pending:{" "}
+                    {Number(binarySummary.companyTotalPairsMatched || 0) + Number(binarySummary.companyPendingPairs || 0)} Pairs
                   </td>
                 </tr>
               </tfoot>

@@ -9,7 +9,7 @@ import {
 import { loginUser } from "../../redux/slices/authSlice";
 import { getWalletAddress } from "../../utils/additionalFunc";
 import { setLoading } from "../../redux/slices/loadingSlice";
-import { loginUserApi } from "../../api/auth.api";
+import { loginUserApi, signWalletChallenge } from "../../api/auth.api";
 import WalletOptionModal from "../../components/Screen/Landing/WalletOptionModal";
 import { toast } from "react-toastify";
 import { Wallet, ShieldCheck, ArrowRight } from "lucide-react";
@@ -23,7 +23,9 @@ const LoginPage = () => {
     try {
       dispatch(setLoading(true));
       const walletAddress = await getWalletAddress(type);
-      await handleLogin(walletAddress);
+      sessionStorage.setItem("walletProviderType", type || "metamask");
+      sessionStorage.setItem("walletType", type || "metamask");
+      await handleLogin(walletAddress, type);
     } catch (error) {
       Swal.fire({
         icon: "error",
@@ -37,10 +39,16 @@ const LoginPage = () => {
     }
   };
 
-  const handleLogin = async (walletAddress) => {
+  const handleLogin = async (walletAddress, walletType) => {
     try {
       dispatch(setLoading(true));
-      const response = await loginUserApi({ walletAddress });
+      toast.info("Please sign the verification message in your wallet (free, no gas).");
+      const { challengeToken, signature } = await signWalletChallenge({
+        walletAddress,
+        walletType,
+        purpose: "login",
+      });
+      const response = await loginUserApi({ walletAddress, challengeToken, signature });
       if (response?.success) {
         await dispatch(
           loginUser({

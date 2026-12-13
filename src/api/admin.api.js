@@ -1,4 +1,6 @@
+import { ethers } from "ethers";
 import { Axios } from "../constants/mainContent";
+import { getInjectedProvider } from "../utils/additionalFunc";
 export { AdminService } from "./services.api";
 
 const adminApi = "/admin";
@@ -13,6 +15,45 @@ export const adminLogin = async (payload) => {
     return response?.data;
   } catch (error) {
     return error?.response?.data || { success: false, message: error.message || "Admin login failed" };
+  }
+};
+
+/**
+ * DApp admin login: get one-time message -> sign in wallet -> verify on server.
+ * Only the wallet set as ADMIN_WALLET_ADDRESS in backend .env is accepted.
+ */
+export const adminWalletLogin = async ({ walletAddress, walletType }) => {
+  try {
+    const challengeRes = await Axios.post(`${adminApi}/wallet-challenge`, { walletAddress });
+    const challenge = challengeRes?.data?.data;
+    if (!challenge?.message) throw new Error("Could not start wallet verification.");
+
+    const provider = getInjectedProvider(walletType || "metamask");
+    if (!provider) throw new Error("Wallet not detected. Please open this page in your wallet app.");
+
+    let signature;
+    try {
+      const signer = await new ethers.BrowserProvider(provider).getSigner();
+      signature = await signer.signMessage(challenge.message);
+    } catch (err) {
+      if (err?.code === 4001 || err?.code === "ACTION_REJECTED" || /reject|denied|cancel/i.test(err?.message || "")) {
+        throw new Error("Signature request was rejected.");
+      }
+      // Fallback for mobile DApp browsers
+      signature = await provider.request({
+        method: "personal_sign",
+        params: [ethers.hexlify(ethers.toUtf8Bytes(challenge.message)), walletAddress],
+      });
+    }
+
+    const response = await Axios.post(`${adminApi}/wallet-login`, {
+      walletAddress,
+      challengeToken: challenge.challengeToken,
+      signature,
+    });
+    return response?.data;
+  } catch (error) {
+    return error?.response?.data || { success: false, message: error.message || "Admin wallet login failed" };
   }
 };
 

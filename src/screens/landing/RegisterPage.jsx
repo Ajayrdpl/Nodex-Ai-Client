@@ -6,7 +6,7 @@ import Swal from "sweetalert2";
 import { getWalletAddress } from "../../utils/additionalFunc";
 import { validateWalletAddress } from "../../utils/inputValidator";
 import WalletOptionModal from "../../components/Screen/Landing/WalletOptionModal";
-import { createUserApi, getSponsorByReferralApi } from "../../api/auth.api";
+import { createUserApi, getSponsorByReferralApi, signWalletChallenge } from "../../api/auth.api";
 import { loginUser } from "../../redux/slices/authSlice";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import {
@@ -175,6 +175,12 @@ const RegisterPage = () => {
     }
     try {
       dispatch(setLoading(true));
+      toast.info("Please sign the verification message in your wallet (free, no gas).");
+      const { challengeToken, signature } = await signWalletChallenge({
+        walletAddress: walletToUse,
+        walletType: sessionStorage.getItem("walletProviderType") || "metamask",
+        purpose: "register",
+      });
       const response = await createUserApi({
         referral: formData.referral.trim(),
         position: formData.position || "LEFT",
@@ -182,7 +188,8 @@ const RegisterPage = () => {
         username: formData.username.trim(),
         email: formData.email.trim(),
         walletAddress: walletToUse,
-        password: walletToUse,
+        challengeToken,
+        signature,
       });
 
       if (response?.success) {
@@ -233,7 +240,8 @@ const RegisterPage = () => {
       dispatch(setLoading(true));
       const response = await getWalletAddress(type);
       setFormData((prev) => ({ ...prev, walletAddress: response }));
-      sessionStorage.setItem("walletType", response);
+      sessionStorage.setItem("walletProviderType", type || "metamask");
+      sessionStorage.setItem("walletType", type || "metamask");
       if (errors.walletAddress) {
         setErrors((prev) => ({ ...prev, walletAddress: "" }));
       }

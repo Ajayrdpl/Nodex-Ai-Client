@@ -7,28 +7,40 @@ import { AuthenticatedUserRouters } from "../../constants/routes";
 import { loginUser } from "../../redux/slices/authSlice";
 import { setLoading } from "../../redux/slices/loadingSlice";
 import { toast } from "react-toastify";
-import { adminLogin } from "../../api/admin.api";
-import { Shield, Mail, Lock, ArrowRight, Activity, Cpu, Database } from "lucide-react";
+import { adminWalletLogin } from "../../api/admin.api";
+import { getWalletAddress } from "../../utils/additionalFunc";
+import WalletOptionModal from "../../components/Screen/Landing/WalletOptionModal";
+import { Shield, ArrowRight, Activity, Cpu, Database, Wallet } from "lucide-react";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const [payload, setPayload] = useState({ email: "", password: "" });
-  const [showPassword, setShowPassword] = useState(false);
-  const [focusedField, setFocusedField] = useState(null);
+  const [showWalletModal, setShowWalletModal] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // DApp login (only login method): connect admin wallet -> sign one-time message (free, no gas)
+  const handleWalletLogin = async (walletType) => {
+    setShowWalletModal(false);
+    await doLogin(async () => {
+      const walletAddress = await getWalletAddress(walletType);
+      sessionStorage.setItem("walletProviderType", walletType || "metamask");
+      toast.info("Please sign the admin verification message in your wallet (free, no gas).");
+      return adminWalletLogin({ walletAddress, walletType });
+    });
+  };
+
+  const doLogin = async (loginFn) => {
     dispatch(setLoading(true));
     try {
-      const response = await adminLogin(payload);
+      const response = await loginFn();
       if (response?.success) {
         await dispatch(
           loginUser({
             token: response?.token,
             userId: response?.data?._id,
-            role: response?.data?.role,
+            // UI treats every admin type (SUPER-ADMIN / ADMIN / MANAGER) as "ADMIN";
+            // real permissions are still enforced by the backend.
+            role: "ADMIN",
             data: response?.data,
           })
         );
@@ -57,12 +69,13 @@ const AdminLogin = () => {
     }
   };
 
-  const handleChange = (e, field) => {
-    setPayload({ ...payload, [field]: e.target.value });
-  };
-
   return (
     <>
+      <WalletOptionModal
+        hide={() => setShowWalletModal(false)}
+        connectWallet={(wallet) => handleWalletLogin(wallet)}
+        show={showWalletModal}
+      />
       <style>{`
         @keyframes adm-shimmer {
           0% { background-position: -200% center; }
@@ -193,84 +206,28 @@ const AdminLogin = () => {
                   <p className="text-sm" style={{ color: "rgba(255,255,255,0.7)" }}>Sign in to manage NODEXAI platform</p>
                 </div>
 
-                {/* Form */}
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  {/* Email */}
-                  <div>
-                    <label className="text-xs tracking-wider uppercase font-semibold mb-2 block" style={{ color: "rgba(255,255,255,0.5)", fontFamily: "'Orbitron', monospace" }}>
-                      Email Address
-                    </label>
-                    <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2" size={16} style={{ color: focusedField === "email" ? "#00D2FF" : "rgba(255,255,255,0.25)" }} />
-                      <input
-                        type="email"
-                        placeholder="admin@example.com"
-                        className="w-full rounded-xl py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-white/20 outline-none transition-all duration-300"
-                        style={{
-                          background: "rgba(0,210,255,0.03)",
-                          border: focusedField === "email" ? "1px solid rgba(0,210,255,0.4)" : "1px solid rgba(255,255,255,0.08)",
-                          boxShadow: focusedField === "email" ? "0 0 20px rgba(0,210,255,0.12)" : "none",
-                        }}
-                        value={payload.email}
-                        onChange={(e) => handleChange(e, "email")}
-                        onFocus={() => setFocusedField("email")}
-                        onBlur={() => setFocusedField(null)}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  {/* Password */}
-                  <div>
-                    <label className="text-xs tracking-wider uppercase font-semibold mb-2 block" style={{ color: "rgba(255,255,255,0.5)", fontFamily: "'Orbitron', monospace" }}>
-                      Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2" size={16} style={{ color: focusedField === "password" ? "#00D2FF" : "rgba(255,255,255,0.25)" }} />
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Enter password"
-                        className="w-full rounded-xl py-3.5 pl-11 pr-16 text-sm text-white placeholder:text-white/20 outline-none transition-all duration-300"
-                        style={{
-                          background: "rgba(0,210,255,0.03)",
-                          border: focusedField === "password" ? "1px solid rgba(0,210,255,0.4)" : "1px solid rgba(255,255,255,0.08)",
-                          boxShadow: focusedField === "password" ? "0 0 20px rgba(0,210,255,0.12)" : "none",
-                        }}
-                        value={payload.password}
-                        onChange={(e) => handleChange(e, "password")}
-                        onFocus={() => setFocusedField("password")}
-                        onBlur={() => setFocusedField(null)}
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] tracking-wider uppercase font-bold cursor-pointer transition-colors duration-200"
-                        style={{ color: "rgba(255,255,255,0.4)", fontFamily: "'Orbitron', monospace" }}
-                        onMouseEnter={(e) => { e.currentTarget.style.color = "#00D2FF"; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.color = "rgba(255,255,255,0.4)"; }}
-                      >
-                        {showPassword ? "Hide" : "Show"}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Submit */}
+                {/* DApp Wallet Login (signature + one-time nonce) */}
+                <div className="space-y-4">
+                  <p className="text-xs text-center" style={{ color: "rgba(255,255,255,0.55)" }}>
+                    Connect the authorized admin wallet and sign the one-time verification message.
+                    It is free and does not move any funds.
+                  </p>
                   <button
-                    type="submit"
+                    type="button"
+                    onClick={() => setShowWalletModal(true)}
                     className="w-full flex items-center justify-center gap-2.5 py-4 rounded-xl font-bold text-xs tracking-widest uppercase cursor-pointer transition-all duration-300 hover:scale-[1.02] active:scale-95 group"
                     style={{
                       fontFamily: "'Orbitron', monospace",
                       background: "linear-gradient(135deg, #00D2FF, #3B82F6)",
                       color: "#000",
                       animation: "adm-btn-glow 3s ease-in-out infinite",
-                      marginTop: 8,
                     }}
                   >
-                    Sign In
+                    <Wallet size={16} />
+                    Login with DApp Wallet
                     <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                   </button>
-                </form>
+                </div>
 
                 {/* Footer */}
                 <div className="mt-8 pt-5" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>

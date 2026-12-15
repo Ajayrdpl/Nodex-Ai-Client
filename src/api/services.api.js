@@ -1,11 +1,12 @@
 import axios from "axios";
 import store, { persistor } from "../redux/store";
 import { logoutUser } from "../redux/slices/authSlice";
+import { signedPost } from "./walletSignature.api";
 
 const BASE_URL =
   (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
   (typeof process !== "undefined" && process.env && process.env.REACT_APP_API_URL) ||
-  "https://api.nodexai.io/api";
+  "http://localhost:1013/api";
 
 export const API = axios.create({
   baseURL: BASE_URL,
@@ -85,7 +86,7 @@ export const UserService = {
   getIncomeSummary: () => reqWithFallback(() => API.get("/user/get-income-summary"), () => API.get("/user/dashboard-stats")),
 
   // 💼 2. Investment & Account Activation ($10 Min, $50 ID Activation, 3X/5X Caps)
-  packageInvestment: (data) => API.post("/user/investment", data),
+  packageInvestment: (data) => signedPost("/user/investment", data, "investment"),
   getInvestmentHistory: () => API.get("/user/get-investment-reports"),
 
   // 💰 3. Consolidated Incomes Module
@@ -140,26 +141,17 @@ export const UserService = {
   // 🔄 6. Reinvestment & Income Wallets
   getIncomeBalance: () => API.get("/user/get-income-balance"),
   reinvest: (data) =>
-    typeof data === "object" ? API.post("/user/reinvest", data) : API.post("/user/reinvest", { amount: data }),
+    signedPost("/user/reinvest", typeof data === "object" ? data : { amount: data }, "reinvestment"),
 
   // 💸 7. Withdrawals ($10 Min)
   requestWithdrawal: (data) =>
-    reqWithFallback(
-      () => API.post("/user/withdrawal-request", data),
-      () => API.post("/user/tx/withdrawal-request", data)
-    ),
+    signedPost("/user/withdrawal-request", data, "withdrawal"),
   requestPrincipalWithdrawal: (data) =>
-    reqWithFallback(
-      () => API.post("/user/principal-withdrawal", data),
-      () => API.post("/user/tx/principal-withdrawal", data)
-    ),
+    signedPost("/user/principal-withdrawal", data, "principal-withdrawal"),
   getWithdrawalHistory: (params) => API.get("/user/get-withdrawal-history", { params }),
   getWithdrawalEligibility: () => API.get("/user/tx/withdrawal-eligibility"),
   activateTeamMember: (data) =>
-    reqWithFallback(
-      () => API.post("/user/activate-team-member", data),
-      () => API.post("/user/tx/activate-team-member", data)
-    ),
+    signedPost("/user/activate-team-member", data, "team-activation"),
 };
 
 // ──────────────────────────────────────────

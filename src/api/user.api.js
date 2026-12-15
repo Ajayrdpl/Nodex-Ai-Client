@@ -1,4 +1,6 @@
+import { ethers } from "ethers";
 import { Axios } from "../constants/mainContent";
+import { signedPost } from "./walletSignature.api";
 export { UserService } from "./services.api";
 
 const userApi = "/user";
@@ -58,9 +60,10 @@ export const verifyUser = async (payload) => {
 // 2. INVESTMENT & RETOPUP APIS
 // ==========================================
 
-export async function sendPaymentDetail(payload) {
+// proof comes from signWalletAction("investment", payload), signed BEFORE paying
+export async function sendPaymentDetail(payload, proof) {
   try {
-    const response = await Axios.post(`${userApi}/investment`, payload);
+    const response = await Axios.post(`${userApi}/investment`, { ...payload, ...proof });
     return response?.data;
   } catch (error) {
     return error?.response?.data || {
@@ -74,13 +77,9 @@ export const packageInvestmentApi = sendPaymentDetail;
 
 export const retopupAccountApi = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/tx/retopup`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/tx/retopup`, payload, "reinvestment");
   } catch (error) {
-    return error?.response?.data || {
-      success: false,
-      message: error?.response?.data?.message || error.message || "Retopup failed"
-    };
+    return error?.response?.data || { success: false, message: error.message || "Retopup failed" };
   }
 };
 
@@ -122,14 +121,13 @@ export async function getPlanReinvestmentHistory() {
   }
 }
 
-export async function reinvestFromIncomeForPlan(payload) {
+export const reinvestFromIncomeForPlan = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/reinvest-plan`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/reinvest-plan`, payload, "reinvestment");
   } catch (error) {
-    return error?.response?.data || error;
+    return error?.response?.data || { success: false, message: error.message || "Reinvestment failed" };
   }
-}
+};
 
 export const getAllInvestmentHistory = async () => {
   try {
@@ -146,22 +144,9 @@ export const getAllInvestmentHistory = async () => {
 
 export const generateWithdrawalRequest = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/withdrawal-request`, payload);
-    if (response?.data?.success) return response.data;
-    const fallback = await Axios.post(`${userApi}/tx/withdrawal-request`, payload);
-    return fallback?.data;
+    return await signedPost(`${userApi}/withdrawal-request`, payload, "withdrawal");
   } catch (error) {
-    try {
-      const fallback = await Axios.post(`${userApi}/tx/withdrawal-request`, payload);
-      return fallback?.data;
-    } catch (err) {
-      return (
-        err?.response?.data || {
-          success: false,
-          message: err?.response?.data?.message || err?.response?.data?.error || err?.message || "Withdrawal request failed",
-        }
-      );
-    }
+    return error?.response?.data || { success: false, message: error.message || "Withdrawal request failed" };
   }
 };
 
@@ -171,70 +156,27 @@ export const verifyWithdrawalDetails = generateWithdrawalRequest;
 // 🛡️ Principal Capital Withdrawal ($10 Min, 25% Deduction < 30 Days | 0% Deduction >= 30 Days + 10% Fee)
 export const requestPrincipalWithdrawalApi = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/tx/principal-withdrawal`, payload);
-    if (response?.data?.success) return response.data;
-    const fallback = await Axios.post(`${userApi}/principal-withdrawal`, payload);
-    return fallback?.data;
+    return await signedPost(`${userApi}/tx/principal-withdrawal`, payload, "principal-withdrawal");
   } catch (error) {
-    try {
-      const fallback = await Axios.post(`${userApi}/principal-withdrawal`, payload);
-      return fallback?.data;
-    } catch (err) {
-      return (
-        err?.response?.data || {
-          success: false,
-          message:
-            err?.response?.data?.message ||
-            err?.response?.data?.error ||
-            err?.message ||
-            "Principal withdrawal request failed",
-        }
-      );
-    }
+    return error?.response?.data || { success: false, message: error.message || "Principal withdrawal request failed" };
   }
 };
 
 // 🚀 Direct Team Member ID Activation (0% Platform Fee)
 export const activateTeamMemberApi = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/tx/activate-team-member`, payload);
-    if (response?.data?.success) return response.data;
-    const fallback = await Axios.post(`${userApi}/activate-team-member`, payload);
-    return fallback?.data;
+    return await signedPost(`${userApi}/tx/activate-team-member`, payload, "team-activation");
   } catch (error) {
-    try {
-      const fallback = await Axios.post(`${userApi}/activate-team-member`, payload);
-      return fallback?.data;
-    } catch (err) {
-      return (
-        err?.response?.data || {
-          success: false,
-          message: err?.response?.data?.message || err?.message || "Team activation failed",
-        }
-      );
-    }
+    return error?.response?.data || { success: false, message: error.message || "Team activation failed" };
   }
 };
 
 // 🔄 Self Reinvestment from P2P / Income Wallet (0% Fee)
 export const reinvestSelfApi = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/tx/reinvest-self`, payload);
-    if (response?.data?.success) return response.data;
-    const fallback = await Axios.post(`${userApi}/reinvest`, payload);
-    return fallback?.data;
+    return await signedPost(`${userApi}/tx/reinvest-self`, payload, "reinvestment");
   } catch (error) {
-    try {
-      const fallback = await Axios.post(`${userApi}/reinvest`, payload);
-      return fallback?.data;
-    } catch (err) {
-      return (
-        err?.response?.data || {
-          success: false,
-          message: err?.response?.data?.message || err?.message || "Reinvestment failed",
-        }
-      );
-    }
+    return error?.response?.data || { success: false, message: error.message || "Reinvestment failed" };
   }
 };
 
@@ -289,10 +231,9 @@ export const getWithdrawalEligibility = async () => {
 
 export const requestTypedWithdrawal = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/tx/withdrawal-typed-request`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/tx/withdrawal-typed-request`, payload, "withdrawal");
   } catch (error) {
-    return error?.response?.data || { success: false, message: error?.response?.data?.message || error.message || "API error" };
+    return error?.response?.data || { success: false, message: error.message || "Withdrawal request failed" };
   }
 };
 
@@ -313,19 +254,17 @@ export const getP2PWallet = getP2PBalanceApi;
 
 export const transferP2PApi = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/p2p/transfer`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/p2p/transfer`, payload, "p2p-transfer");
   } catch (error) {
-    return error?.response?.data || { success: false, message: error?.response?.data?.message || error.message || "P2P transfer failed" };
+    return error?.response?.data || { success: false, message: error.message || "P2P transfer failed" };
   }
 };
 
 export const activateUserWithP2PApi = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/p2p/activate-user`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/p2p/activate-user`, payload, "team-activation");
   } catch (error) {
-    return error?.response?.data || { success: false, message: error?.response?.data?.message || error.message || "User activation failed" };
+    return error?.response?.data || { success: false, message: error.message || "User activation failed" };
   }
 };
 
@@ -481,17 +420,9 @@ export const getTeamBoosterIncomeHistoryApi = async () => {
  */
 export const processCompoundApi = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/compounding/process`, payload);
-    if (response?.data?.success) return response.data;
-    const fallback = await Axios.post(`${userApi}/compound`, payload);
-    return fallback?.data;
+    return await signedPost(`${userApi}/compounding/process`, payload, "compounding");
   } catch (error) {
-    try {
-      const fallback = await Axios.post(`${userApi}/compound`, payload);
-      return fallback?.data;
-    } catch (err) {
-      return error?.response?.data || { success: false, message: error.message || "Compounding failed" };
-    }
+    return error?.response?.data || { success: false, message: error.message || "Compounding failed" };
   }
 };
 
@@ -848,28 +779,25 @@ export const getROIWalletBalance = async () => {
 
 export const depositFromROIWallet = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/tx/deposit-from-roi-wallet`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/tx/deposit-from-roi-wallet`, payload, "deposit-wallet-invest");
   } catch (error) {
-    return error?.response?.data || { success: false, message: error.message || "API error" };
+    return error?.response?.data || { success: false, message: error.message || "Deposit failed" };
   }
 };
 
 export const depositForOtherUser = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/tx/deposit-for-other-user`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/tx/deposit-for-other-user`, payload, "deposit-wallet-transfer");
   } catch (error) {
-    return error?.response?.data || { success: false, message: error.message || "API error" };
+    return error?.response?.data || { success: false, message: error.message || "Deposit failed" };
   }
 };
 
 export const transferROIWallet = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/tx/transfer-roi-wallet`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/tx/transfer-roi-wallet`, payload, "deposit-wallet-transfer");
   } catch (error) {
-    return error?.response?.data || { success: false, message: error.message || "API error" };
+    return error?.response?.data || { success: false, message: error.message || "Transfer failed" };
   }
 };
 
@@ -888,10 +816,9 @@ export const getAvailableIncomeBalance = async () => {
 
 export const reinvestFromIncome = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/reinvest`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/reinvest`, payload, "reinvestment");
   } catch (error) {
-    return error?.response?.data || { success: false, message: error.message || "API error" };
+    return error?.response?.data || { success: false, message: error.message || "Reinvestment failed" };
   }
 };
 
@@ -1308,30 +1235,34 @@ export const getCommunityPoolStatsApi = async () => {
 };
 
 // ── NODEXAI NODE WONDER APIS ──
-export const buyNodeWonderApi = async (payload = {}) => {
+/**
+ * Wallet-balance purchase: signs and sends.
+ * On-chain purchase: pass the txnHash and the proof signed BEFORE paying.
+ */
+export const buyNodeWonderApi = async (payload = {}, proof = null) => {
+  const url = `${userApi}/node-wonder/buy`;
   try {
-    const response = await Axios.post(`${userApi}/node-wonder/buy`, payload);
+    if (!proof) return await signedPost(url, payload, "node-wonder-buy");
+    const response = await Axios.post(url, { ...payload, ...proof });
     return response?.data;
   } catch (error) {
-    return error?.response?.data || error;
+    return error?.response?.data || { success: false, message: error.message || "Node Wonder activation failed" };
   }
 };
 
-export const withdrawNodeWonderProfitApi = async (payload = {}) => {
+export const withdrawNodeWonderProfitApi = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/node-wonder/withdraw`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/node-wonder/withdraw`, payload, "node-wonder-withdrawal");
   } catch (error) {
-    return error?.response?.data || error;
+    return error?.response?.data || { success: false, message: error.message || "Withdrawal failed" };
   }
 };
 
-export const reinvestAndWithdrawNodeWonderApi = async (payload = {}) => {
+export const reinvestAndWithdrawNodeWonderApi = async (payload) => {
   try {
-    const response = await Axios.post(`${userApi}/node-wonder/reinvest-and-withdraw`, payload);
-    return response?.data;
+    return await signedPost(`${userApi}/node-wonder/reinvest-and-withdraw`, payload, "node-wonder-reinvest-withdraw");
   } catch (error) {
-    return error?.response?.data || error;
+    return error?.response?.data || { success: false, message: error.message || "Request failed" };
   }
 };
 
@@ -1398,25 +1329,17 @@ export const getPaymentConfigApi = async () => {
   }
 };
 
+/**
+ * Company wallet and USDT contract from the server. The server verifies payments
+ * against these exact addresses, so a local fallback could take money that can
+ * never be credited.
+ */
 export const resolveInvestmentPaymentConfig = async () => {
-  const envWallet = (import.meta.env.VITE_WALLET_ADDRESS || "").trim();
-  const envUsdt = (import.meta.env.VITE_USDT_ADDRESS || "").trim();
-  let backendWallet = "";
-  let backendUsdt = "";
-
-  try {
-    const res = await getPaymentConfigApi();
-    if (res?.success && res?.data) {
-      backendWallet = (res.data.walletAddress || "").trim();
-      backendUsdt = (res.data.usdtAddress || "").trim();
-    }
-  } catch {
-    // Fallback to frontend env configuration
+  const { walletAddress = "", usdtAddress = "" } = (await getPaymentConfigApi())?.data || {};
+  const recipientAddress = walletAddress.trim();
+  const tokenAddress = usdtAddress.trim();
+  if (!ethers.isAddress(recipientAddress) || !ethers.isAddress(tokenAddress)) {
+    throw new Error("Payment details are not available right now. Nothing was charged. Please try again later.");
   }
-
-  return {
-    recipientAddress: backendWallet || envWallet,
-    usdtAddress:
-      envUsdt || backendUsdt || "0x55d398326f99059fF775485246999027B3197955",
-  };
+  return { recipientAddress, usdtAddress: tokenAddress };
 };

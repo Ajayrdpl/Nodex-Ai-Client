@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React, { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
@@ -14,21 +14,27 @@ import {
   LandingRouters,
 } from "../../constants/routes";
 import { MainContent } from "../../constants/mainContent";
-import { User, Mail, Wallet, UserPlus, CheckCircle2, ShieldCheck, ArrowRight } from "lucide-react";
+import { User, Mail, Wallet, UserPlus, CheckCircle2, ShieldCheck, ArrowRight, Link2Off, RefreshCw } from "lucide-react";
+
+const getFirstParam = (params, names) =>
+  names.map((name) => params.get(name)?.trim()).find(Boolean) || "";
 
 const RegisterPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { search } = useLocation();
+  const [searchParams] = useSearchParams();
   const [showWalletModal, setShowWalletModal] = useState(false);
-  const [sponsorName, setSponsorName] = useState("");
-  const [sponsorError, setSponsorError] = useState("");
-  const [sponsorLoading, setSponsorLoading] = useState(false);
-  const [isLegLocked, setIsLegLocked] = useState(false);
+
+  // The sponsor comes only from the referral link; it can never be typed in
+  const referral = getFirstParam(searchParams, ["referral", "ref", "referralCode"]);
+  const linkLeg = getFirstParam(searchParams, ["position", "leg", "side"]).toUpperCase();
+  const isLegLocked = linkLeg === "LEFT" || linkLeg === "RIGHT";
+
+  // status: "checking" | "valid" | "invalid"
+  const [sponsor, setSponsor] = useState({ status: "checking", name: "", message: "" });
 
   const [formData, setFormData] = useState({
-    referral: "",
-    position: "LEFT",
+    position: isLegLocked ? linkLeg : "LEFT",
     walletAddress: "",
     username: "",
     email: "",
@@ -36,80 +42,27 @@ const RegisterPage = () => {
 
   const [errors, setErrors] = useState({});
 
-  useEffect(() => {
-    if (search) {
-      const urlParams = new URLSearchParams(search);
-      const referralCode =
-        urlParams.get("referral") ||
-        urlParams.get("ref") ||
-        urlParams.get("referralCode") ||
-        "";
-      const rawLeg = (
-        urlParams.get("position") ||
-        urlParams.get("leg") ||
-        urlParams.get("side") ||
-        ""
-      )
-        .trim()
-        .toUpperCase();
-      const hasLegParam = rawLeg === "LEFT" || rawLeg === "RIGHT";
-      if (hasLegParam) {
-        setIsLegLocked(true);
-      }
-      if (referralCode || hasLegParam) {
-        setFormData((prev) => ({
-          ...prev,
-          ...(referralCode ? { referral: referralCode.trim() } : {}),
-          ...(hasLegParam ? { position: rawLeg } : {}),
-        }));
-      }
+  const checkSponsor = useCallback(async () => {
+    if (!referral) {
+      setSponsor({
+        status: "invalid",
+        name: "",
+        message: "You can register only with a referral link. Please open the link shared by your sponsor.",
+      });
+      return;
     }
-  }, [search]);
+    setSponsor({ status: "checking", name: "", message: "" });
+    const res = await getSponsorByReferralApi(referral);
+    setSponsor(
+      res?.success && res?.data?.username
+        ? { status: "valid", name: res.data.username, message: "" }
+        : { status: "invalid", name: "", message: res?.message || "Could not check the referral link. Please try again." }
+    );
+  }, [referral]);
 
-  // Auto-fetch sponsor username & activation status when referral code is typed
   useEffect(() => {
-    let active = true;
-    const fetchSponsor = async () => {
-      const ref = formData.referral.trim();
-      if (ref.length >= 4) {
-        setSponsorLoading(true);
-        try {
-          const res = await getSponsorByReferralApi(ref);
-          if (active) {
-            if (res?.success && res?.data?.username) {
-              setSponsorName(res.data.username);
-              setSponsorError("");
-            } else {
-              const errMsg =
-                res?.message ||
-                "Sponsor ID is inactive. First activate ID ($25), then this referral link will work.";
-              setSponsorName("");
-              setSponsorError(errMsg);
-              if (res?.isInactiveSponsor) {
-                toast.error(errMsg);
-              }
-            }
-          }
-        } catch {
-          if (active) {
-            setSponsorName("");
-            setSponsorError("Unable to verify referral code.");
-          }
-        } finally {
-          if (active) setSponsorLoading(false);
-        }
-      } else {
-        setSponsorName("");
-        setSponsorError("");
-      }
-    };
-
-    const timer = setTimeout(fetchSponsor, 500);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [formData.referral]);
+    checkSponsor();
+  }, [checkSponsor]);
 
   const handleChange = (e, field) => {
     const { value } = e.target;
@@ -125,14 +78,6 @@ const RegisterPage = () => {
   const validate = () => {
     const validationErrors = {};
     let isValid = true;
-
-    if (!formData.referral.trim()) {
-      validationErrors.referral = "Referral code is mandatory";
-      isValid = false;
-    } else if (sponsorError) {
-      validationErrors.referral = sponsorError;
-      isValid = false;
-    }
 
     if (!formData.username.trim()) {
       validationErrors.username = "Username is required";
@@ -182,7 +127,7 @@ const RegisterPage = () => {
         purpose: "register",
       });
       const response = await createUserApi({
-        referral: formData.referral.trim(),
+        referral,
         position: formData.position || "LEFT",
         leg: formData.position || "LEFT",
         username: formData.username.trim(),
@@ -211,6 +156,8 @@ const RegisterPage = () => {
         });
       } else {
         toast.error(response?.message || "Registration failed");
+        // The sponsor's ID was blocked or deactivated after this page was opened
+        if (response?.isInactiveSponsor) checkSponsor();
       }
     } catch (error) {
       Swal.fire({
@@ -321,39 +268,40 @@ const RegisterPage = () => {
             </p>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Referral Code & Sponsor Info */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                  <UserPlus className="w-3.5 h-3.5 text-cyan-400" />
-                  Referral Code <span className="text-rose-400">*</span>
-                </label>
-                {sponsorLoading ? (
-                  <span className="text-[11px] text-amber-400 animate-pulse">Checking sponsor...</span>
-                ) : sponsorName ? (
-                  <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
-                    <CheckCircle2 className="w-3 h-3" /> Sponsor: {sponsorName}
-                  </span>
-                ) : sponsorError ? (
-                  <span className="text-[11px] text-rose-400 font-medium">
-                    Inactive / Invalid Sponsor
-                  </span>
-                ) : null}
-              </div>
-              <input
-                type="text"
-                placeholder="Enter sponsor referral code (e.g. VLT123456)"
-                className="w-full px-4 py-3 rounded-xl bg-[#06142a]/80 border border-cyan-500/25 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
-                value={formData.referral}
-                onChange={(e) => handleChange(e, "referral")}
-              />
-              {(errors.referral || sponsorError) && (
-                <div className="mt-1.5 px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-semibold">
-                  {errors.referral || sponsorError}
-                </div>
+          {sponsor.status === "checking" && (
+            <p className="py-10 text-center text-sm text-amber-400 animate-pulse">Checking your referral link...</p>
+          )}
+
+          {sponsor.status === "invalid" && (
+            <div className="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/40 text-center space-y-3">
+              <Link2Off className="w-9 h-9 text-rose-400 mx-auto" />
+              <h2 className="text-base font-bold text-white">
+                {referral ? "Referral link not working" : "Referral link required"}
+              </h2>
+              <p className="text-xs sm:text-sm text-rose-200 leading-relaxed">{sponsor.message}</p>
+              {referral && (
+                <button
+                  type="button"
+                  onClick={checkSponsor}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> Check again
+                </button>
               )}
+            </div>
+          )}
+
+          {/* Form (only with a working referral link) */}
+          {sponsor.status === "valid" && (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Sponsor from the referral link */}
+            <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs sm:text-sm">
+              <span className="flex items-center gap-1.5 text-slate-300">
+                <UserPlus className="w-3.5 h-3.5 text-cyan-400" /> Invited by
+              </span>
+              <span className="flex items-center gap-1.5 font-semibold text-emerald-400 truncate">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {sponsor.name}
+              </span>
             </div>
 
             {/* Binary Side Placement (Left Link / Right Link) */}
@@ -474,6 +422,7 @@ const RegisterPage = () => {
               </button>
             </div>
           </form>
+          )}
 
           {/* Footer Info */}
           <div className="mt-6 pt-4 border-t border-cyan-500/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 text-center sm:text-left">

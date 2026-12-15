@@ -1,6 +1,7 @@
 import axios from "axios";
 import store, { persistor } from "../redux/store";
 import { logoutUser } from "../redux/slices/authSlice";
+import { clearLocalStorage } from "../utils/pendingPayment";
 
 const logoImg = "/NodexAI.jpeg";
 const fullLogo = "/NodexAI.jpeg";
@@ -18,8 +19,8 @@ export const MainContent = {
 };
 
 export const backendConfig = {
-  origin: import.meta.env.VITE_API_ORIGIN || "https://api.nodexai.io",
-  base: import.meta.env.VITE_API_BASE_URL || "https://api.nodexai.io/api",
+  origin: import.meta.env.VITE_API_ORIGIN || "http://localhost:1013",
+  base: import.meta.env.VITE_API_BASE_URL || "http://localhost:1013/api",
 };
 
 export const Axios = axios.create({
@@ -66,7 +67,7 @@ Axios.interceptors.response.use(
         persistor.purge();
 
         // Clear localStorage and sessionStorage
-        localStorage.clear();
+        clearLocalStorage();
         sessionStorage.clear();
 
         // Redirect to landing page

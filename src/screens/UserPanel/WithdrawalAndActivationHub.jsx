@@ -298,7 +298,7 @@ const WithdrawalAndActivationHub = () => {
                   type="text"
                   placeholder="0x... or T..."
                   value={walletAddress}
-                  onChange={(e) => setWalletAddress(e.target.value)}
+                  readOnly
                   className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-xs font-mono outline-none focus:border-indigo-500"
                 />
               </div>

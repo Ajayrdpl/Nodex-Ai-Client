@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { useState } from "react";
 import { logoutUser } from "../redux/slices/authSlice";
+import { clearLocalStorage } from "../utils/pendingPayment";
 
 const useLogout = () => {
     const navigate = useNavigate();
@@ -14,7 +15,7 @@ const useLogout = () => {
         // Redux logout
         dispatch(logoutUser());
         setTimeout(() => {
-            localStorage.clear();
+            clearLocalStorage();
             setLoading(false);
             navigate('/login')
         }, 2000)

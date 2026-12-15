@@ -528,16 +528,15 @@ const Dashboard1 = () => {
   );
 
   // 2. CURRENT BALANCE (Withdrawal Wallet & Fund Wallet)
+  // Same backend value as the withdrawal page. Never fall back to total income.
   const withdrawalWallet = Number(
+    summaryStats?.availableBalance ??
     balanceData?.availableBalance ??
-    balanceData?.totalIncome ??
-    stats?.withdrawableBalance ??
-    stats?.totalIncome ??
-    incomes?.total ??
-    userObj?.withdrawalWallet ??
-    userObj?.earnings?.totalRoi ??
     0
   );
+  const reinvestReserve = Number(summaryStats?.mandatoryReinvestReserve ?? 0);
+  const incomeWithdrawn = Number(summaryStats?.incomeWithdrawn ?? 0);
+  const incomeOtherUsed = Number(summaryStats?.incomeOtherUsed ?? 0);
 
   const fundWallet = Number(
     balanceData?.fundWallet ??
@@ -786,18 +785,6 @@ const Dashboard1 = () => {
     navigator.clipboard.writeText(userOwnId);
     setCopiedId(true);
     toast.success("User ID copied!");
-    setTimeout(() => setCopiedId(false), 2000);
-  };
-
-  const copyReferralCode = () => {
-    if (!referralCodeValue) return;
-    navigator.clipboard.writeText(referralCodeValue);
-    setCopiedId(true);
-    if (!isActiveId) {
-      toast.warning("Code copied! First activate your ID ($25), then your referral code will work.");
-    } else {
-      toast.success("Referral Code copied!");
-    }
     setTimeout(() => setCopiedId(false), 2000);
   };
 
@@ -1337,20 +1324,6 @@ const Dashboard1 = () => {
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-slate-400 min-w-0 truncate">
-                      Referral Code: <strong className="font-mono text-amber-300">{referralCodeValue}</strong>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={copyReferralCode}
-                      className="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1 cursor-pointer shrink-0"
-                    >
-                      {copiedId ? <Check size={12} /> : <Copy size={12} />}
-                      <span>Copy Code</span>
-                    </button>
-                  </div>
-
                   {/* Left Link */}
                   <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 w-full">
                     <span className="text-[9px] sm:text-[10px] font-bold uppercase px-1.5 sm:px-2 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 w-11 sm:w-14 text-center shrink-0">
@@ -1561,8 +1534,27 @@ const Dashboard1 = () => {
             </button>
           </div>
 
-          {/* 3B. Subscription, Node Wonder & Network Summary */}
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 min-w-0">
+          {/* 3B. Available Balance, Subscription, Node Wonder & Network Summary */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate(AuthenticatedUserRouters.WITHDRAW)}
+              className="text-left rounded-2xl bg-[#111622] border border-cyan-500/25 hover:border-cyan-400/60 p-3 sm:p-4 transition cursor-pointer group min-w-0"
+            >
+              <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-1">
+                <span className="truncate">Available Balance</span>
+                <Wallet size={14} className="text-cyan-400 shrink-0" />
+              </div>
+              <div className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-cyan-300 font-mono truncate">
+                ${withdrawalWallet.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <div className="mt-1 text-[10px] sm:text-[11px] text-slate-400 group-hover:text-cyan-300 transition">
+                Income ${totalIncomeAmount.toFixed(2)} − Withdrawn ${incomeWithdrawn.toFixed(2)}
+                {incomeOtherUsed > 0 && ` − Used $${incomeOtherUsed.toFixed(2)}`}
+                {reinvestReserve > 0 && ` • $${reinvestReserve.toFixed(0)} held for reinvestment`}
+              </div>
+            </button>
+
             <button
               type="button"
               onClick={() => navigate(AuthenticatedUserRouters.INVEST)}
@@ -1602,7 +1594,7 @@ const Dashboard1 = () => {
             <button
               type="button"
               onClick={() => navigate(AuthenticatedUserRouters.MY_REFERRALS)}
-              className="col-span-2 lg:col-span-1 text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-3 sm:p-4 transition cursor-pointer group min-w-0"
+              className="text-left rounded-2xl bg-[#111622] border border-slate-800/90 hover:border-slate-700 p-3 sm:p-4 transition cursor-pointer group min-w-0"
             >
               <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-1">
                 <span className="truncate">Direct Partners</span>

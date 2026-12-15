@@ -16,6 +16,7 @@ import {
   ExternalLink,
   Info,
   CheckCircle,
+  Lock,
 } from "lucide-react";
 import {
   requestWithdrawalApi,
@@ -56,9 +57,8 @@ const RequestWithdrawal = () => {
   // Withdrawal form inputs
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [withdrawalType, setWithdrawalType] = useState("Income"); // Income | Lifetime25 | NodeWonder | Binary
-  const [destinationWallet, setDestinationWallet] = useState(
-    loggedUser?.account || loggedUser?.walletAddress || ""
-  );
+  // Payouts always go to the registered wallet; the user cannot change it here
+  const [registeredWallet, setRegisteredWallet] = useState(loggedUser?.account || "");
 
   // Copy helper
   const handleCopy = (text, label = "Address") => {
@@ -89,7 +89,6 @@ const RequestWithdrawal = () => {
             d.currentIncomeWallet ??
               d.availableBalance ??
               d.walletBalances?.currentIncomeWallet ??
-              d.totalIncome ??
               0
           );
           setBalances((prev) => ({
@@ -103,16 +102,7 @@ const RequestWithdrawal = () => {
         // 2. Process User Profile Wallet Address
         if (profRes.status === "fulfilled" && profRes.value?.success) {
           const profData = profRes.value?.data || profRes.value;
-          const addr = profData?.account || profData?.walletAddress || "";
-          if (addr && !destinationWallet) {
-            setDestinationWallet(addr);
-          }
-          if (profData?.incomeDetails?.income?.currentIncome !== undefined) {
-            setBalances((prev) => ({
-              ...prev,
-              currentIncomeWallet: Number(profData.incomeDetails.income.currentIncome || 0),
-            }));
-          }
+          if (profData?.account) setRegisteredWallet(profData.account);
         }
 
         // 3. Process Total Withdrawn & Request Count
@@ -154,19 +144,12 @@ const RequestWithdrawal = () => {
         else dispatch(setLoading(false));
       }
     },
-    [dispatch, destinationWallet]
+    [dispatch]
   );
 
   useEffect(() => {
     loadData();
   }, [loadData]);
-
-  // Keep destination wallet synced with loggedUser if empty
-  useEffect(() => {
-    if (!destinationWallet && (loggedUser?.account || loggedUser?.walletAddress)) {
-      setDestinationWallet(loggedUser?.account || loggedUser?.walletAddress);
-    }
-  }, [loggedUser, destinationWallet]);
 
   // Live Calculations
   const numWithdraw = Number(withdrawAmount) || 0;
@@ -198,8 +181,8 @@ const RequestWithdrawal = () => {
       );
       return;
     }
-    if (!destinationWallet || !destinationWallet.trim().startsWith("0x") || destinationWallet.trim().length !== 42) {
-      toast.warning("Please provide a valid USDT BEP-20 (EVM) wallet address (starts with 0x, 42 chars).");
+    if (!registeredWallet) {
+      toast.error("No registered wallet found on your account. Please contact support.");
       return;
     }
 
@@ -209,7 +192,7 @@ const RequestWithdrawal = () => {
 
       const payload = {
         amount: numWithdraw,
-        walletAddress: destinationWallet.trim(),
+        walletAddress: registeredWallet,
         withdrawalType,
       };
 
@@ -439,14 +422,14 @@ const RequestWithdrawal = () => {
             {/* Destination Wallet Address Input */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-semibold">
-                <label className="text-slate-300">Receiving Wallet Address (USDT BEP-20)</label>
-                {destinationWallet && (
+                <label className="text-slate-300">Registered Wallet Address (USDT BEP-20)</label>
+                {registeredWallet && (
                   <button
                     type="button"
-                    onClick={() => handleCopy(destinationWallet, "Wallet Address")}
+                    onClick={() => handleCopy(registeredWallet, "Wallet Address")}
                     className="text-cyan-400 hover:text-cyan-300 text-[11px] flex items-center gap-1 cursor-pointer"
                   >
-                    {copiedText === destinationWallet ? <Check size={12} /> : <Copy size={12} />}
+                    {copiedText === registeredWallet ? <Check size={12} /> : <Copy size={12} />}
                     <span>Copy Address</span>
                   </button>
                 )}
@@ -455,14 +438,15 @@ const RequestWithdrawal = () => {
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="0x... (BEP-20 / EVM address)"
-                  value={destinationWallet}
-                  onChange={(e) => setDestinationWallet(e.target.value)}
-                  className="w-full bg-[#030914] border border-cyan-500/30 focus:border-cyan-400 rounded-2xl py-3.5 px-4 text-white text-xs sm:text-sm font-mono placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition"
+                  value={registeredWallet}
+                  readOnly
+                  aria-label="Registered wallet address (cannot be changed)"
+                  className="w-full bg-[#030914]/60 border border-slate-700 rounded-2xl py-3.5 pl-4 pr-11 text-slate-300 text-xs sm:text-sm font-mono cursor-not-allowed focus:outline-none"
                 />
+                <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               </div>
               <p className="text-[11px] text-slate-400">
-                Ensure this is your Binance Smart Chain (BEP-20) address. Admin sends USDT directly to this address.
+                Withdrawals go only to the wallet you registered with. You will sign a one-time message with this wallet to confirm (free, no gas).
               </p>
             </div>
 
@@ -502,7 +486,7 @@ const RequestWithdrawal = () => {
               {isSubmitting ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Processing Request...</span>
+                  <span>Waiting for wallet signature...</span>
                 </>
               ) : (
                 <>

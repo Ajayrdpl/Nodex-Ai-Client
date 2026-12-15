@@ -36,18 +36,10 @@ import {
   getMyNodeWonderWithdrawalHistoryApi,
   getGlobalNodeWonderQueueApi,
   getAvailableIncomeBalance,
-  resolveInvestmentPaymentConfig,
 } from "../../api/user.api";
 import { AuthenticatedUserRouters } from "../../constants/routes";
-import { getInjectedProvider } from "../../utils/additionalFunc";
+import { payWithUsdt } from "../../utils/usdtPayment";
 import Pagination from "../../components/Screen/UserPanel/Pagination";
-
-const USDT_ADDRESS = import.meta.env.VITE_USDT_ADDRESS || "0x55d398326f99059fF775485246999027B3197955";
-const USDT_ABI = [
-  "function transfer(address to, uint256 amount) returns (bool)",
-  "function balanceOf(address account) view returns (uint256)",
-  "function decimals() view returns (uint8)",
-];
 
 const NodeWonderPage = () => {
   const navigate = useNavigate();
@@ -98,9 +90,8 @@ const NodeWonderPage = () => {
   });
 
   // Split Reinvest $100 + Withdraw $50 inside Node Wonder
-  const [withdrawWalletAddress, setWithdrawWalletAddress] = useState(
-    userInfo?.account || userInfo?.walletAddress || ""
-  );
+  // Payouts always go to the registered wallet; the user cannot change it here
+  const [withdrawWalletAddress, setWithdrawWalletAddress] = useState(userInfo?.account || "");
   const [withdrawAmountInput, setWithdrawAmountInput] = useState("50");
   const [copiedRef, setCopiedRef] = useState(false);
 
@@ -150,7 +141,7 @@ const NodeWonderPage = () => {
         fw = Number(wInfo.fundWallet ?? fw);
         wb = Math.max(wb, Number(wInfo.withdrawableBalance ?? wInfo.currentIncomeWallet ?? 0));
 
-        if (!withdrawWalletAddress && wInfo.registeredWalletAddress) {
+        if (wInfo.registeredWalletAddress) {
           setWithdrawWalletAddress(wInfo.registeredWalletAddress);
         }
 
@@ -394,74 +385,22 @@ const NodeWonderPage = () => {
         setIsSubmitting(true);
         dispatch(setLoading(true));
 
-        const walletType = sessionStorage.getItem("walletType") || "metamask";
-        const injectedProvider = getInjectedProvider(walletType);
-
-        if (!injectedProvider) {
-          throw new Error("Web3 Wallet not detected. Please unlock MetaMask or TrustWallet.");
-        }
-
-        const accounts = await injectedProvider.request({ method: "eth_requestAccounts" });
-        if (!accounts || !accounts.length) {
-          throw new Error("No accounts found. Please unlock your wallet.");
-        }
-
-        try {
-          await injectedProvider.request({
-            method: "wallet_switchEthereumChain",
-            params: [{ chainId: "0x38" }],
-          });
-        } catch (switchError) {
-          if (switchError.code === 4902) {
-            await injectedProvider.request({
-              method: "wallet_addEthereumChain",
-              params: [
-                {
-                  chainId: "0x38",
-                  chainName: "Binance Smart Chain",
-                  nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-                  rpcUrls: ["https://bsc-dataseed1.binance.org/"],
-                  blockExplorerUrls: ["https://bscscan.com/"],
-                },
-              ],
-            });
-          }
-        }
-
-        const browserProvider = new ethers.BrowserProvider(injectedProvider);
-        const signer = await browserProvider.getSigner();
-        const userAddress = await signer.getAddress();
-        const { recipientAddress, usdtAddress } = await resolveInvestmentPaymentConfig();
-        if (!recipientAddress || !ethers.isAddress(recipientAddress)) {
-          throw new Error("Company investment wallet address is not configured in .env.");
-        }
-
-        const usdtContract = new ethers.Contract(usdtAddress || USDT_ADDRESS, USDT_ABI, signer);
-        const decimals = 18;
-        const amountInUSDT = ethers.parseUnits(cost.toString(), decimals);
-
-        toast.info("Please confirm the $100 USDT payment in your Web3 wallet...");
-        const tx = await usdtContract.transfer(recipientAddress, amountInUSDT);
-        toast.info("Waiting for BSC blockchain confirmation...");
-        await tx.wait();
-
-        const res = await buyNodeWonderApi({
-          txnHash: tx.hash,
-          fromWalletAddress: userAddress,
+        const { txnHash } = await payWithUsdt({
+          kind: "node-wonder",
+          action: "node-wonder-buy",
+          amount: cost,
+          payload: {},
+          submit: buyNodeWonderApi,
         });
 
-        if (res?.success) {
-          Swal.fire({
-            icon: "success",
-            title: "On-Chain Node Wonder Loop Activated!",
-            text: `Confirmed! Hash: ${tx.hash.substring(0, 16)}... You are placed in the loop!`,
-            confirmButtonColor: "#8B5CF6",
-          });
-          fetchData();
-          fetchHistory();
-        } else {
-          toast.error(res?.message || "Activation failed after transfer");
-        }
+        Swal.fire({
+          icon: "success",
+          title: "On-Chain Node Wonder Loop Activated!",
+          text: `Confirmed! Hash: ${txnHash.substring(0, 16)}... You are placed in the loop!`,
+          confirmButtonColor: "#8B5CF6",
+        });
+        fetchData();
+        fetchHistory();
       } catch (err) {
         console.error("Web3 Node Wonder error:", err);
         Swal.fire({
@@ -484,8 +423,8 @@ const NodeWonderPage = () => {
       toast.error("Minimum withdrawal amount is $10.00.");
       return;
     }
-    if (!withdrawWalletAddress.trim() || !ethers.isAddress(withdrawWalletAddress.trim())) {
-      toast.error("Please enter a valid BEP-20 wallet address for withdrawal.");
+    if (!ethers.isAddress(withdrawWalletAddress)) {
+      toast.error("No registered wallet found on your account. Please contact support.");
       return;
     }
     if (statusData.hasPendingDirectPayout) {
@@ -499,7 +438,7 @@ const NodeWonderPage = () => {
       html: `
         <div style="text-align:left;font-size:13px;line-height:1.6;">
           <p>• <strong>$100.00</strong> will be reinvested into the next Node Wonder Loop line.</p>
-          <p>• <strong>$${withdrawAmt.toFixed(2)}</strong> withdrawal request will be submitted (10% admin fee → <strong>$${netPayout}</strong> net payout to <code>${withdrawWalletAddress.trim().slice(0, 10)}...</code>).</p>
+          <p>• <strong>$${withdrawAmt.toFixed(2)}</strong> withdrawal request will be submitted (10% admin fee → <strong>$${netPayout}</strong> net payout to <code>${withdrawWalletAddress.slice(0, 10)}...</code>).</p>
         </div>
       `,
       icon: "question",
@@ -516,7 +455,7 @@ const NodeWonderPage = () => {
       dispatch(setLoading(true));
       const res = await reinvestAndWithdrawNodeWonderApi({
         withdrawAmount: withdrawAmt,
-        walletAddress: withdrawWalletAddress.trim(),
+        walletAddress: withdrawWalletAddress,
       });
       if (res?.success) {
         Swal.fire({
@@ -546,15 +485,15 @@ const NodeWonderPage = () => {
       toast.error("Minimum withdrawal amount is $10.00.");
       return;
     }
-    if (!withdrawWalletAddress.trim() || !ethers.isAddress(withdrawWalletAddress.trim())) {
-      toast.error("Please enter a valid BEP-20 wallet address.");
+    if (!ethers.isAddress(withdrawWalletAddress)) {
+      toast.error("No registered wallet found on your account. Please contact support.");
       return;
     }
 
     const netPayout = (withdrawAmt * 0.90).toFixed(2);
     const confirm = await Swal.fire({
       title: `Withdraw $${withdrawAmt.toFixed(2)} Profit`,
-      text: `After 10% admin fee, $${netPayout} USDT will be transferred upon admin approval to ${withdrawWalletAddress.trim()}.`,
+      text: `After 10% admin fee, $${netPayout} USDT will be transferred upon admin approval to ${withdrawWalletAddress}.`,
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: "#10B981",
@@ -569,7 +508,7 @@ const NodeWonderPage = () => {
       dispatch(setLoading(true));
       const res = await withdrawNodeWonderProfitApi({
         amount: withdrawAmt,
-        walletAddress: withdrawWalletAddress.trim(),
+        walletAddress: withdrawWalletAddress,
       });
       if (res?.success) {
         Swal.fire({
@@ -729,14 +668,14 @@ const NodeWonderPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
           <div className="lg:col-span-5 space-y-1">
             <label className="text-[11px] font-mono text-slate-300 font-bold uppercase block">
-              BEP-20 Wallet Address (For $50 Withdrawal)
+              Registered BEP-20 Wallet (For $50 Withdrawal)
             </label>
             <input
               type="text"
               value={withdrawWalletAddress}
-              onChange={(e) => setWithdrawWalletAddress(e.target.value)}
-              placeholder="0x... Enter BEP-20 USDT address"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#04060d] border border-slate-700 focus:border-amber-400 text-xs font-mono text-white outline-none"
+              readOnly
+              aria-label="Registered wallet address (cannot be changed)"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#04060d]/60 border border-slate-700 text-xs font-mono text-slate-300 outline-none cursor-not-allowed"
             />
           </div>
 
@@ -1250,9 +1189,9 @@ const NodeWonderPage = () => {
               <input
                 type="text"
                 value={withdrawWalletAddress}
-                onChange={(e) => setWithdrawWalletAddress(e.target.value)}
-                placeholder="0x... Your BEP-20 Wallet Address"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070210] border border-slate-700 focus:border-emerald-400 text-xs font-mono text-white outline-none"
+                readOnly
+                aria-label="Registered wallet address (cannot be changed)"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070210]/60 border border-slate-700 text-xs font-mono text-slate-300 outline-none cursor-not-allowed"
               />
             </div>
             <div className="w-full md:w-36">

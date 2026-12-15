@@ -100,7 +100,7 @@ const ReinvestmentPage = () => {
       if (walletRes.status === "fulfilled" && walletRes.value?.success) {
         const d = walletRes.value.data || walletRes.value;
         setWalletBalances({
-          currentIncomeWallet: Number(d.currentIncomeWallet ?? d.totalIncome ?? 0),
+          currentIncomeWallet: Number(d.currentIncomeWallet ?? d.availableBalance ?? 0),
           p2pWallet: Number(d.p2pWallet ?? 0),
           totalInvestment: Number(d.totalInvestment ?? 0),
           activeInvestment: Number(d.activeInvestment ?? 0),
@@ -135,7 +135,6 @@ const ReinvestmentPage = () => {
 
   const availableIncome = Number(
     walletBalances.currentIncomeWallet ||
-      balanceData?.totalIncome ||
       balanceData?.availableBalance ||
       0
   );

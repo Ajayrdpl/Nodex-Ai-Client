@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { useDispatch, useSelector } from "react-redux";
-import { ethers } from "ethers";
+import { useDispatch } from "react-redux";
 import Swal from "sweetalert2";
-import { getMoneySymbol, getInjectedProvider } from "../../../utils/additionalFunc";
+import { getMoneySymbol } from "../../../utils/additionalFunc";
 import { setLoading } from "../../../redux/slices/loadingSlice";
-import { sendPaymentDetail, activateUserAccount, resolveInvestmentPaymentConfig } from "../../../api/user.api";
+import { sendPaymentDetail, activateUserAccount } from "../../../api/user.api";
+import { payWithUsdt } from "../../../utils/usdtPayment";
 import { Zap, ShieldCheck, CheckCircle2, TrendingUp, Sparkles, X, Wallet, Award, Rocket } from "lucide-react";
 
 const InvestmentModal = ({ plan, onClose }) => {
   const dispatch = useDispatch();
-  const userInfo = useSelector((state) => state?.isLoggedUser?.data);
 
   const actualMinimum = Number(plan?.minAmount || plan?.min || 25);
   const actualMaximum = plan?.maxAmount && plan.maxAmount !== Infinity ? Number(plan.maxAmount) : (plan?.max && plan.max !== Infinity ? Number(plan.max) : 25000);
@@ -22,20 +21,12 @@ const InvestmentModal = ({ plan, onClose }) => {
     setAmount(actualMinimum);
   }, [plan, actualMinimum]);
 
-  const USDT_ADDRESS = import.meta.env.VITE_USDT_ADDRESS || "0x55d398326f99059fF775485246999027B3197955";
-  const USDT_ABI = [
-    "function allowance(address owner, address spender) view returns (uint256)",
-    "function approve(address spender, uint256 amount) returns (bool)",
-    "function transfer(address to, uint256 amount) returns (bool)",
-    "function balanceOf(address account) view returns (uint256)",
-    "function decimals() view returns (uint8)",
-  ];
-
   const handleAmountChange = (e) => {
     setAmount(e.target.value);
   };
 
-  const numberAmount = Number(amount) || 0;
+  // Whole cents, the same rounding the server uses
+  const numberAmount = Math.round((Number(amount) || 0) * 100) / 100;
   const isAmountValid = numberAmount >= actualMinimum && numberAmount <= actualMaximum;
 
   // Live Calculations matching image & PDF
@@ -71,123 +62,35 @@ const InvestmentModal = ({ plan, onClose }) => {
       setIsLoading(true);
       dispatch(setLoading(true));
 
-      const walletType = sessionStorage.getItem("walletType") || "metamask";
-      const injectedProvider = getInjectedProvider(walletType);
-
-      if (!injectedProvider) {
-        throw new Error("Web3 Wallet not detected. Please unlock or refresh your browser extension.");
-      }
-
-      // Request accounts
-      const accounts = await injectedProvider.request({ method: "eth_requestAccounts" });
-      if (!accounts || !accounts.length) {
-        throw new Error("No accounts found. Please unlock your wallet.");
-      }
-
-      // Switch or Add Binance Smart Chain (Chain ID: 56 / 0x38)
-      try {
-        await injectedProvider.request({
-          method: "wallet_switchEthereumChain",
-          params: [{ chainId: "0x38" }],
-        });
-      } catch (switchError) {
-        if (switchError.code === 4902 || switchError.data?.originalError?.code === 4902) {
-          try {
-            await injectedProvider.request({
-              method: "wallet_addEthereumChain",
-              params: [
-                {
-                  chainId: "0x38",
-                  chainName: "Binance Smart Chain",
-                  nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-                  rpcUrls: ["https://bsc-dataseed1.binance.org/"],
-                  blockExplorerUrls: ["https://bscscan.com/"],
-                },
-              ],
-            });
-          } catch (addError) {
-            console.error("Error adding BSC network:", addError);
-            throw new Error("Failed to add BSC network");
-          }
-        }
-      }
-
-      const browserProvider = new ethers.BrowserProvider(injectedProvider);
-      const signer = await browserProvider.getSigner();
-      const userAddress = await signer.getAddress();
-
-      const { recipientAddress, usdtAddress } = await resolveInvestmentPaymentConfig();
-      if (!recipientAddress || !ethers.isAddress(recipientAddress)) {
-        throw new Error("Company investment wallet address is not configured in .env.");
-      }
-      const activeUsdtAddress = usdtAddress || USDT_ADDRESS;
-      const decimals = 18;
-      const amountInUSDT = ethers.parseUnits(numberAmount.toString(), decimals);
-
-      // Check Balance
-      const BSC_RPC_URLS = [
-        "https://bsc-dataseed1.binance.org/",
-        "https://bsc-dataseed2.binance.org/",
-        "https://bsc-dataseed3.binance.org/",
-      ];
-
-      let balanceNum = 0;
-      for (const rpcUrl of BSC_RPC_URLS) {
-        try {
-          const readProvider = new ethers.JsonRpcProvider(rpcUrl);
-          const readContract = new ethers.Contract(activeUsdtAddress, USDT_ABI, readProvider);
-          const balance = await readContract.balanceOf(userAddress);
-          balanceNum = parseFloat(ethers.formatUnits(balance, decimals));
-          break;
-        } catch (rpcErr) {
-          console.warn(`RPC ${rpcUrl} error:`, rpcErr.message);
-        }
-      }
-
-      if (balanceNum < numberAmount) {
-        throw new Error(`Insufficient USDT balance in your wallet. (Balance: ${balanceNum.toFixed(2)} USDT, Required: ${numberAmount} USDT)`);
-      }
-
-      // Execute USDT Transfer
-      toast.info("Please confirm the USDT transaction in your wallet...");
-      const usdtContract = new ethers.Contract(activeUsdtAddress, USDT_ABI, signer);
-      const tx = await usdtContract.transfer(recipientAddress, amountInUSDT);
-
-      toast.info("Waiting for blockchain confirmation...");
-      await tx.wait();
-
-      // Submit to backend
-      const backendData = {
-        packageId: !plan?.isPlan ? plan?._id || plan?.id : null,
-        planId: plan?.isPlan ? plan?._id || plan?.id : null,
-        txnHash: tx.hash,
+      const { payload } = await payWithUsdt({
+        kind: "investment",
+        action: "investment",
         amount: numberAmount,
-        toWalletAddress: recipientAddress,
-        fromWalletAddress: userAddress,
-        isStaked: true,
-        stakeLockPeriod: 30,
-      };
+        payload: {
+          packageId: !plan?.isPlan ? plan?._id || plan?.id : null,
+          planId: plan?.isPlan ? plan?._id || plan?.id : null,
+          amount: numberAmount,
+          isStaked: true,
+          stakeLockPeriod: 30,
+        },
+        submit: sendPaymentDetail,
+      });
 
-      const response = await sendPaymentDetail(backendData);
-      if (response?.success || response?.message?.toLowerCase().includes("success")) {
-        try {
-          await activateUserAccount();
-        } catch (actErr) {
-          console.warn("Activation note:", actErr.message);
-        }
-
-        Swal.fire({
-          icon: "success",
-          title: "Subscription Activated!",
-          text: `You have successfully activated ${plan.title || "Package"} ($${numberAmount}). Your ID is now active!`,
-          confirmButtonColor: "#00D2FF",
-        });
-
-        onClose();
-        setTimeout(() => window.location.reload(), 2000);
-      } else {
-        toast.error(response?.message || "Failed to save investment record. Hash: " + tx.hash);
+      try {
+        await activateUserAccount();
+      } catch (actErr) {
+        console.warn("Activation note:", actErr.message);
       }
+
+      Swal.fire({
+        icon: "success",
+        title: "Subscription Activated!",
+        text: `You have successfully activated ${plan.title || "Package"} ($${payload.amount}). Your ID is now active!`,
+        confirmButtonColor: "#00D2FF",
+      });
+
+      onClose();
+      setTimeout(() => window.location.reload(), 2000);
     } catch (error) {
       console.error("❌ Investment error:", error);
       Swal.fire({

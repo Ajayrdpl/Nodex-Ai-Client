@@ -33,6 +33,7 @@ import {
 import { toast } from "react-toastify";
 
 import StatCard from "../../components/Screen/UserPanel/StatCard";
+import NodeWonderInvestmentCard from "../../components/Screen/UserPanel/NodeWonderInvestmentCard";
 import { getIncomeTotal, getTransactionHistory } from "../../api/auth.api";
 import {
   getIncomeSummaryApi,
@@ -1608,6 +1609,12 @@ const Dashboard1 = () => {
               </div>
             </button>
           </div>
+
+          {/* 3C. The user's own Node Wonder Loop investments */}
+          <NodeWonderInvestmentCard
+            status={nwStatus}
+            onOpen={() => navigate(AuthenticatedUserRouters.NODE_WONDER)}
+          />
 
           {/* 4. Income Streams & Ledger (Minimal 6-Card Grid) */}
           <div className="space-y-2.5">

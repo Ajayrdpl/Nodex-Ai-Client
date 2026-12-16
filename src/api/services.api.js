@@ -2,14 +2,10 @@ import axios from "axios";
 import store, { persistor } from "../redux/store";
 import { logoutUser } from "../redux/slices/authSlice";
 import { signedPost } from "./walletSignature.api";
-
-const BASE_URL =
-  (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
-  (typeof process !== "undefined" && process.env && process.env.REACT_APP_API_URL) ||
-  "https://api.nodexai.io/api";
+import { API_BASE_URL } from "../config/env";
 
 export const API = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE_URL,
   timeout: 30000,
   withCredentials: true,
   headers: {

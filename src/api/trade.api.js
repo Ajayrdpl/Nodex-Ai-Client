@@ -1,7 +1,6 @@
 import axios from "axios";
 import { getAuthToken } from "../utils/authStorage";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_ORIGIN as API_URL } from "../config/env";
 
 export const clickTradeButton = async () => {
   try {

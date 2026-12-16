@@ -23,6 +23,7 @@ import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 
 import { maskWalletAddress } from "../../utils/additionalFunc";
+import { addPayoutHash, escapeHtml, isValidPayoutHash, needsPayoutHash, PAYOUT_HASH_ERROR } from "../../utils/payoutForm";
 
 import { isToday } from "../../utils/helper";
 
@@ -262,7 +263,7 @@ const ApprovedWithdrawal = () => {
 
               <span style="color: #94a3b8;">User:</span>
 
-              <strong style="color: #ffffff;">${username}</strong>
+              <strong style="color: #ffffff;">${escapeHtml(username)}</strong>
 
             </div>
 
@@ -300,7 +301,7 @@ const ApprovedWithdrawal = () => {
 
             <div style="background: #030914; border: 1px solid #334155; padding: 8px 10px; border-radius: 8px; font-family: monospace; font-size: 11px; word-break: break-all; color: #f8fafc;">
 
-              ${wallet || "No wallet specified"}
+              ${escapeHtml(wallet) || "No wallet specified"}
 
             </div>
 
@@ -310,9 +311,9 @@ const ApprovedWithdrawal = () => {
 
           <div style="margin-bottom: 12px;">
 
-            <label style="display: block; font-size: 11px; font-weight: bold; color: #94a3b8; margin-bottom: 4px;">Manual Blockchain Tx Hash (TxID):</label>
+            <label style="display: block; font-size: 11px; font-weight: bold; color: #94a3b8; margin-bottom: 4px;">Tx Hash (optional, can be added after the transfer):</label>
 
-            <input id="swal-tx-hash-app" class="swal2-input" placeholder="0x... (from BscScan or wallet ref)" style="width: 100%; box-sizing: border-box; background: #030914; color: #ffffff; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 12px; font-family: monospace; margin: 0;" />
+            <input id="swal-tx-hash-app" class="swal2-input" placeholder="0x... (from BscScan)" style="width: 100%; box-sizing: border-box; background: #030914; color: #ffffff; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 12px; font-family: monospace; margin: 0;" />
 
           </div>
 
@@ -357,6 +358,10 @@ const ApprovedWithdrawal = () => {
       preConfirm: () => {
 
         const txHash = document.getElementById("swal-tx-hash-app").value.trim();
+        if (!isValidPayoutHash(txHash)) {
+          Swal.showValidationMessage(PAYOUT_HASH_ERROR);
+          return false;
+        }
 
         const remark = document.getElementById("swal-remark-app").value.trim();
 
@@ -384,9 +389,7 @@ const ApprovedWithdrawal = () => {
 
         status: "Approved",
 
-        hash: formValues.txHash || `MANUAL_PAY_${Date.now()}`,
-
-        txHash: formValues.txHash || `MANUAL_PAY_${Date.now()}`,
+        hash: formValues.txHash,
 
         remark: formValues.remark || `Admin manual payout of $${netPayout.toFixed(2)} to ${wallet}`,
 
@@ -1363,6 +1366,17 @@ const ApprovedWithdrawal = () => {
 
               </>
 
+            )}
+            {needsPayoutHash(row) && (
+              <button
+                onClick={async () => {
+                  if (await addPayoutHash(row)) fetchAllWithdrawalHistory(true);
+                }}
+                className="px-2.5 py-1 bg-cyan-700 hover:bg-cyan-600 text-white rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap"
+                title="Record the hash of the manual transfer"
+              >
+                Add Tx Hash
+              </button>
             )}
 
           </div>

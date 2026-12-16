@@ -23,6 +23,7 @@ import {
   rejectWithdrawal,
 } from "../../api/admin.api";
 import { maskWalletAddress } from "../../utils/additionalFunc";
+import { escapeHtml, isValidPayoutHash, PAYOUT_HASH_ERROR } from "../../utils/payoutForm";
 
 const AdminNodeWonderWithdrawalHistory = () => {
   const dispatch = useDispatch();
@@ -110,9 +111,9 @@ const AdminNodeWonderWithdrawalHistory = () => {
       title: "Approve Node Wonder Withdrawal",
       html: `
         <div style="text-align:left;font-size:12px;color:#cbd5e1;">
-          <p><strong>User:</strong> ${row?.user?.username || "—"} (${row?.user?.id || "—"})</p>
+          <p><strong>User:</strong> ${escapeHtml(row?.user?.username || "—")} (${escapeHtml(row?.user?.id || "—")})</p>
           <p><strong>Gross:</strong> $${gross.toFixed(2)} | <strong>10% Fee:</strong> $${fee.toFixed(2)} | <strong style="color:#34d399;">Net Payout: $${net.toFixed(2)}</strong></p>
-          <p style="word-break:break-all;"><strong>Wallet:</strong> ${wallet}</p>
+          <p style="word-break:break-all;"><strong>Wallet:</strong> ${escapeHtml(wallet)}</p>
         </div>
         <input id="nw-tx-hash" class="swal2-input" placeholder="Transaction Hash (Optional)" />
         <input id="nw-tx-remark" class="swal2-input" placeholder="Admin Remark (Optional)" />
@@ -122,10 +123,14 @@ const AdminNodeWonderWithdrawalHistory = () => {
       showCancelButton: true,
       confirmButtonText: "Confirm Approve & Paid",
       confirmButtonColor: "#10b981",
-      preConfirm: () => ({
-        txHash: document.getElementById("nw-tx-hash")?.value || "",
-        remark: document.getElementById("nw-tx-remark")?.value || "",
-      }),
+      preConfirm: () => {
+        const txHash = document.getElementById("nw-tx-hash")?.value.trim() || "";
+        if (!isValidPayoutHash(txHash)) {
+          Swal.showValidationMessage(PAYOUT_HASH_ERROR);
+          return false;
+        }
+        return { txHash, remark: document.getElementById("nw-tx-remark")?.value || "" };
+      },
     });
 
     if (!formValues) return;

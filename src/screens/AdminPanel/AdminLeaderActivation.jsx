@@ -25,6 +25,7 @@ import {
   getAllUsersList,
 } from "../../api/admin.api";
 import { maskWalletAddress } from "../../utils/additionalFunc";
+import { escapeHtml } from "../../utils/payoutForm";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 
 const AdminLeaderActivation = () => {
@@ -114,7 +115,7 @@ const AdminLeaderActivation = () => {
       title: `Activate Leader ID ($25)?`,
       html: `
         <div style="text-align:left;font-size:13px;line-height:1.6;">
-          <p><strong>User:</strong> ${selectedUser.username || "—"} (${selectedUser.id || "—"})</p>
+          <p><strong>User:</strong> ${escapeHtml(selectedUser.username || "—")} (${escapeHtml(selectedUser.id || "—")})</p>
           <p><strong>Display Package:</strong> $25 Lifetime Node Subscription</p>
           <hr style="margin:8px 0;border-color:#334155;" />
           <p style="color:#fbbf24;">• Does <strong>NOT</strong> count business or pay commission/matching for Sponsor or any Upline.</p>

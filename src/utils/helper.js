@@ -1,4 +1,5 @@
 import { ethers } from "ethers";
+import { USDT_ADDRESS } from "../config/env";
 
 export const maskString = (str, maskChar = "*", start = 4, end = -4) => {
   if (!str || typeof str !== "string") return "";
@@ -54,7 +55,6 @@ export const extractText = (value) => {
   return ""; // fallback
 };
 
-const USDT_CONTRACT_ADDRESS = "0x55d398326f99059fF775485246999027B3197955"; // Replace with real address
 const USDT_ABI = [
   "function allowance(address owner, address spender) view returns (uint256)",
   "function approve(address spender, uint256 amount) returns (bool)",
@@ -71,7 +71,7 @@ export const sendUSDTToken = async (to, amount) => {
   const provider = new ethers.BrowserProvider(window.ethereum);
   const signer = await provider.getSigner();
 
-  const usdt = new ethers.Contract(USDT_CONTRACT_ADDRESS, USDT_ABI, signer);
+  const usdt = new ethers.Contract(USDT_ADDRESS, USDT_ABI, signer);
 
   // Normalize address with ethers.js to validate checksum
   let toAddress;

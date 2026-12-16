@@ -24,6 +24,7 @@ import {
   getAllUsersList,
 } from "../../api/admin.api";
 import { maskWalletAddress } from "../../utils/additionalFunc";
+import { escapeHtml } from "../../utils/payoutForm";
 import DataTable from "../../components/Screen/UserPanel/DataTable";
 
 const AdminAddNodeWonder = () => {
@@ -123,7 +124,7 @@ const AdminAddNodeWonder = () => {
       title: "Purchase $100 Node Wonder Loop?",
       html: `
         <div style="text-align:left;font-size:13px;line-height:1.6;">
-          <p><strong>Member:</strong> ${displayName}</p>
+          <p><strong>Member:</strong> ${escapeHtml(displayName)}</p>
           <p><strong>Package:</strong> Node Wonder Loop ($100.00)</p>
           <hr style="margin:8px 0;border-color:#334155;" />
           <p style="color:#c084fc;">• Works identically to User Panel investment (same global 2:1 queue for $150 income).</p>

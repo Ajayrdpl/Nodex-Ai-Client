@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
+import { escapeHtml } from "../../utils/payoutForm";
 import {
   Layers,
   Sparkles,
@@ -147,7 +148,7 @@ const AdminNodeWonderQueue = () => {
       title: "Invest / Activate $100 Node Wonder Loop?",
       html: `
         <div style="text-align:left;font-size:13px;line-height:1.6;">
-          <p><strong>User:</strong> ${selectedUser.username || "—"} (${selectedUser.id || "—"})</p>
+          <p><strong>User:</strong> ${escapeHtml(selectedUser.username || "—")} (${escapeHtml(selectedUser.id || "—")})</p>
           <p><strong>Package:</strong> $100 Node Wonder Loop</p>
           <hr style="margin:8px 0;border-color:#334155;" />
           <p style="color:#c084fc;">• Enters the EXACT same global 2:1 FIFO queue ($150 cycle payout).</p>

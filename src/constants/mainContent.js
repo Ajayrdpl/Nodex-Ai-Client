@@ -2,6 +2,7 @@ import axios from "axios";
 import store, { persistor } from "../redux/store";
 import { logoutUser } from "../redux/slices/authSlice";
 import { clearLocalStorage } from "../utils/pendingPayment";
+import { API_BASE_URL, API_ORIGIN } from "../config/env";
 
 const logoImg = "/NodexAI.jpeg";
 const fullLogo = "/NodexAI.jpeg";
@@ -19,8 +20,8 @@ export const MainContent = {
 };
 
 export const backendConfig = {
-  origin: import.meta.env.VITE_API_ORIGIN || "https://api.nodexai.io",
-  base: import.meta.env.VITE_API_BASE_URL || "https://api.nodexai.io/api",
+  origin: API_ORIGIN,
+  base: API_BASE_URL,
 };
 
 export const Axios = axios.create({

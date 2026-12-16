@@ -1,3 +1,4 @@
+import { USDT_ADDRESS } from "../../config/env";
 import React, { useState, useEffect } from "react";
 import { DollarSign, TrendingUp, Lock, Calendar, CheckCircle, AlertCircle, Building2, Eye, X, Wallet } from 'lucide-react';
 import { toast } from "react-toastify";
@@ -32,7 +33,6 @@ const DollarBankPage = () => {
     setWithdrawalAmount(reduxWithdrawalAmount);
   }, [reduxWithdrawalAmount]);
 
-  const USDT_ADDRESS = import.meta.env.VITE_USDT_ADDRESS || "0x55d398326f99059fF775485246999027B3197955";
   const USDT_ABI = [
     "function allowance(address owner, address spender) view returns (uint256)",
     "function approve(address spender, uint256 amount) returns (bool)",

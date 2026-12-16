@@ -187,7 +187,7 @@ const TermsConditions = () => {
               <span className="text-xs font-mono text-slate-400">NODEXAI • LET'S TUNED WITH AI</span>
             </div>
             <span className="text-xs font-mono text-amber-300 font-bold">
-              Official Website: https://nodexai.io
+              Official Website: {window.location.origin}
             </span>
           </div>
         </div>
